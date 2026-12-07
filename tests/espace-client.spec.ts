@@ -66,8 +66,16 @@ for (const [device, viewport] of Object.entries(viewports)) {
         }
       })
 
+      // ------------------------------------- from the site's header link
+      await page.goto(`${baseURL}/`)
+      await page
+        .getByRole("link", { name: "Espace client" })
+        .filter({ visible: true })
+        .first()
+        .click()
+      await expect(page).toHaveURL(/\/espace-client$/)
+
       // ---------------------------------------------------------- sign in
-      await page.goto(`${baseURL}/espace-client`)
       await expect(
         page.getByRole("heading", { name: "Votre espace client Cogesto" })
       ).toBeVisible({ timeout: 30_000 })
