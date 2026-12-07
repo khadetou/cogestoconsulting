@@ -1,0 +1,294 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace client Cogesto</title>
+<meta name="theme-color" content="#152036">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/demo.js"></script>
+</head>
+<body>
+
+<header class="top"><div class="band"><div class="wrap brand">
+ <a class="wm" id="wm" href="#diagnostics" aria-label="Espace client Cogesto Consulting"><img src="/brand/cogesto-logo-official.svg" alt="Cogesto Consulting" onerror="this.parentNode.classList.add('txt');this.remove()"><span class="wmt"><b>Cogesto</b><i>consulting</i></span></a>
+ <nav class="menu" id="menu" aria-label="Menu principal">
+  <span class="hello hidden" id="hello"></span>
+  <a href="#diagnostics" data-nav="diagnostics" class="auth">Accueil</a>
+  <a href="#nouveau" data-nav="nouveau" class="auth">Auto-diagnostic</a>
+  <a href="business-plan/#mes-plans" class="auth">Business plan</a>
+  <a href="#compte" data-nav="compte" class="auth">Mon compte</a>
+  <a href="#admin" data-nav="admin" class="auth admin">Administration</a>
+  <button type="button" id="logout" class="auth">Déconnexion</button>
+  <a id="siteLink" href="https://www.cogestoconsulting.com">Retour au site</a>
+ </nav>
+</div></div></header>
+
+<main>
+<!-- ===== Connexion / création de compte ===== -->
+<section id="vAuth" class="band view hidden"><div class="wrap hero">
+ <div class="pitch">
+  <h1>Votre espace client Cogesto</h1>
+  <p>Un seul compte pour faire le point sur votre entreprise, construire votre business plan et travailler avec votre consultant. Pensé pour les micro, très petites et moyennes entreprises d'Afrique, y compris les exploitations agricoles.</p>
+  <div class="facts">
+   <div><b>Auto-diagnostic</b>adapté à votre taille, filière et spéculation</div>
+   <div><b>Business plan</b>en 12 étapes, états SYSCOHADA</div>
+   <div><b>Confidentiel</b>accessible depuis tout appareil</div>
+  </div>
+  <ol class="steps3">
+   <li>Créez votre compte en une minute.</li>
+   <li>Faites votre auto-diagnostic : vos réponses sont enregistrées au fur et à mesure.</li>
+   <li>Partez de votre bilan pour bâtir votre business plan, puis transmettez-le à Cogesto.</li>
+  </ol>
+ </div>
+ <div class="card">
+  <div class="tabs" role="tablist">
+   <button type="button" id="tLogin" class="on" role="tab">Se connecter</button>
+   <button type="button" id="tReg" role="tab">Créer un compte</button>
+  </div>
+  <form id="fLogin" novalidate>
+   <div class="grid2">
+    <label class="f full">Adresse e-mail<input type="email" id="lMail" autocomplete="email" required></label>
+    <label class="f full">Mot de passe<input type="password" id="lPw" autocomplete="current-password" required></label>
+   </div>
+   <div class="row" style="margin-top:18px"><button class="btn" type="submit">Se connecter</button></div>
+   <p class="note" style="margin-top:14px">Mot de passe oublié ? Écrivez à <b>infos@cogestoconsulting.com</b> : nous vous enverrons un mot de passe provisoire.</p>
+   <p class="msg err hidden" id="lOut" aria-live="polite"></p>
+  </form>
+  <form id="fReg" class="hidden" novalidate>
+   <div class="grid2">
+    <label class="f">Prénom <span class="req">*</span><input type="text" id="rPre" autocomplete="given-name" required></label>
+    <label class="f">Nom <span class="req">*</span><input type="text" id="rNom" autocomplete="family-name" required></label>
+    <label class="f">Adresse e-mail <span class="req">*</span><input type="email" id="rMail" autocomplete="email" required></label>
+    <label class="f">Téléphone ou WhatsApp <span class="req">*</span><input type="tel" id="rTel" autocomplete="tel" placeholder="+221 77 000 00 00" required></label>
+    <label class="f">Entreprise ou exploitation<input type="text" id="rEnt" autocomplete="organization"></label>
+    <label class="f">Votre fonction<input type="text" id="rFct" autocomplete="organization-title"></label>
+    <label class="f full">Pays<select id="rPays"></select></label>
+    <label class="f">Mot de passe <span class="req">*</span><input type="password" id="rPw" autocomplete="new-password" required></label>
+    <label class="f">Confirmer le mot de passe <span class="req">*</span><input type="password" id="rPw2" autocomplete="new-password" required></label>
+    <p class="note full" style="margin:0">Au moins 8 caractères, dont une lettre et un chiffre.</p>
+    <label class="chk full"><input type="checkbox" id="rOk"> <span>J'accepte que Cogesto Consulting conserve mes réponses pour établir mon bilan et, si je le demande, me recontacter. Elles ne sont ni vendues ni transmises à des tiers, et je peux demander leur suppression à tout moment.</span></label>
+   </div>
+   <div class="row" style="margin-top:18px"><button class="btn gold" type="submit">Créer mon compte</button></div>
+   <p class="msg err hidden" id="rOut" aria-live="polite"></p>
+  </form>
+ </div>
+</div></section>
+
+<!-- ===== Mes diagnostics ===== -->
+<section id="vDash" class="band view hidden"><div class="wrap">
+ <div class="dhead">
+  <div><h1 id="dTitle">Mon espace</h1><p class="note" id="dSub"></p></div>
+  <div class="row"><a class="btn gold" href="#nouveau">Nouveau diagnostic</a><a class="btn ghost" href="business-plan/#mes-plans">Nouveau business plan</a></div>
+ </div>
+ <div class="msg hidden" id="mustChange">Vous utilisez un mot de passe provisoire. <a href="#compte">Choisissez votre propre mot de passe</a>.</div>
+ <h2 class="sec" style="margin-top:28px">Mes auto-diagnostics</h2>
+ <div id="dList" class="dlist"></div>
+ <div id="dEmpty" class="empty hidden"><h3>Aucun diagnostic pour l'instant</h3><p>Commencez par décrire votre entreprise : taille, filière et spéculation. Le questionnaire s'adapte ensuite à votre situation.</p><a class="btn gold" href="#nouveau" style="margin-top:10px">Commencer mon premier diagnostic</a></div>
+ <div class="row sec" style="justify-content:space-between;margin-top:40px"><h2>Mes business plans</h2><a class="btn sm ghost" href="business-plan/#mes-plans">Ouvrir le module business plan</a></div>
+ <div id="bList" class="dlist"></div>
+ <div id="bEmpty" class="empty hidden"><h3>Aucun business plan pour l'instant</h3><p>Vous pouvez partir d'une page blanche, d'un modèle, ou de votre dernier auto-diagnostic.</p><a class="btn gold" href="business-plan/#mes-plans" style="margin-top:10px">Créer mon business plan</a></div>
+</div></section>
+
+<!-- ===== Paramétrage d'un nouveau diagnostic ===== -->
+<section id="vNew" class="band view hidden"><div class="wrap">
+ <h1>Nouveau diagnostic</h1>
+ <p class="note">Trois choix suffisent pour adapter le questionnaire : la taille de l'entreprise, la filière et, pour une activité agricole, la spéculation.</p>
+
+ <div class="sec"><h2>1. Taille de l'entreprise</h2>
+  <div class="cards" id="cards"></div>
+  <details class="help"><summary>Vous hésitez ? Laissez-nous vous orienter</summary>
+   <div class="grid2" style="margin-top:8px">
+    <label class="f">Nombre de personnes qui travaillent dans l'entreprise (dirigeant compris)
+     <select id="hEff"><option value="">Choisir</option><option value="0">1 à 5</option><option value="1">6 à 20</option><option value="2">21 à 250</option></select></label>
+    <label class="f">Chiffre d'affaires annuel approximatif
+     <select id="hCa"><option value="">Choisir</option><option value="0">Moins de 50 millions FCFA</option><option value="1">De 50 à 500 millions FCFA</option><option value="2">Plus de 500 millions FCFA</option></select></label>
+   </div>
+   <p class="note">Repères indicatifs : les seuils légaux de définition des PME varient d'un pays à l'autre.</p>
+   <p id="hOut" class="msg hidden" aria-live="polite"></p>
+  </details>
+ </div>
+
+ <div class="sec"><h2>2. Filières et spéculations</h2>
+  <div id="nFils" class="frows"></div>
+  <button type="button" class="btn sm ghost" id="nAdd" style="margin-top:12px">Ajouter une filière</button>
+  <p class="note" id="nFilNote">Pour une activité agricole, un module technique propre à la filière s'ajoute aux huit fonctions de gestion.</p>
+ </div>
+
+ <div class="sec"><h2>3. Formule</h2>
+  <div class="modes">
+   <label class="mode"><input type="radio" name="mode" value="s" checked><div><b>Diagnostic sommaire</b><span>Une première photographie, en 5 à 10 minutes.</span></div></label>
+   <label class="mode"><input type="radio" name="mode" value="c"><div><b>Diagnostic complet</b><span>Une lecture fine, fonction par fonction, en 20 à 30 minutes.</span></div></label>
+  </div>
+  <p class="rule">Chaque pratique est notée de 1 à 5. <b>On note sur preuves</b> : une pratique déclarée mais que vous ne pouvez pas démontrer (document, registre, contrat, logiciel, compte rendu) est retenue au plus à 2.</p>
+ </div>
+
+ <div class="sec"><h2>4. Votre entreprise</h2>
+  <div class="grid2" style="margin-top:12px">
+   <label class="f">Nom de l'entreprise ou de l'exploitation<input type="text" id="iNom" autocomplete="organization"></label>
+   <label class="f">Pays<select id="iPays"></select></label>
+   <label class="f">Région ou localité<input type="text" id="iReg"></label>
+   <label class="f">Années d'existence<select id="iAge"><option value="">Choisir</option><option>Moins de 2 ans</option><option>2 à 5 ans</option><option>6 à 10 ans</option><option>Plus de 10 ans</option></select></label>
+  </div>
+ </div>
+
+ <div class="count" id="nCount" aria-live="polite"></div>
+ <div class="row" style="margin-top:20px">
+  <button class="btn gold" id="nGo" disabled>Commencer le questionnaire</button>
+  <a class="btn ghost" href="#diagnostics">Annuler</a>
+ </div>
+ <p class="msg err hidden" id="nOut"></p>
+</div></section>
+
+<!-- ===== Questionnaire ===== -->
+<section id="vQuiz" class="band view hidden"><div class="wrap">
+ <div class="row" style="justify-content:space-between">
+  <span class="note" id="qMeta"></span>
+  <span class="saved" id="qSaved" aria-live="polite"></span>
+ </div>
+ <div class="prog" aria-hidden="true"><i id="qBar" style="width:0"></i></div>
+ <div class="qsteps" id="qSteps"></div>
+ <details class="help" style="margin-top:14px"><summary>Comment noter ? L'échelle de maturité</summary>
+  <div class="leg" id="leg"></div>
+  <p class="rule">Notez sur preuves. À partir de la note 3, indiquez si vous pouvez montrer une preuve. Sans preuve, la note retenue est plafonnée à 2.</p>
+ </details>
+ <h2 id="qTitle" style="margin-top:22px"></h2>
+ <p class="note" id="qDesc"></p>
+ <p class="note" id="qEv"></p>
+ <div id="qList"></div>
+ <p id="qWarn" class="msg hidden" aria-live="polite">Il reste des questions sans réponse dans cette étape. Si une question ne vous concerne pas, choisissez « NA ».</p>
+ <div class="nav">
+  <button class="btn ghost" id="prev">Étape précédente</button>
+  <div class="row">
+   <a class="btn ghost" href="#diagnostics">Enregistrer et quitter</a>
+   <button class="btn" id="next">Étape suivante</button>
+  </div>
+ </div>
+</div></section>
+
+<!-- ===== Bilan ===== -->
+<section id="vRes" class="band view hidden"><div class="wrap">
+ <p class="note" id="rMeta"></p>
+ <div class="rhead">
+  <div>
+   <h2 id="rTitle">Votre bilan</h2>
+   <div class="score" id="rScore">0</div>
+   <span class="lvl" id="rLvl"></span>
+   <p id="rTxt"></p>
+   <div class="row noprint" style="margin-top:14px">
+    <button class="btn" id="copy">Copier le rapport</button>
+    <button class="btn ghost" id="print">Imprimer ou PDF</button>
+    <button class="btn ghost" id="edit">Modifier mes réponses</button>
+    <button class="btn gold" id="toBp">Préparer mon business plan</button>
+   </div>
+   <div class="exp noprint" aria-label="Exporter le bilan">
+    <span class="note">Exporter le bilan :</span>
+    <button class="btn sm ghost" data-exp="pdf">PDF</button>
+    <button class="btn sm ghost" data-exp="docx">Word</button>
+    <button class="btn sm ghost" data-exp="pptx">PowerPoint</button>
+    <button class="btn sm ghost" data-exp="xlsx">Excel</button>
+   </div>
+   <p class="msg hidden" id="copyMsg" aria-live="polite"></p>
+  </div>
+  <div class="fig"><svg id="radar" role="img" aria-label="Radar de maturité par fonction"></svg></div>
+ </div>
+ <div class="cols" style="margin-top:30px">
+  <div class="box"><h3>Score par fonction</h3><div class="bars" id="rBars"></div>
+   <p class="note" style="margin-top:12px">Note moyenne retenue sur 5, après application de la règle des preuves. Sous 2,5 : fondations à poser. De 2,5 à 3,5 : en construction. À partir de 3,5 : point d'appui.</p></div>
+  <div class="box"><h3>Vos points d'appui</h3><div id="rStr"></div>
+   <h3 style="margin-top:20px">Ce que cela dit de votre profil</h3><p id="rProf"></p></div>
+ </div>
+ <div class="box hidden" id="capBox" style="margin-top:26px">
+  <h3>Pratiques déclarées sans preuve</h3>
+  <p id="capTxt"></p>
+  <ul class="capl" id="capList"></ul>
+ </div>
+ <h2 style="margin-top:36px">Vos trois chantiers prioritaires</h2>
+ <div id="rPrio"></div>
+ <div class="box" style="margin-top:26px">
+  <h3>Plan d'action sur 90 jours</h3>
+  <ol class="plan" id="rPlan"></ol>
+  <p class="note">Ce bilan repose sur vos seules déclarations. Il donne une direction, il ne remplace pas un diagnostic conduit sur pièces par un consultant.</p>
+ </div>
+ <div class="cta" id="ctaBox" style="margin-top:30px">
+  <h2>Passer du diagnostic à l'action</h2>
+  <p>Un consultant Cogesto peut relire ce bilan avec vous, vérifier les points sensibles sur pièces et bâtir avec vous une feuille de route chiffrée. Cogesto intervient depuis Dakar, Casablanca et Montréal.</p>
+  <form id="cForm" class="grid2" style="margin-top:14px" novalidate>
+   <label class="f">Téléphone ou WhatsApp pour vous joindre<input type="tel" id="cTel" autocomplete="tel"></label>
+   <label class="f full">Votre besoin en quelques mots<textarea id="cMsg" rows="3"></textarea></label>
+   <div class="row full"><button class="btn gold" type="submit">Demander un échange avec un consultant</button></div>
+  </form>
+  <p class="msg hidden" id="cOut" aria-live="polite"></p>
+ </div>
+</div></section>
+
+<!-- ===== Mon compte ===== -->
+<section id="vAcc" class="band view hidden"><div class="wrap">
+ <h1>Mon compte</h1>
+ <div class="cols" style="margin-top:20px">
+  <form class="card" id="fProf" novalidate>
+   <h3>Mes informations</h3>
+   <div class="grid2" style="margin-top:12px">
+    <label class="f">Prénom<input type="text" id="aPre" autocomplete="given-name"></label>
+    <label class="f">Nom<input type="text" id="aNom" autocomplete="family-name"></label>
+    <label class="f full">Adresse e-mail<input type="email" id="aMail" disabled></label>
+    <label class="f">Téléphone ou WhatsApp<input type="tel" id="aTel" autocomplete="tel"></label>
+    <label class="f">Fonction<input type="text" id="aFct"></label>
+    <label class="f">Entreprise ou exploitation<input type="text" id="aEnt"></label>
+    <label class="f">Pays<select id="aPays"></select></label>
+   </div>
+   <div class="row" style="margin-top:16px"><button class="btn" type="submit">Enregistrer</button></div>
+   <p class="msg hidden" id="aOut"></p>
+  </form>
+  <form class="card" id="fPw" novalidate>
+   <h3>Changer de mot de passe</h3>
+   <div class="grid2" style="margin-top:12px">
+    <label class="f full">Mot de passe actuel<input type="password" id="pOld" autocomplete="current-password"></label>
+    <label class="f">Nouveau mot de passe<input type="password" id="pNew" autocomplete="new-password"></label>
+    <label class="f">Confirmer<input type="password" id="pNew2" autocomplete="new-password"></label>
+   </div>
+   <p class="note">Au moins 8 caractères, dont une lettre et un chiffre.</p>
+   <div class="row" style="margin-top:16px"><button class="btn" type="submit">Changer le mot de passe</button></div>
+   <p class="msg hidden" id="pOut"></p>
+  </form>
+ </div>
+</div></section>
+
+<!-- ===== Administration ===== -->
+<section id="vAdm" class="band view hidden"><div class="wrap">
+ <div class="dhead"><h1>Administration</h1><div class="row"><a class="btn ghost" href="business-plan/#admin">Business plans à traiter</a><a class="btn gold" id="exp" href="api.php?a=admin_export">Exporter les diagnostics (CSV)</a></div></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="tabs" style="margin-top:24px;max-width:520px">
+  <button type="button" id="tD" class="on">Diagnostics</button>
+  <button type="button" id="tU">Bénéficiaires</button>
+ </div>
+ <div id="admD">
+  <div class="filters">
+   <input type="text" id="fQ" placeholder="Rechercher un nom, une entreprise" aria-label="Rechercher">
+   <select id="fSt" aria-label="Statut"><option value="">Tous les statuts</option><option value="termine">Validés</option><option value="en_cours">En cours</option></select>
+   <select id="fFil" aria-label="Filière"></select>
+   <select id="fSpe" aria-label="Spéculation"><option value="">Toutes les spéculations</option></select>
+   <select id="fPro" aria-label="Taille"></select>
+   <select id="fCt" aria-label="Demandes d'échange"><option value="">Toutes les demandes</option><option value="1">Demande d'échange</option></select>
+  </div>
+  <div class="scroll"><table id="tbD"></table></div>
+ </div>
+ <div id="admU" class="hidden">
+  <div class="filters"><input type="text" id="uQ" placeholder="Rechercher un bénéficiaire" aria-label="Rechercher un bénéficiaire"></div>
+  <div class="scroll"><table id="tbU"></table></div>
+  <p class="msg hidden" id="uOut"></p>
+ </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">© Cogesto Consulting · Espace client · Conseil et formation en stratégie, management et finance · Dakar · Casablanca · Montréal · infos@cogestoconsulting.com · <i>La performance ne s'improvise pas !</i></div></footer>
+
+<script src="assets/app.js"></script>
+<script src="assets/rapport.js"></script>
+</body>
+</html>
+
+</body></html>

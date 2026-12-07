@@ -3,6 +3,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* The client-space prototype is plain HTML and JavaScript: Tailwind must not scan it. */
+@source not "../public/espace-client-app";
+@source not "../espace-client-upstream";
+@source not "./espace-client/markup.generated.ts";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

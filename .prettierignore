@@ -1,3 +1,7 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+# Client-space prototype: kept exactly as received (see scripts/sync-espace-client.ts)
+espace-client-upstream
+public/espace-client-app
+src/espace-client/markup.generated.ts
