@@ -9,62 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WpArchiveProxyRouteImport } from './routes/wp-archive-proxy'
-import { Route as RapportStudioRouteImport } from './routes/rapport-studio'
-import { Route as PortalRouteImport } from './routes/portal'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ExpertisesRouteImport } from './routes/expertises'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BusinessLinkageProgramRouteImport } from './routes/business-linkage-program'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as WpArchiveProxySplatRouteImport } from './routes/wp-archive-proxy.$'
-import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
-import { Route as EventSlugRouteImport } from './routes/event.$slug'
-import { Route as BusinessLinkageProgramParcoursEntrepreneurRouteImport } from './routes/business-linkage-program_.parcours-entrepreneur'
-import { Route as BusinessLinkageProgramFinanceVerteDurableRouteImport } from './routes/business-linkage-program_.finance-verte-durable'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BusinessLinkageProgramRouteImport } from './routes/business-linkage-program'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as EspaceClientRouteImport } from './routes/espace-client'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as ExpertisesRouteImport } from './routes/expertises'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PortalRouteImport } from './routes/portal'
+import { Route as RapportStudioRouteImport } from './routes/rapport-studio'
+import { Route as WpArchiveProxyRouteImport } from './routes/wp-archive-proxy'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as BusinessLinkageProgramFinanceVerteDurableRouteImport } from './routes/business-linkage-program_.finance-verte-durable'
+import { Route as BusinessLinkageProgramParcoursEntrepreneurRouteImport } from './routes/business-linkage-program_.parcours-entrepreneur'
+import { Route as EspaceClientBusinessPlanRouteImport } from './routes/espace-client_.business-plan'
+import { Route as EventSlugRouteImport } from './routes/event.$slug'
+import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
+import { Route as WpArchiveProxySplatRouteImport } from './routes/wp-archive-proxy.$'
 import { Route as AdminBuilderSlugRouteImport } from './routes/admin.builder.$slug'
 
-const WpArchiveProxyRoute = WpArchiveProxyRouteImport.update({
-  id: '/wp-archive-proxy',
-  path: '/wp-archive-proxy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RapportStudioRoute = RapportStudioRouteImport.update({
-  id: '/rapport-studio',
-  path: '/rapport-studio',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortalRoute = PortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExpertisesRoute = ExpertisesRouteImport.update({
-  id: '/expertises',
-  path: '/expertises',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BusinessLinkageProgramRoute = BusinessLinkageProgramRouteImport.update({
-  id: '/business-linkage-program',
-  path: '/business-linkage-program',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -72,42 +39,88 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BusinessLinkageProgramRoute = BusinessLinkageProgramRouteImport.update({
+  id: '/business-linkage-program',
+  path: '/business-linkage-program',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WpArchiveProxySplatRoute = WpArchiveProxySplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => WpArchiveProxyRoute,
-} as any)
-const PagesSlugRoute = PagesSlugRouteImport.update({
-  id: '/pages/$slug',
-  path: '/pages/$slug',
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EventSlugRoute = EventSlugRouteImport.update({
-  id: '/event/$slug',
-  path: '/event/$slug',
+const EspaceClientRoute = EspaceClientRouteImport.update({
+  id: '/espace-client',
+  path: '/espace-client',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BusinessLinkageProgramParcoursEntrepreneurRoute =
-  BusinessLinkageProgramParcoursEntrepreneurRouteImport.update({
-    id: '/business-linkage-program_/parcours-entrepreneur',
-    path: '/business-linkage-program/parcours-entrepreneur',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertisesRoute = ExpertisesRouteImport.update({
+  id: '/expertises',
+  path: '/expertises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RapportStudioRoute = RapportStudioRouteImport.update({
+  id: '/rapport-studio',
+  path: '/rapport-studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WpArchiveProxyRoute = WpArchiveProxyRouteImport.update({
+  id: '/wp-archive-proxy',
+  path: '/wp-archive-proxy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessLinkageProgramFinanceVerteDurableRoute =
   BusinessLinkageProgramFinanceVerteDurableRouteImport.update({
     id: '/business-linkage-program_/finance-verte-durable',
     path: '/business-linkage-program/finance-verte-durable',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/admin/login',
+const BusinessLinkageProgramParcoursEntrepreneurRoute =
+  BusinessLinkageProgramParcoursEntrepreneurRouteImport.update({
+    id: '/business-linkage-program_/parcours-entrepreneur',
+    path: '/business-linkage-program/parcours-entrepreneur',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EspaceClientBusinessPlanRoute =
+  EspaceClientBusinessPlanRouteImport.update({
+    id: '/espace-client_/business-plan',
+    path: '/espace-client/business-plan',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EventSlugRoute = EventSlugRouteImport.update({
+  id: '/event/$slug',
+  path: '/event/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PagesSlugRoute = PagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WpArchiveProxySplatRoute = WpArchiveProxySplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => WpArchiveProxyRoute,
 } as any)
 const AdminBuilderSlugRoute = AdminBuilderSlugRouteImport.update({
   id: '/admin/builder/$slug',
@@ -120,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/business-linkage-program': typeof BusinessLinkageProgramRoute
   '/contact': typeof ContactRoute
+  '/espace-client': typeof EspaceClientRoute
   '/events': typeof EventsRoute
   '/expertises': typeof ExpertisesRoute
   '/login': typeof LoginRoute
@@ -129,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/business-linkage-program/finance-verte-durable': typeof BusinessLinkageProgramFinanceVerteDurableRoute
   '/business-linkage-program/parcours-entrepreneur': typeof BusinessLinkageProgramParcoursEntrepreneurRoute
+  '/espace-client/business-plan': typeof EspaceClientBusinessPlanRoute
   '/event/$slug': typeof EventSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/wp-archive-proxy/$': typeof WpArchiveProxySplatRoute
@@ -139,6 +154,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/business-linkage-program': typeof BusinessLinkageProgramRoute
   '/contact': typeof ContactRoute
+  '/espace-client': typeof EspaceClientRoute
   '/events': typeof EventsRoute
   '/expertises': typeof ExpertisesRoute
   '/login': typeof LoginRoute
@@ -148,6 +164,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/business-linkage-program/finance-verte-durable': typeof BusinessLinkageProgramFinanceVerteDurableRoute
   '/business-linkage-program/parcours-entrepreneur': typeof BusinessLinkageProgramParcoursEntrepreneurRoute
+  '/espace-client/business-plan': typeof EspaceClientBusinessPlanRoute
   '/event/$slug': typeof EventSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/wp-archive-proxy/$': typeof WpArchiveProxySplatRoute
@@ -159,6 +176,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/business-linkage-program': typeof BusinessLinkageProgramRoute
   '/contact': typeof ContactRoute
+  '/espace-client': typeof EspaceClientRoute
   '/events': typeof EventsRoute
   '/expertises': typeof ExpertisesRoute
   '/login': typeof LoginRoute
@@ -168,6 +186,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/business-linkage-program_/finance-verte-durable': typeof BusinessLinkageProgramFinanceVerteDurableRoute
   '/business-linkage-program_/parcours-entrepreneur': typeof BusinessLinkageProgramParcoursEntrepreneurRoute
+  '/espace-client_/business-plan': typeof EspaceClientBusinessPlanRoute
   '/event/$slug': typeof EventSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/wp-archive-proxy/$': typeof WpArchiveProxySplatRoute
@@ -180,6 +199,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/business-linkage-program'
     | '/contact'
+    | '/espace-client'
     | '/events'
     | '/expertises'
     | '/login'
@@ -189,6 +209,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/business-linkage-program/finance-verte-durable'
     | '/business-linkage-program/parcours-entrepreneur'
+    | '/espace-client/business-plan'
     | '/event/$slug'
     | '/pages/$slug'
     | '/wp-archive-proxy/$'
@@ -199,6 +220,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/business-linkage-program'
     | '/contact'
+    | '/espace-client'
     | '/events'
     | '/expertises'
     | '/login'
@@ -208,6 +230,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/business-linkage-program/finance-verte-durable'
     | '/business-linkage-program/parcours-entrepreneur'
+    | '/espace-client/business-plan'
     | '/event/$slug'
     | '/pages/$slug'
     | '/wp-archive-proxy/$'
@@ -218,6 +241,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/business-linkage-program'
     | '/contact'
+    | '/espace-client'
     | '/events'
     | '/expertises'
     | '/login'
@@ -227,6 +251,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/business-linkage-program_/finance-verte-durable'
     | '/business-linkage-program_/parcours-entrepreneur'
+    | '/espace-client_/business-plan'
     | '/event/$slug'
     | '/pages/$slug'
     | '/wp-archive-proxy/$'
@@ -238,6 +263,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   BusinessLinkageProgramRoute: typeof BusinessLinkageProgramRoute
   ContactRoute: typeof ContactRoute
+  EspaceClientRoute: typeof EspaceClientRoute
   EventsRoute: typeof EventsRoute
   ExpertisesRoute: typeof ExpertisesRoute
   LoginRoute: typeof LoginRoute
@@ -247,6 +273,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   BusinessLinkageProgramFinanceVerteDurableRoute: typeof BusinessLinkageProgramFinanceVerteDurableRoute
   BusinessLinkageProgramParcoursEntrepreneurRoute: typeof BusinessLinkageProgramParcoursEntrepreneurRoute
+  EspaceClientBusinessPlanRoute: typeof EspaceClientBusinessPlanRoute
   EventSlugRoute: typeof EventSlugRoute
   PagesSlugRoute: typeof PagesSlugRoute
   AdminBuilderSlugRoute: typeof AdminBuilderSlugRoute
@@ -254,60 +281,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wp-archive-proxy': {
-      id: '/wp-archive-proxy'
-      path: '/wp-archive-proxy'
-      fullPath: '/wp-archive-proxy'
-      preLoaderRoute: typeof WpArchiveProxyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rapport-studio': {
-      id: '/rapport-studio'
-      path: '/rapport-studio'
-      fullPath: '/rapport-studio'
-      preLoaderRoute: typeof RapportStudioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal': {
-      id: '/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof PortalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/expertises': {
-      id: '/expertises'
-      path: '/expertises'
-      fullPath: '/expertises'
-      preLoaderRoute: typeof ExpertisesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/business-linkage-program': {
-      id: '/business-linkage-program'
-      path: '/business-linkage-program'
-      fullPath: '/business-linkage-program'
-      preLoaderRoute: typeof BusinessLinkageProgramRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -317,39 +295,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/business-linkage-program': {
+      id: '/business-linkage-program'
+      path: '/business-linkage-program'
+      fullPath: '/business-linkage-program'
+      preLoaderRoute: typeof BusinessLinkageProgramRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wp-archive-proxy/$': {
-      id: '/wp-archive-proxy/$'
-      path: '/$'
-      fullPath: '/wp-archive-proxy/$'
-      preLoaderRoute: typeof WpArchiveProxySplatRouteImport
-      parentRoute: typeof WpArchiveProxyRoute
-    }
-    '/pages/$slug': {
-      id: '/pages/$slug'
-      path: '/pages/$slug'
-      fullPath: '/pages/$slug'
-      preLoaderRoute: typeof PagesSlugRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/event/$slug': {
-      id: '/event/$slug'
-      path: '/event/$slug'
-      fullPath: '/event/$slug'
-      preLoaderRoute: typeof EventSlugRouteImport
+    '/espace-client': {
+      id: '/espace-client'
+      path: '/espace-client'
+      fullPath: '/espace-client'
+      preLoaderRoute: typeof EspaceClientRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/business-linkage-program_/parcours-entrepreneur': {
-      id: '/business-linkage-program_/parcours-entrepreneur'
-      path: '/business-linkage-program/parcours-entrepreneur'
-      fullPath: '/business-linkage-program/parcours-entrepreneur'
-      preLoaderRoute: typeof BusinessLinkageProgramParcoursEntrepreneurRouteImport
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expertises': {
+      id: '/expertises'
+      path: '/expertises'
+      fullPath: '/expertises'
+      preLoaderRoute: typeof ExpertisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rapport-studio': {
+      id: '/rapport-studio'
+      path: '/rapport-studio'
+      fullPath: '/rapport-studio'
+      preLoaderRoute: typeof RapportStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wp-archive-proxy': {
+      id: '/wp-archive-proxy'
+      path: '/wp-archive-proxy'
+      fullPath: '/wp-archive-proxy'
+      preLoaderRoute: typeof WpArchiveProxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/business-linkage-program_/finance-verte-durable': {
@@ -359,12 +372,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessLinkageProgramFinanceVerteDurableRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/admin/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
+    '/business-linkage-program_/parcours-entrepreneur': {
+      id: '/business-linkage-program_/parcours-entrepreneur'
+      path: '/business-linkage-program/parcours-entrepreneur'
+      fullPath: '/business-linkage-program/parcours-entrepreneur'
+      preLoaderRoute: typeof BusinessLinkageProgramParcoursEntrepreneurRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/espace-client_/business-plan': {
+      id: '/espace-client_/business-plan'
+      path: '/espace-client/business-plan'
+      fullPath: '/espace-client/business-plan'
+      preLoaderRoute: typeof EspaceClientBusinessPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/event/$slug': {
+      id: '/event/$slug'
+      path: '/event/$slug'
+      fullPath: '/event/$slug'
+      preLoaderRoute: typeof EventSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pages/$slug': {
+      id: '/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/pages/$slug'
+      preLoaderRoute: typeof PagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wp-archive-proxy/$': {
+      id: '/wp-archive-proxy/$'
+      path: '/$'
+      fullPath: '/wp-archive-proxy/$'
+      preLoaderRoute: typeof WpArchiveProxySplatRouteImport
+      parentRoute: typeof WpArchiveProxyRoute
     }
     '/admin/builder/$slug': {
       id: '/admin/builder/$slug'
@@ -393,6 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   BusinessLinkageProgramRoute: BusinessLinkageProgramRoute,
   ContactRoute: ContactRoute,
+  EspaceClientRoute: EspaceClientRoute,
   EventsRoute: EventsRoute,
   ExpertisesRoute: ExpertisesRoute,
   LoginRoute: LoginRoute,
@@ -404,6 +446,7 @@ const rootRouteChildren: RootRouteChildren = {
     BusinessLinkageProgramFinanceVerteDurableRoute,
   BusinessLinkageProgramParcoursEntrepreneurRoute:
     BusinessLinkageProgramParcoursEntrepreneurRoute,
+  EspaceClientBusinessPlanRoute: EspaceClientBusinessPlanRoute,
   EventSlugRoute: EventSlugRoute,
   PagesSlugRoute: PagesSlugRoute,
   AdminBuilderSlugRoute: AdminBuilderSlugRoute,

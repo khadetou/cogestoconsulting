@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Globe2,
   Handshake,
+  LayoutDashboard,
   LayoutGrid,
   LogIn,
   LogOut,
@@ -54,6 +55,10 @@ export function SiteHeader({
   editorNavigation?: boolean
 }) {
   const location = useLocation()
+  const espaceClientHref = "/espace-client"
+  const inEspaceClient =
+    location.pathname === espaceClientHref ||
+    location.pathname.startsWith(`${espaceClientHref}/`)
   const getNavigation = useServerFn(getSiteNavigationSettings)
   const headerRef = useRef<HTMLDivElement>(null)
   const [desktopMenuLabel, setDesktopMenuLabel] = useState<string | null>(null)
@@ -486,6 +491,18 @@ export function SiteHeader({
               Connexion
             </a>
           )}
+          <a
+            href={espaceClientHref}
+            target={editorNavigation ? "_top" : undefined}
+            aria-current={inEspaceClient ? "page" : undefined}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border border-[#978360]/24 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#978360]/16",
+              inEspaceClient ? "bg-[#978360]/24" : "bg-white/8"
+            )}
+          >
+            <LayoutDashboard className="size-4" />
+            Espace client
+          </a>
           <Link
             target={editorNavigation ? "_top" : undefined}
             to={navTo("/contact")}
@@ -497,6 +514,20 @@ export function SiteHeader({
         </div>
 
         <div className="ml-auto flex items-center gap-2 min-[1720px]:hidden">
+          <a
+            href={espaceClientHref}
+            target={editorNavigation ? "_top" : undefined}
+            aria-current={inEspaceClient ? "page" : undefined}
+            className={cn(
+              "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[#978360]/24 px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#978360]/16 sm:px-4",
+              inEspaceClient ? "bg-[#978360]/24" : "bg-white/8"
+            )}
+          >
+            <LayoutDashboard className="size-4" />
+            <span className="sr-only min-[420px]:not-sr-only">
+              Espace client
+            </span>
+          </a>
           {odooProfile ? (
             <ProfileControl
               compact
@@ -509,7 +540,7 @@ export function SiteHeader({
             <a
               href="/login"
               target={editorNavigation ? "_top" : undefined}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#978360]/24 bg-white/8 px-3 text-sm font-semibold text-white transition-colors hover:bg-[#978360]/16 sm:px-4"
+              className="hidden h-11 items-center justify-center gap-2 rounded-full border border-[#978360]/24 bg-white/8 px-3 text-sm font-semibold text-white transition-colors hover:bg-[#978360]/16 sm:inline-flex sm:px-4"
               aria-label="Se connecter au back-office Cogesto"
             >
               <LogIn className="size-4" />
@@ -790,6 +821,17 @@ export function SiteHeader({
                 )
               )}
             </div>
+
+            <a
+              href={espaceClientHref}
+              target={editorNavigation ? "_top" : undefined}
+              aria-current={inEspaceClient ? "page" : undefined}
+              className="mt-3 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[18px] border border-white/12 bg-white/8 px-4 text-sm font-extrabold text-white transition-colors hover:bg-white/14"
+              onClick={() => setDrawerOpen(false)}
+            >
+              <LayoutDashboard className="size-4" />
+              Espace client
+            </a>
 
             {!odooProfile ? (
               <a

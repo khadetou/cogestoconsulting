@@ -1,0 +1,2493 @@
+{
+ "version": "2026-12-01",
+ "profils": {
+  "m": {
+   "ab": "MPME",
+   "n": "Micro-entreprise",
+   "d": "1 à 5 personnes, souvent le dirigeant et quelques aides. Activité parfois encore informelle ou sous statut d'entreprenant.",
+   "lab": "micro-entreprise"
+  },
+  "t": {
+   "ab": "TPME",
+   "n": "Très petite entreprise",
+   "d": "6 à 20 personnes, une première équipe, une comptabilité qui commence à se structurer.",
+   "lab": "très petite entreprise"
+  },
+  "p": {
+   "ab": "PME",
+   "n": "Petite et moyenne entreprise",
+   "d": "21 à 250 personnes, plusieurs services, des enjeux de gouvernance, de financement et de croissance.",
+   "lab": "PME"
+  }
+ },
+ "filieres": [
+  {
+   "k": "RIZ",
+   "n": "Riz",
+   "spe": [
+    [
+     "riz_irr",
+     "Riz irrigué"
+    ],
+    [
+     "riz_plu",
+     "Riz pluvial ou de bas-fond"
+    ]
+   ],
+   "court": "Riz"
+  },
+  {
+   "k": "MAI",
+   "n": "Maïs et céréales sèches",
+   "spe": [
+    [
+     "mais",
+     "Maïs"
+    ],
+    [
+     "mil",
+     "Mil"
+    ],
+    [
+     "sorgho",
+     "Sorgho"
+    ],
+    [
+     "fonio",
+     "Fonio"
+    ]
+   ],
+   "court": "Céréales sèches"
+  },
+  {
+   "k": "HOR",
+   "n": "Horticulture",
+   "spe": [
+    [
+     "oignon",
+     "Oignon"
+    ],
+    [
+     "tomate",
+     "Tomate"
+    ],
+    [
+     "pdt",
+     "Pomme de terre"
+    ],
+    [
+     "leg_autres",
+     "Autres légumes (chou, piment, carotte…)"
+    ]
+   ],
+   "court": "Horticulture"
+  },
+  {
+   "k": "LAI",
+   "n": "Lait",
+   "spe": [
+    [
+     "lait_prod",
+     "Production laitière"
+    ],
+    [
+     "lait_transfo",
+     "Collecte et transformation du lait"
+    ]
+   ],
+   "court": "Lait"
+  },
+  {
+   "k": "VIA",
+   "n": "Viande (embouche)",
+   "spe": [
+    [
+     "emb_bov",
+     "Embouche bovine"
+    ],
+    [
+     "emb_ovi",
+     "Embouche ovine"
+    ],
+    [
+     "emb_cap",
+     "Embouche caprine"
+    ]
+   ],
+   "court": "Embouche"
+  },
+  {
+   "k": "AVI",
+   "n": "Aviculture",
+   "spe": [
+    [
+     "ponte",
+     "Poules pondeuses (œufs)"
+    ],
+    [
+     "chair",
+     "Poulets de chair"
+    ]
+   ],
+   "court": "Aviculture"
+  },
+  {
+   "k": "AUT",
+   "n": "Autre activité (commerce, services, industrie, artisanat…)",
+   "spe": [],
+   "court": "Autre activité"
+  }
+ ],
+ "fonctions": [
+  {
+   "k": "strat",
+   "n": "Stratégie et pilotage",
+   "s": "Stratégie",
+   "c": "Savoir où l'on va, et le mesurer."
+  },
+  {
+   "k": "org",
+   "n": "Organisation et ressources humaines",
+   "s": "Organisation",
+   "c": "Qui fait quoi, et comment l'équipe progresse."
+  },
+  {
+   "k": "fin",
+   "n": "Comptabilité et gestion financière",
+   "s": "Finance",
+   "c": "Les chiffres tenus, compris et utilisés pour décider."
+  },
+  {
+   "k": "fund",
+   "n": "Accès au financement",
+   "s": "Financement",
+   "c": "Être prêt le jour où une banque, une SFD ou un investisseur pose ses questions."
+  },
+  {
+   "k": "com",
+   "n": "Marché et développement commercial",
+   "s": "Commercial",
+   "c": "Connaître ses clients, vendre plus et mieux."
+  },
+  {
+   "k": "ops",
+   "n": "Opérations et qualité",
+   "s": "Opérations",
+   "c": "Produire et livrer de façon fiable, malgré les aléas."
+  },
+  {
+   "k": "jur",
+   "n": "Conformité juridique, fiscale et sociale",
+   "s": "Conformité",
+   "c": "Être en règle avec l'OHADA, l'administration fiscale et les organismes sociaux."
+  },
+  {
+   "k": "dig",
+   "n": "Digital et innovation",
+   "s": "Digital",
+   "c": "Utiliser les outils numériques pour gagner du temps et des clients."
+  },
+  {
+   "k": "tech",
+   "n": "Maîtrise technique de la filière",
+   "s": "Technique",
+   "c": "Les pratiques de production propres à votre filière et à votre spéculation."
+  }
+ ],
+ "echelle": [
+  [
+   "1",
+   "Inexistant",
+   "Rien n'est en place"
+  ],
+  [
+   "2",
+   "Embryonnaire",
+   "Informel, au cas par cas"
+  ],
+  [
+   "3",
+   "Partiel",
+   "Formalisé, appliqué en partie"
+  ],
+  [
+   "4",
+   "Maîtrisé",
+   "Appliqué, suivi, preuves"
+  ],
+  [
+   "5",
+   "Optimisé",
+   "Bonne pratique, amélioration continue"
+  ]
+ ],
+ "preuves": {
+  "strat": "business plan, objectifs écrits, tableau de bord, comptes rendus de revue",
+  "org": "organigramme, fiches de poste, contrats de travail, comptes rendus de réunion, plan de formation",
+  "fin": "livre de caisse, grand livre SYSCOHADA, états financiers, plan de trésorerie, budget, fiches de coût",
+  "fund": "relevés bancaires, dossier de financement, tableau d'endettement, attestations de labellisation",
+  "com": "fichier clients, suivi des ventes, plan commercial, registre des réclamations",
+  "ops": "procédures écrites, fiches d'inventaire, contrats fournisseurs, rapports de contrôle qualité, carnets d'entretien",
+  "jur": "RCCM, NINEA ou équivalent, quitus fiscal, attestations sociales, contrats signés, procès-verbaux d'AG",
+  "dig": "logiciel de facturation, relevés mobile money, fiche en ligne, sauvegardes, droits d'accès",
+  "tech": "cahier de culture ou registre d'élevage, factures de semences ou d'intrants certifiés, fiches de suivi des rendements, carnet sanitaire, contrats d'achat"
+ },
+ "reco": {
+  "strat": {
+   "lo": "L'entreprise avance au jour le jour. Fixez deux ou trois objectifs chiffrés pour l'année et notez-les noir sur blanc : c'est la base de toute discussion avec un banquier ou un associé.",
+   "mi": "La direction a une idée claire, mais elle n'est pas encore traduite en plan suivi. Formalisez un plan à 3 ans et un tableau de bord de cinq indicateurs, revu chaque mois.",
+   "hi": "Le cap est clair et piloté. Pensez à mettre à l'épreuve vos hypothèses face aux risques (change, climat, concurrence) et à préparer la relève.",
+   "of": "Accompagnement Cogesto : atelier de planification stratégique, business plan, tableau de bord de direction.",
+   "a": "Écrire trois objectifs chiffrés pour les douze prochains mois et les partager avec l'équipe."
+  },
+  "org": {
+   "lo": "Tout repose sur le dirigeant. Commencez par écrire qui fait quoi, même sur une page, et confiez une première tâche récurrente à quelqu'un d'autre.",
+   "mi": "L'équipe existe mais les rôles restent flous par endroits. Un organigramme, des fiches de poste et un entretien annuel suffisent souvent à changer l'ambiance et la productivité.",
+   "hi": "L'organisation tient. Le prochain palier se joue sur la gouvernance (organe de contrôle, délégations écrites) et le développement des compétences clés.",
+   "of": "Accompagnement Cogesto : diagnostic organisationnel, fiches de poste, plan de formation, mise en conformité au droit du travail.",
+   "a": "Rédiger une fiche de rôle d'une page pour chaque poste et la valider avec chaque personne."
+  },
+  "fin": {
+   "lo": "Sans chiffres fiables, chaque décision se prend à l'aveugle. Séparez dès aujourd'hui l'argent de l'entreprise de l'argent personnel et notez chaque mouvement.",
+   "mi": "Les comptes existent, mais ils servent surtout à l'administration. Faites-en un outil de décision : marge par produit, plan de trésorerie à 3 mois, budget suivi.",
+   "hi": "La fonction financière est solide. Elle peut maintenant porter des projets plus ambitieux : contrôle de gestion, consolidation, préparation d'une levée de fonds.",
+   "of": "Accompagnement Cogesto : mise en place de la comptabilité SYSCOHADA, calcul des coûts et des marges, plan de trésorerie, formation « la finance pour non-financiers ».",
+   "a": "Ouvrir une caisse ou un compte réservé à l'entreprise et bâtir un plan de trésorerie simple sur trois mois."
+  },
+  "fund": {
+   "lo": "Aujourd'hui, un financeur aurait du mal à dire oui faute d'éléments. Ouvrez un compte au nom de l'entreprise et faites l'inventaire des dispositifs d'appui de votre pays.",
+   "mi": "L'entreprise est finançable sur le papier mais le dossier n'est pas prêt. Un business plan à jour et des prévisions argumentées font souvent la différence en comité de crédit.",
+   "hi": "Vous êtes en position de négocier. Comparez les sources (banque, garantie, fonds, partenaire au capital) et choisissez celle qui sert votre stratégie, pas seulement la moins chère.",
+   "of": "Accompagnement Cogesto : structuration du dossier de financement, prévisionnel, mise en relation avec banques, SFD et fonds, préparation à la labellisation.",
+   "a": "Réunir en un seul dossier les statuts, les derniers états financiers ou relevés, et une présentation d'une page du projet à financer."
+  },
+  "com": {
+   "lo": "Les ventes viennent surtout du hasard et du bouche-à-oreille. Listez vos clients, demandez-leur pourquoi ils achètent chez vous, et faites-en votre argument.",
+   "mi": "La clientèle est connue mais l'effort commercial manque de méthode. Suivez les ventes par client et par produit, et fixez un plan d'actions trimestriel.",
+   "hi": "La machine commerciale tourne. Le relais de croissance est sans doute ailleurs : nouveaux segments, marchés publics, sous-région ou ZLECAf.",
+   "of": "Accompagnement Cogesto : étude de marché, stratégie commerciale, formation des équipes de vente, préparation aux appels d'offres.",
+   "a": "Construire le fichier clients et appeler les dix meilleurs pour recueillir leur avis."
+  },
+  "ops": {
+   "lo": "La production dépend trop des aléas. Sécurisez un second fournisseur pour vos intrants clés et instaurez un contrôle simple avant chaque livraison.",
+   "mi": "Les opérations fonctionnent mais reposent sur la mémoire de quelques personnes. Écrivez les procédures critiques et suivez vos stocks chaque semaine.",
+   "hi": "Les opérations sont maîtrisées. Une démarche qualité ou une certification peut ouvrir des marchés plus exigeants.",
+   "of": "Accompagnement Cogesto : cartographie des processus, rédaction de procédures, démarche qualité et QHSE.",
+   "a": "Écrire les trois procédures dont l'oubli coûte le plus cher et faire un inventaire complet des stocks."
+  },
+  "jur": {
+   "lo": "L'entreprise est exposée : risques de redressement, d'exclusion des marchés et des financements. La formalisation (immatriculation, identifiant fiscal) est la priorité.",
+   "mi": "L'essentiel est en règle, avec des zones grises. Faites le point sur les déclarations sociales, les contrats et la forme juridique avant qu'un contrôle ne le fasse pour vous.",
+   "hi": "La conformité est un atout. Mettez-la en avant dans vos dossiers de financement et vos réponses aux appels d'offres.",
+   "of": "Accompagnement Cogesto : formalisation et choix de la forme juridique, audit de conformité sociale et fiscale, secrétariat juridique OHADA.",
+   "a": "Dresser la liste des obligations fiscales et sociales de l'année avec leurs échéances, et vérifier chacune."
+  },
+  "dig": {
+   "lo": "Le numérique est encore peu utilisé, alors qu'il fait gagner du temps et des clients à faible coût. Commencez par le mobile money et une fiche WhatsApp Business ou Google.",
+   "mi": "Les outils existent mais ne se parlent pas. Une application de facturation reliée à la comptabilité et une sauvegarde régulière des données sont les prochaines marches.",
+   "hi": "Le digital est bien installé. Le gain suivant vient de l'intégration (ERP, données de vente exploitées) et de la sécurité des accès.",
+   "of": "Accompagnement Cogesto : diagnostic numérique, choix et déploiement d'outils de gestion, CRM, formation des équipes.",
+   "a": "Choisir une application de facturation adaptée et y enregistrer toutes les ventes du mois."
+  },
+  "tech": {
+   "lo": "Les pratiques de production laissent beaucoup de rendement et de qualité sur la table. Commencez par les intrants (semences certifiées, aliment, soins) et un suivi écrit de chaque campagne ou bande.",
+   "mi": "Les bases techniques sont là mais appliquées de façon inégale. Un itinéraire technique écrit et un suivi régulier des rendements permettent de gagner vite en régularité.",
+   "hi": "La conduite technique est maîtrisée. Le gain suivant se trouve dans la transformation, la qualité certifiée et les pratiques agroécologiques valorisables.",
+   "of": "Accompagnement Cogesto : diagnostic technique de la filière avec nos experts, appui au plan d'affaires, mise en relation avec l'encadrement technique et les acheteurs.",
+   "a": "Tenir un cahier de suivi de la campagne ou de la bande en cours : intrants, travaux, quantités produites et vendues."
+  }
+ },
+ "profil_txt": {
+  "m": "Pour une micro-entreprise, le premier enjeu est de passer de l'activité du dirigeant à une entreprise qui tient debout : argent séparé, prix calculés, formalisation. Ce sont ces fondations qui ouvrent la porte au crédit et aux programmes d'appui.",
+  "t": "Pour une très petite entreprise, le défi est de sortir du « tout repose sur moi ». La comptabilité, les rôles écrits et un vrai suivi commercial permettent de grandir sans s'épuiser.",
+  "p": "Pour une PME, la croissance se joue sur la gouvernance, la qualité de l'information financière et la capacité à lever des fonds. Les écarts entre fonctions comptent souvent plus que le score global."
+ },
+ "niveaux": [
+  [
+   0,
+   "Inexistant",
+   "La plupart des pratiques de gestion ne sont pas encore en place. Rien d'anormal pour une entreprise jeune ou informelle, mais les fondations passent avant toute idée de croissance."
+  ],
+  [
+   1.5,
+   "Embryonnaire",
+   "Les bonnes intentions sont là, mais les pratiques restent informelles et dépendent surtout du dirigeant. Il faut maintenant les écrire et les appliquer avec régularité."
+  ],
+  [
+   2.5,
+   "Partiel",
+   "L'entreprise s'est formalisée sur plusieurs fonctions, sans encore appliquer ses règles partout ni en garder la trace. Le travail porte sur la régularité et les preuves."
+  ],
+  [
+   3.5,
+   "Maîtrisé",
+   "Les pratiques sont appliquées, suivies et démontrables. L'entreprise peut se présenter avec assurance devant une banque, un investisseur ou un grand donneur d'ordre."
+  ],
+  [
+   4.5,
+   "Optimisé",
+   "L'entreprise applique de bonnes pratiques et les améliore en continu. Elle peut viser des marchés, des partenaires et des financements très exigeants."
+  ]
+ ],
+ "questions": [
+  {
+   "id": "g01",
+   "f": "strat",
+   "t": "Vous savez dire en une phrase ce que vend l'entreprise, à qui, et pourquoi les clients vous choisissent plutôt qu'un concurrent.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g02",
+   "f": "strat",
+   "t": "Vous avez des objectifs chiffrés pour les 12 prochains mois (chiffre d'affaires, nombre de clients, marge).",
+   "p": "mtp",
+   "s": "mt",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g03",
+   "f": "strat",
+   "t": "Un plan stratégique ou un business plan sur 3 à 5 ans existe et il est revu au moins une fois par an.",
+   "p": "tp",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g04",
+   "f": "strat",
+   "t": "Vous prenez du temps chaque mois pour réfléchir à l'avenir de l'activité, hors des urgences du quotidien.",
+   "p": "mt",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g05",
+   "f": "strat",
+   "t": "Vous suivez ce que font vos principaux concurrents : prix, offres, nouveaux arrivants.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g06",
+   "f": "strat",
+   "t": "Quelques indicateurs clés sont réunis dans un tableau de bord revu régulièrement par la direction.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g07",
+   "f": "strat",
+   "t": "Les risques majeurs (perte d'un gros client, rupture d'approvisionnement, variation du change, aléas climatiques) sont identifiés, avec une parade prévue.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g08",
+   "f": "strat",
+   "t": "Vous savez comment l'activité continuerait si vous deviez vous absenter plusieurs semaines.",
+   "p": "m",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g09",
+   "f": "org",
+   "t": "Les tâches et responsabilités de chacun sont claires, même dans une petite équipe.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g10",
+   "f": "org",
+   "t": "Vous pouvez confier une partie du travail sans que tout s'arrête en votre absence.",
+   "p": "mt",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g11",
+   "f": "org",
+   "t": "Un organigramme et des fiches de poste à jour existent.",
+   "p": "tp",
+   "s": "t",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g12",
+   "f": "org",
+   "t": "Un comité de direction ou une réunion de pilotage se tient à date fixe, avec un compte rendu et un suivi des décisions.",
+   "p": "p",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g13",
+   "f": "org",
+   "t": "Les membres de la famille qui travaillent dans l'entreprise ont un rôle et une rémunération définis.",
+   "p": "mt",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g14",
+   "f": "org",
+   "t": "Chaque salarié dispose d'un contrat de travail écrit.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g15",
+   "f": "org",
+   "t": "Les recrutements suivent une démarche : besoin défini, entretiens, période d'essai.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g16",
+   "f": "org",
+   "t": "Le personnel suit au moins une formation par an.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g17",
+   "f": "org",
+   "t": "Des entretiens annuels d'évaluation ont lieu et débouchent sur des actions concrètes.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g18",
+   "f": "org",
+   "t": "Un conseil d'administration ou un organe de contrôle joue réellement son rôle auprès de la direction.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g19",
+   "f": "fin",
+   "t": "L'argent de l'entreprise est séparé de l'argent personnel ou familial (caisse, compte bancaire ou compte mobile money distincts).",
+   "p": "mtp",
+   "s": "mt",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g20",
+   "f": "fin",
+   "t": "Toutes les entrées et sorties d'argent sont notées, chaque jour ou chaque semaine.",
+   "p": "m",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g21",
+   "f": "fin",
+   "t": "Une comptabilité conforme au SYSCOHADA est tenue, en interne ou par un cabinet.",
+   "p": "tp",
+   "s": "tp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g22",
+   "f": "fin",
+   "t": "Vous connaissez votre marge sur chacun de vos principaux produits ou services.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g23",
+   "f": "fin",
+   "t": "Vous suivez la trésorerie et savez anticiper les tensions de caisse sur les trois prochains mois.",
+   "p": "mtp",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g24",
+   "f": "fin",
+   "t": "Vos prix de vente sont calculés à partir de vos coûts réels, et pas seulement en regardant les prix du marché.",
+   "p": "m",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g25",
+   "f": "fin",
+   "t": "Vous connaissez le niveau de ventes à atteindre pour couvrir toutes vos charges (seuil de rentabilité).",
+   "p": "mt",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g26",
+   "f": "fin",
+   "t": "Les états financiers annuels sont produits dans les délais et la direction sait les lire.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g27",
+   "f": "fin",
+   "t": "Un budget annuel est établi puis comparé au réalisé.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g28",
+   "f": "fin",
+   "t": "Les créances clients sont suivies et les relances faites à temps.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g29",
+   "f": "fin",
+   "t": "Les comptes sont certifiés par un commissaire aux comptes ou revus par un expert-comptable.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g30",
+   "f": "fund",
+   "t": "L'entreprise a un compte bancaire ou un compte en SFD actif, à son nom.",
+   "p": "mt",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g31",
+   "f": "fund",
+   "t": "Vous connaissez les dispositifs d'appui et de financement de votre pays : fonds publics, garanties, agences d'appui aux PME, SFD, fonds d'investissement.",
+   "p": "mtp",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g32",
+   "f": "fund",
+   "t": "Un dossier de financement est prêt (business plan, prévisionnel, états financiers) pour une banque, une SFD ou un investisseur.",
+   "p": "mtp",
+   "s": "tp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g33",
+   "f": "fund",
+   "t": "Vous entretenez une relation suivie avec au moins un banquier ou chargé d'affaires.",
+   "p": "tp",
+   "s": "t",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g34",
+   "f": "fund",
+   "t": "L'endettement de l'entreprise est connu et reste raisonnable au regard de sa capacité de remboursement.",
+   "p": "tp",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g35",
+   "f": "fund",
+   "t": "L'entreprise a déjà obtenu un crédit ou un financement et l'a remboursé sans incident.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g36",
+   "f": "fund",
+   "t": "L'entreprise est labellisée, certifiée ou suivie par une structure d'appui (agence PME, programme, incubateur).",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g37",
+   "f": "fund",
+   "t": "Vous avez étudié l'entrée d'un partenaire financier au capital et vous en mesurez les conséquences.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g38",
+   "f": "com",
+   "t": "Vous savez précisément qui sont vos clients cibles et ce qu'ils attendent.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g39",
+   "f": "com",
+   "t": "Vous tenez une liste de vos clients avec leurs coordonnées.",
+   "p": "mt",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g40",
+   "f": "com",
+   "t": "Les ventes sont suivies par client, par produit et par mois.",
+   "p": "tp",
+   "s": "t",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g41",
+   "f": "com",
+   "t": "Un plan commercial ou marketing annuel existe, avec un budget.",
+   "p": "tp",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g42",
+   "f": "com",
+   "t": "Votre offre se voit : enseigne, cartes, réseaux sociaux, bouche-à-oreille entretenu.",
+   "p": "m",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g43",
+   "f": "com",
+   "t": "Vous recueillez l'avis des clients et traitez leurs réclamations.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g44",
+   "f": "com",
+   "t": "Aucun client ne pèse plus de 30 % de votre chiffre d'affaires.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g45",
+   "f": "com",
+   "t": "Vous répondez aux marchés publics ou aux appels d'offres de grands comptes.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g46",
+   "f": "com",
+   "t": "Vous avez une stratégie pour vendre au-delà de votre marché actuel : autres régions, sous-région, export dans le cadre de la ZLECAf.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g47",
+   "f": "ops",
+   "t": "Vos approvisionnements sont sûrs : au moins deux fournisseurs pour les intrants essentiels.",
+   "p": "mtp",
+   "s": "mt",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g48",
+   "f": "ops",
+   "t": "La qualité de ce que vous livrez est vérifiée avant que le client ne le reçoive.",
+   "p": "mtp",
+   "s": "mp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g49",
+   "f": "ops",
+   "t": "Les façons de faire importantes sont écrites : procédures, modes opératoires, listes de contrôle.",
+   "p": "tp",
+   "s": "t",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g50",
+   "f": "ops",
+   "t": "Les stocks sont comptés et suivis régulièrement.",
+   "p": "mtp",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g51",
+   "f": "ops",
+   "t": "Vous avez prévu des solutions face aux coupures d'électricité, d'eau ou d'internet.",
+   "p": "mt",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g52",
+   "f": "ops",
+   "t": "Les équipements sont entretenus et les pannes anticipées.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g53",
+   "f": "ops",
+   "t": "Les règles d'hygiène, de santé et de sécurité au travail sont appliquées.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g54",
+   "f": "ops",
+   "t": "Vous mesurez la productivité : délais, rendements, pertes ou rebuts.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g55",
+   "f": "ops",
+   "t": "Une démarche qualité ou une certification (ISO, normes sectorielles) est engagée.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g56",
+   "f": "jur",
+   "t": "L'entreprise est immatriculée (RCCM ou statut d'entreprenant OHADA) et dispose d'un identifiant fiscal (NINEA ou équivalent).",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g57",
+   "f": "jur",
+   "t": "Vous connaissez le régime fiscal qui s'applique à vous (impôt synthétique, régime simplifié ou réel).",
+   "p": "m",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g58",
+   "f": "jur",
+   "t": "Les déclarations fiscales sont faites à temps, sans pénalités à répétition.",
+   "p": "mtp",
+   "s": "tp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g59",
+   "f": "jur",
+   "t": "Les salariés sont déclarés aux organismes de sécurité sociale et de retraite.",
+   "p": "mtp",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g60",
+   "f": "jur",
+   "t": "La forme juridique (entreprise individuelle, SARL, SAS, SA, GIE, coopérative) correspond à la taille et aux projets de l'entreprise.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g61",
+   "f": "jur",
+   "t": "Les contrats importants (clients, fournisseurs, bail) sont écrits et signés.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g62",
+   "f": "jur",
+   "t": "Les autorisations et agréments propres à votre secteur sont à jour.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g63",
+   "f": "jur",
+   "t": "Vos marques, noms commerciaux ou créations sont protégés auprès de l'OAPI.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g64",
+   "f": "jur",
+   "t": "Les assemblées et décisions sociales sont tenues et consignées conformément à l'Acte uniforme OHADA.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g65",
+   "f": "dig",
+   "t": "Vous encaissez et payez par mobile money ou par voie électronique.",
+   "p": "m",
+   "s": "m",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g66",
+   "f": "dig",
+   "t": "L'entreprise est visible en ligne de façon utile : fiche Google, WhatsApp Business, page ou site.",
+   "p": "mtp",
+   "s": "mt",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g67",
+   "f": "dig",
+   "t": "La facturation et la gestion passent par un logiciel ou une application, et non seulement par le papier.",
+   "p": "mtp",
+   "s": "tp",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g68",
+   "f": "dig",
+   "t": "Un logiciel de gestion intégré (ERP) ou des outils reliés entre eux couvrent ventes, stocks et comptabilité.",
+   "p": "p",
+   "s": "p",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g69",
+   "f": "dig",
+   "t": "Les données importantes sont sauvegardées ailleurs que sur l'ordinateur ou le téléphone principal.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g70",
+   "f": "dig",
+   "t": "Les outils numériques servent aussi à vendre : réseaux sociaux, boutique en ligne, plateformes.",
+   "p": "tp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g71",
+   "f": "dig",
+   "t": "Vous testez régulièrement de nouveaux produits, services ou façons de travailler.",
+   "p": "mtp",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "g72",
+   "f": "dig",
+   "t": "Une personne est chargée de la sécurité informatique et de la gestion des accès.",
+   "p": "p",
+   "s": "",
+   "fil": [],
+   "spe": []
+  },
+  {
+   "id": "riz_t01",
+   "f": "tech",
+   "t": "Semences certifiées et variétés homologuées adaptées au système (irrigué / pluvial)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Semences tout-venant",
+    "Semences certifiées partiellement",
+    "Semences certifiées, variétés adaptées, renouvellement régulier"
+   ]
+  },
+  {
+   "id": "riz_t02",
+   "f": "tech",
+   "t": "Maîtrise de l'eau et aménagement hydro-agricole (planage, canaux, pompage)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Aménagement inexistant ou dégradé",
+    "Aménagement fonctionnel, planage approximatif",
+    "Aménagement entretenu, planage soigné, irrigation maîtrisée"
+   ]
+  },
+  {
+   "id": "riz_t03",
+   "f": "tech",
+   "t": "Itinéraire technique (préparation du sol, semis/repiquage, densité, calendrier cultural)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Itinéraire non maîtrisé, semis tardif",
+    "Itinéraire partiellement respecté",
+    "Itinéraire recommandé respecté, calendrier cultural tenu"
+   ]
+  },
+  {
+   "id": "riz_t04",
+   "f": "tech",
+   "t": "Fertilisation raisonnée (doses recommandées, fractionnement de l'urée, fumure organique)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Pas ou peu d'engrais",
+    "Engrais appliqués sans respect des doses",
+    "Doses et fractionnement respectés, fumure organique intégrée"
+   ]
+  },
+  {
+   "id": "riz_t05",
+   "f": "tech",
+   "t": "Gestion des adventices, ravageurs et oiseaux granivores (lutte intégrée, usage sécurisé des pesticides)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Pertes importantes non maîtrisées",
+    "Désherbage et traitements irréguliers",
+    "Lutte intégrée, traitements raisonnés et sécurisés"
+   ]
+  },
+  {
+   "id": "riz_t06",
+   "f": "tech",
+   "t": "Récolte et post-récolte (récolte à maturité, battage, séchage, humidité)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Récolte tardive, pertes élevées",
+    "Récolte à temps, séchage sommaire",
+    "Récolte mécanisée/organisée, séchage contrôlé, pertes faibles"
+   ]
+  },
+  {
+   "id": "riz_t07",
+   "f": "tech",
+   "t": "Transformation et qualité du riz (décorticage, tri, taux de brisures, étuvage, emballage)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Riz vendu en paddy sans tri",
+    "Décorticage de prestation, qualité variable",
+    "Transformation maîtrisée, qualité constante, riz trié et emballé"
+   ]
+  },
+  {
+   "id": "riz_t08",
+   "f": "tech",
+   "t": "Rendement et productivité (t/ha comparés aux références de la zone)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Rendement très inférieur aux références",
+    "Rendement proche de la moyenne de la zone",
+    "Rendement au niveau des meilleures références de la zone"
+   ]
+  },
+  {
+   "id": "riz_t09",
+   "f": "tech",
+   "t": "Pratiques agroécologiques et résilience climatique (rotation, gestion de la paille, irrigation alternée, compost)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucune pratique",
+    "Une pratique appliquée",
+    "Plusieurs pratiques intégrées et suivies"
+   ]
+  },
+  {
+   "id": "riz_t10",
+   "f": "tech",
+   "t": "Encadrement technique et conseil agricole (suivi par les services techniques / conseillers)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucun encadrement",
+    "Encadrement ponctuel",
+    "Encadrement régulier formalisé"
+   ]
+  },
+  {
+   "id": "mai_t01",
+   "f": "tech",
+   "t": "Choix variétal et semences certifiées (cycle adapté à la pluviométrie)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Semences tout-venant, variété inadaptée",
+    "Semences certifiées partiellement",
+    "Semences certifiées, variétés adaptées au cycle"
+   ]
+  },
+  {
+   "id": "mai_t02",
+   "f": "tech",
+   "t": "Fertilité des sols et fertilisation (fumure organique, NPK/urée, microdose, analyse de sol)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Aucune fertilisation",
+    "Fertilisation irrégulière",
+    "Fertilisation raisonnée, fumure organique, sols suivis"
+   ]
+  },
+  {
+   "id": "mai_t03",
+   "f": "tech",
+   "t": "Préparation du sol et semis (date, densité, écartement, mécanisation)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Semis tardif, densité non maîtrisée",
+    "Semis à date, densité approximative",
+    "Semis précoce, densité et écartement respectés, mécanisés"
+   ]
+  },
+  {
+   "id": "mai_t04",
+   "f": "tech",
+   "t": "Gestion de l'eau (aménagements CES/DRS, irrigation d'appoint)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Aucune mesure",
+    "Mesures ponctuelles",
+    "Aménagements de conservation et irrigation d'appoint maîtrisés"
+   ]
+  },
+  {
+   "id": "mai_t05",
+   "f": "tech",
+   "t": "Protection phytosanitaire (chenille légionnaire, striga, lutte intégrée)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Attaques non traitées",
+    "Traitements tardifs ou mal dosés",
+    "Surveillance régulière, lutte intégrée, traitements raisonnés"
+   ]
+  },
+  {
+   "id": "mai_t06",
+   "f": "tech",
+   "t": "Récolte, séchage et stockage (maîtrise de l'humidité, aflatoxines, sacs hermétiques)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Stockage au sol, pertes élevées",
+    "Séchage et stockage sommaires",
+    "Séchage contrôlé, stockage hermétique, pertes faibles"
+   ]
+  },
+  {
+   "id": "mai_t07",
+   "f": "tech",
+   "t": "Transformation et valorisation (égrenage, mouture, farines, aliment bétail)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Aucune valorisation",
+    "Égrenage/mouture de prestation",
+    "Transformation maîtrisée et produits conformes"
+   ]
+  },
+  {
+   "id": "mai_t08",
+   "f": "tech",
+   "t": "Accès à la mécanisation (labour, semis, égrenage)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Travail entièrement manuel",
+    "Prestations ponctuelles",
+    "Mécanisation adaptée maîtrisée (propre ou contractualisée)"
+   ]
+  },
+  {
+   "id": "mai_t09",
+   "f": "tech",
+   "t": "Rendement et productivité (t/ha comparés aux références)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Rendement très inférieur aux références",
+    "Rendement proche de la moyenne",
+    "Rendement au niveau des meilleures références"
+   ]
+  },
+  {
+   "id": "mai_t10",
+   "f": "tech",
+   "t": "Pratiques agroécologiques (association avec légumineuses, rotation, paillage, compost)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucune pratique",
+    "Une pratique appliquée",
+    "Plusieurs pratiques intégrées et suivies"
+   ]
+  },
+  {
+   "id": "hor_t01",
+   "f": "tech",
+   "t": "Semences et plants de qualité (semences certifiées, pépinière maîtrisée)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Semences de récupération, pépinière non maîtrisée",
+    "Semences achetées, pépinière sommaire",
+    "Semences certifiées, pépinière protégée et maîtrisée"
+   ]
+  },
+  {
+   "id": "hor_t02",
+   "f": "tech",
+   "t": "Maîtrise de l'eau et irrigation (forage, goutte-à-goutte, efficience)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Arrosage manuel, eau insuffisante",
+    "Irrigation fonctionnelle peu efficiente",
+    "Irrigation efficiente (goutte-à-goutte), eau suffisante et fiable"
+   ]
+  },
+  {
+   "id": "hor_t03",
+   "f": "tech",
+   "t": "Planification des cultures et échelonnement (rotation, contre-saison)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Aucune planification",
+    "Planification partielle",
+    "Calendrier cultural planifié selon le marché, rotation appliquée"
+   ]
+  },
+  {
+   "id": "hor_t04",
+   "f": "tech",
+   "t": "Fertilisation et gestion de la fertilité (compost, fumure, apports raisonnés)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Apports inadaptés",
+    "Apports sans raisonnement des doses",
+    "Fertilisation raisonnée intégrant compost et fumure"
+   ]
+  },
+  {
+   "id": "hor_t05",
+   "f": "tech",
+   "t": "Protection des cultures et usage sécurisé des pesticides (délais avant récolte, LMR, EPI)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Traitements non maîtrisés, sans EPI",
+    "Produits homologués, délais non respectés",
+    "Lutte intégrée, délais avant récolte et EPI respectés"
+   ]
+  },
+  {
+   "id": "hor_t06",
+   "f": "tech",
+   "t": "Récolte et post-récolte (stade de maturité, tri, calibrage, conditionnement)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Récolte non maîtrisée, pertes élevées",
+    "Tri sommaire",
+    "Récolte au bon stade, tri, calibrage et conditionnement adaptés"
+   ]
+  },
+  {
+   "id": "hor_t07",
+   "f": "tech",
+   "t": "Conservation et stockage (magasin ventilé pour l'oignon, chambre froide)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Aucun stockage, vente bradée",
+    "Stockage précaire",
+    "Stockage adapté permettant de différer la vente"
+   ]
+  },
+  {
+   "id": "hor_t08",
+   "f": "tech",
+   "t": "Traçabilité et certification (cahier de culture, normes, GlobalG.A.P. pour l'export)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucune traçabilité",
+    "Cahier de culture partiel",
+    "Traçabilité complète, certification obtenue si requise"
+   ]
+  },
+  {
+   "id": "hor_t09",
+   "f": "tech",
+   "t": "Rendement et productivité (t/ha par spéculation comparés aux références)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Rendement très inférieur aux références",
+    "Rendement proche de la moyenne",
+    "Rendement au niveau des meilleures références"
+   ]
+  },
+  {
+   "id": "hor_t10",
+   "f": "tech",
+   "t": "Pratiques agroécologiques et bio-intrants (compost, biopesticides, paillage)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucune pratique",
+    "Une pratique appliquée",
+    "Plusieurs pratiques intégrées et suivies"
+   ]
+  },
+  {
+   "id": "lai_t01",
+   "f": "tech",
+   "t": "Génétique et composition du troupeau (races, amélioration génétique, insémination artificielle)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Races locales non sélectionnées",
+    "Quelques animaux améliorés",
+    "Programme d'amélioration génétique suivi (IA, croisements)"
+   ]
+  },
+  {
+   "id": "lai_t02",
+   "f": "tech",
+   "t": "Alimentation et fourrages (cultures fourragères, stocks, rations, concentrés)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Alimentation au pâturage seul, déficit saisonnier",
+    "Complémentation irrégulière",
+    "Rations équilibrées, stocks fourragers couvrant la soudure"
+   ]
+  },
+  {
+   "id": "lai_t03",
+   "f": "tech",
+   "t": "Abreuvement (eau en quantité et qualité suffisantes)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Conduite technique",
+   "rep": [
+    "Accès à l'eau difficile",
+    "Eau disponible, qualité non contrôlée",
+    "Eau propre à volonté, abreuvoirs entretenus"
+   ]
+  },
+  {
+   "id": "lai_t04",
+   "f": "tech",
+   "t": "Logement et bien-être animal (étable, aire d'exercice, hygiène)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Conduite technique",
+   "rep": [
+    "Aucun abri",
+    "Abri sommaire",
+    "Étable adaptée, hygiène et bien-être assurés"
+   ]
+  },
+  {
+   "id": "lai_t05",
+   "f": "tech",
+   "t": "Santé animale et prophylaxie (vaccinations, déparasitage, suivi vétérinaire, registre)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Aucune prophylaxie",
+    "Vaccinations obligatoires uniquement",
+    "Plan prophylactique complet, suivi vétérinaire et registre sanitaire"
+   ]
+  },
+  {
+   "id": "lai_t06",
+   "f": "tech",
+   "t": "Hygiène de la traite et qualité du lait (traite propre, contrôle qualité, mammites)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Traite sans hygiène",
+    "Hygiène partielle",
+    "Traite hygiénique, contrôle qualité régulier, mammites suivies"
+   ]
+  },
+  {
+   "id": "lai_t07",
+   "f": "tech",
+   "t": "Collecte et chaîne du froid (récipients alimentaires, refroidissement, délai de livraison)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Récipients inadaptés, pas de froid",
+    "Collecte organisée sans froid",
+    "Collecte rapide, refroidissement, matériel alimentaire"
+   ]
+  },
+  {
+   "id": "lai_t08",
+   "f": "tech",
+   "t": "Transformation laitière (caillé, yaourt, fromage) et bonnes pratiques d'hygiène",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Transformation artisanale non maîtrisée",
+    "Transformation avec hygiène partielle",
+    "Unité conforme aux BPH, produits stables et agréés"
+   ]
+  },
+  {
+   "id": "lai_t09",
+   "f": "tech",
+   "t": "Reproduction et suivi zootechnique (intervalle vêlage-vêlage, production/vache/jour, registre)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucun suivi",
+    "Suivi partiel",
+    "Registre zootechnique complet et indicateurs suivis"
+   ]
+  },
+  {
+   "id": "lai_t10",
+   "f": "tech",
+   "t": "Gestion des effluents et environnement (fumier, compost, biodigesteur)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Effluents non gérés",
+    "Fumier valorisé ponctuellement",
+    "Effluents valorisés (compost, biogaz), nuisances maîtrisées"
+   ]
+  },
+  {
+   "id": "via_t01",
+   "f": "tech",
+   "t": "Sélection et approvisionnement en animaux (âge, état, origine, race)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Achats non sélectionnés",
+    "Sélection sommaire",
+    "Sélection rigoureuse selon des critères d'embouche et origine contrôlée"
+   ]
+  },
+  {
+   "id": "via_t02",
+   "f": "tech",
+   "t": "Alimentation et rations d'embouche (formulation, sous-produits agro-industriels, stocks)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Alimentation non planifiée",
+    "Rations empiriques",
+    "Rations formulées, stocks d'aliments sécurisés pour le cycle"
+   ]
+  },
+  {
+   "id": "via_t03",
+   "f": "tech",
+   "t": "Planification des cycles d'embouche (durée, calendrier Tabaski et fêtes)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Cycles non planifiés",
+    "Cycles calés sur les fêtes sans plan",
+    "Cycles planifiés et calés sur les débouchés"
+   ]
+  },
+  {
+   "id": "via_t04",
+   "f": "tech",
+   "t": "Abreuvement (eau en quantité et qualité)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Accès difficile",
+    "Eau disponible, qualité non contrôlée",
+    "Eau propre à volonté"
+   ]
+  },
+  {
+   "id": "via_t05",
+   "f": "tech",
+   "t": "Logement et bien-être (enclos, ombrage, densité, hygiène)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Aucun abri",
+    "Abri sommaire",
+    "Enclos adaptés, densité et hygiène respectées"
+   ]
+  },
+  {
+   "id": "via_t06",
+   "f": "tech",
+   "t": "Santé animale et prophylaxie (quarantaine, vaccins, déparasitage, vétérinaire)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Aucune prophylaxie",
+    "Traitements ponctuels",
+    "Quarantaine, plan prophylactique et suivi vétérinaire"
+   ]
+  },
+  {
+   "id": "via_t07",
+   "f": "tech",
+   "t": "Biosécurité et traçabilité (identification des animaux, registre des entrées/sorties)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Aucune identification",
+    "Registre partiel",
+    "Animaux identifiés, registre complet"
+   ]
+  },
+  {
+   "id": "via_t08",
+   "f": "tech",
+   "t": "Abattage, hygiène et valorisation (abattoir agréé, inspection sanitaire, découpe)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Abattage clandestin",
+    "Abattage agréé ponctuel",
+    "Abattage agréé systématique, valorisation de la carcasse"
+   ]
+  },
+  {
+   "id": "via_t09",
+   "f": "tech",
+   "t": "Suivi des performances (pesées, gain moyen quotidien, indice de consommation)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucune pesée",
+    "Pesée entrée/sortie",
+    "Pesées régulières, GMQ et coût du kg de gain suivis"
+   ]
+  },
+  {
+   "id": "via_t10",
+   "f": "tech",
+   "t": "Gestion des effluents et environnement (fumier, compostage)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Effluents non gérés",
+    "Valorisation ponctuelle",
+    "Fumier composté et valorisé"
+   ]
+  },
+  {
+   "id": "avi_t01",
+   "f": "tech",
+   "t": "Approvisionnement en poussins / poulettes (couvoir agréé, souche performante)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Origine inconnue",
+    "Couvoir connu, qualité variable",
+    "Couvoir agréé, souche performante, poussins vaccinés"
+   ]
+  },
+  {
+   "id": "avi_t02",
+   "f": "tech",
+   "t": "Alimentation (aliment ponte de qualité, stockage, consommation suivie)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "ponte"
+   ],
+   "dom": "Matériel biologique & intrants",
+   "rep": [
+    "Aliment de qualité inconnue",
+    "Aliment du commerce sans suivi",
+    "Aliment de qualité par phase, stockage correct, consommation suivie"
+   ]
+  },
+  {
+   "id": "avi_t03",
+   "f": "tech",
+   "t": "Bâtiment d'élevage (orientation, ventilation, densité, équipements)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Bâtiment inadapté",
+    "Bâtiment correct, densité excessive",
+    "Bâtiment conforme, ventilé, équipé, densité respectée"
+   ]
+  },
+  {
+   "id": "avi_t04",
+   "f": "tech",
+   "t": "Abreuvement et qualité de l'eau",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [],
+   "dom": "Conduite technique",
+   "rep": [
+    "Eau non contrôlée",
+    "Eau disponible, abreuvoirs peu entretenus",
+    "Eau potable traitée, abreuvoirs nettoyés quotidiennement"
+   ]
+  },
+  {
+   "id": "avi_t05",
+   "f": "tech",
+   "t": "Biosécurité (pédiluve, sas, accès contrôlé, vide sanitaire, gestion des cadavres)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Aucune mesure",
+    "Mesures partielles",
+    "Protocole de biosécurité complet et appliqué"
+   ]
+  },
+  {
+   "id": "avi_t06",
+   "f": "tech",
+   "t": "Programme de prophylaxie (Newcastle, Gumboro, Marek… et suivi vétérinaire)",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [],
+   "dom": "Protection sanitaire & biosécurité",
+   "rep": [
+    "Aucune vaccination",
+    "Vaccinations irrégulières",
+    "Programme vaccinal complet, suivi vétérinaire et registre"
+   ]
+  },
+  {
+   "id": "avi_t07",
+   "f": "tech",
+   "t": "Collecte, tri, conditionnement et stockage des œufs",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "ponte"
+   ],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Collecte irrégulière, casse élevée",
+    "Collecte régulière, tri sommaire",
+    "Collecte plusieurs fois par jour, tri, alvéoles, stockage frais"
+   ]
+  },
+  {
+   "id": "avi_t08",
+   "f": "tech",
+   "t": "Gestion des réformes et du renouvellement des bandes",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "ponte"
+   ],
+   "dom": "Récolte, post-récolte & transformation",
+   "rep": [
+    "Aucune planification",
+    "Réforme tardive",
+    "Renouvellement planifié selon les courbes de ponte"
+   ]
+  },
+  {
+   "id": "avi_t09",
+   "f": "tech",
+   "t": "Suivi des performances (taux de ponte, mortalité, indice de consommation, registre)",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "ponte"
+   ],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Aucun suivi",
+    "Suivi partiel",
+    "Registre quotidien et indicateurs comparés aux standards"
+   ]
+  },
+  {
+   "id": "avi_t10",
+   "f": "tech",
+   "t": "Gestion des fientes, des déchets et de l'environnement",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [],
+   "dom": "Performance & durabilité",
+   "rep": [
+    "Déchets non gérés",
+    "Valorisation ponctuelle des fientes",
+    "Fientes valorisées, cadavres éliminés selon les règles"
+   ]
+  },
+  {
+   "id": "s01",
+   "f": "tech",
+   "t": "Le calendrier des campagnes (hivernage, contre-saison) est calé sur la disponibilité de l'eau, des intrants et du matériel de récolte.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [
+    "riz_irr"
+   ]
+  },
+  {
+   "id": "s02",
+   "f": "tech",
+   "t": "Les redevances hydrauliques sont payées et l'entretien des canaux est organisé avec les autres usagers du périmètre.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [
+    "riz_irr"
+   ]
+  },
+  {
+   "id": "s03",
+   "f": "tech",
+   "t": "Les variétés utilisées ont un cycle adapté à la durée de la saison des pluies de votre zone.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [
+    "riz_plu"
+   ]
+  },
+  {
+   "id": "s04",
+   "f": "tech",
+   "t": "Les parcelles sont aménagées pour retenir l'eau (diguettes, planage, choix des bas-fonds).",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "RIZ"
+   ],
+   "spe": [
+    "riz_plu"
+   ]
+  },
+  {
+   "id": "s05",
+   "f": "tech",
+   "t": "Le maïs est séché, trié et conditionné selon les exigences de vos acheteurs (provenderies, minoteries, commerçants).",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "mais"
+   ]
+  },
+  {
+   "id": "s06",
+   "f": "tech",
+   "t": "Les achats d'engrais et de semences sont faits avant le début des pluies, au besoin en groupe.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "mais"
+   ]
+  },
+  {
+   "id": "s07",
+   "f": "tech",
+   "t": "Des semences de variétés améliorées sont utilisées et renouvelées régulièrement.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "mil"
+   ]
+  },
+  {
+   "id": "s08",
+   "f": "tech",
+   "t": "Les pertes au battage, au transport et au stockage sont connues et limitées.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "mil"
+   ]
+  },
+  {
+   "id": "s09",
+   "f": "tech",
+   "t": "Des semences de variétés améliorées sont utilisées et renouvelées régulièrement.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "sorgho"
+   ]
+  },
+  {
+   "id": "s10",
+   "f": "tech",
+   "t": "Les débouchés (consommation, brasserie, aliment du bétail) sont identifiés avant le semis.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "sorgho"
+   ]
+  },
+  {
+   "id": "s11",
+   "f": "tech",
+   "t": "Le décorticage et le nettoyage (sable, impuretés) sont mécanisés ou bien maîtrisés.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "fonio"
+   ]
+  },
+  {
+   "id": "s12",
+   "f": "tech",
+   "t": "Le fonio est vendu propre et conditionné, avec un emballage qui indique son origine.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "MAI"
+   ],
+   "spe": [
+    "fonio"
+   ]
+  },
+  {
+   "id": "s13",
+   "f": "tech",
+   "t": "Les variétés et les dates de repiquage sont choisies pour étaler la récolte et éviter les périodes de prix bas.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "oignon"
+   ]
+  },
+  {
+   "id": "s14",
+   "f": "tech",
+   "t": "Les bulbes sont séchés puis stockés dans un magasin ventilé, ce qui permet de différer la vente.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "oignon"
+   ]
+  },
+  {
+   "id": "s15",
+   "f": "tech",
+   "t": "Un contrat ou un accord de livraison existe avec une unité de transformation ou des acheteurs réguliers.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "tomate"
+   ]
+  },
+  {
+   "id": "s16",
+   "f": "tech",
+   "t": "La récolte part rapidement vers l'acheteur, en caisses adaptées, pour limiter les pertes.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "tomate"
+   ]
+  },
+  {
+   "id": "s17",
+   "f": "tech",
+   "t": "Les plants utilisés sont certifiés.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "pdt"
+   ]
+  },
+  {
+   "id": "s18",
+   "f": "tech",
+   "t": "La conservation se fait dans un local adapté ou en chambre froide.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "pdt"
+   ]
+  },
+  {
+   "id": "s19",
+   "f": "tech",
+   "t": "Le calendrier de production suit la demande des marchés que vous visez.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "leg_autres"
+   ]
+  },
+  {
+   "id": "s20",
+   "f": "tech",
+   "t": "Les pertes après récolte sont mesurées et vous savez où elles se produisent.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "HOR"
+   ],
+   "spe": [
+    "leg_autres"
+   ]
+  },
+  {
+   "id": "s21",
+   "f": "tech",
+   "t": "La production de chaque vache est notée, au moins une fois par semaine.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ]
+  },
+  {
+   "id": "s22",
+   "f": "tech",
+   "t": "Des réserves de fourrage sont constituées avant la période de soudure.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_prod"
+   ]
+  },
+  {
+   "id": "s23",
+   "f": "tech",
+   "t": "Le lait collecté est contrôlé à la réception (densité, acidité, test à l'alcool).",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_transfo"
+   ]
+  },
+  {
+   "id": "s24",
+   "f": "tech",
+   "t": "Les produits portent une étiquette avec la date de fabrication et la date limite de consommation.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "LAI"
+   ],
+   "spe": [
+    "lait_transfo"
+   ]
+  },
+  {
+   "id": "s25",
+   "f": "tech",
+   "t": "La durée d'embouche et le gain de poids visé sont fixés avant l'achat des animaux.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [
+    "emb_bov"
+   ]
+  },
+  {
+   "id": "s26",
+   "f": "tech",
+   "t": "Le coût du kilo de viande produit est calculé à la fin de chaque cycle.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [
+    "emb_bov"
+   ]
+  },
+  {
+   "id": "s27",
+   "f": "tech",
+   "t": "Les cycles sont calés pour vendre aux périodes de forte demande, comme la Tabaski, avec des animaux au poids et à l'allure recherchés.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [
+    "emb_ovi"
+   ]
+  },
+  {
+   "id": "s28",
+   "f": "tech",
+   "t": "Les achats d'animaux maigres se font sur des marchés ou auprès de fournisseurs dont l'état sanitaire des animaux est connu.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [
+    "emb_ovi"
+   ]
+  },
+  {
+   "id": "s29",
+   "f": "tech",
+   "t": "La durée d'embouche et le gain de poids visé sont fixés avant l'achat des animaux.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [
+    "emb_cap"
+   ]
+  },
+  {
+   "id": "s30",
+   "f": "tech",
+   "t": "Les débouchés (marchés, bouchers, fêtes) sont identifiés avant le début du cycle.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "VIA"
+   ],
+   "spe": [
+    "emb_cap"
+   ]
+  },
+  {
+   "id": "s31",
+   "f": "tech",
+   "t": "Le taux de ponte est noté chaque jour et comparé à la courbe de la souche.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "ponte"
+   ]
+  },
+  {
+   "id": "s32",
+   "f": "tech",
+   "t": "Les œufs sont triés, calibrés et stockés au frais avant la vente.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "ponte"
+   ]
+  },
+  {
+   "id": "s33",
+   "f": "tech",
+   "t": "Chaque bande démarre après un vide sanitaire, et le poids, la mortalité et la consommation d'aliment sont suivis.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "chair"
+   ]
+  },
+  {
+   "id": "s34",
+   "f": "tech",
+   "t": "L'aliment est adapté à chaque phase (démarrage, croissance, finition) et sa consommation est suivie par bande.",
+   "p": "mtp",
+   "s": "mtp",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "chair"
+   ]
+  },
+  {
+   "id": "s35",
+   "f": "tech",
+   "t": "L'objectif de poids et l'âge de vente sont fixés au démarrage de chaque bande.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "chair"
+   ]
+  },
+  {
+   "id": "s36",
+   "f": "tech",
+   "t": "Les poulets sont abattus dans des conditions d'hygiène conformes, ou vendus vifs à des acheteurs réguliers.",
+   "p": "mtp",
+   "s": "",
+   "fil": [
+    "AVI"
+   ],
+   "spe": [
+    "chair"
+   ]
+  }
+ ],
+ "max_filieres": 5
+}

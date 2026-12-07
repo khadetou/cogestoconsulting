@@ -1,0 +1,1737 @@
+/*
+ * Espace client — business-plan module, in the site's design.
+ * Same reference and tokens as espace-client.css (declared on .ec-shell).
+ * In this module a plain .btn is a secondary action; .navy and .gold are the
+ * main ones.
+ */
+
+/* ------------------------------------------------------ section navigation */
+.ec-plan .utility,
+.ec-plan footer.site,
+.ec-plan .top .brand,
+.ec-plan .appName,
+.ec-plan .eyebrow,
+.ec-plan .hero .tag {
+  display: none;
+}
+
+.ec-plan header.top {
+  margin-bottom: 2rem;
+}
+
+.ec-plan .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ec-plan .tools .btn {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: none;
+}
+
+.ec-plan .tools .btn:hover {
+  background: rgba(151, 131, 96, 0.14);
+  color: #fff;
+}
+
+.ec-plan .tools .btn:focus-visible {
+  outline: 2px solid var(--ec-teal-ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.ec-plan .tools .who {
+  order: 9;
+  margin-left: auto;
+  padding-right: 0.5rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.875rem;
+}
+
+.ec-plan .tools #logout {
+  order: 10;
+  padding-inline: 1rem;
+  border: 1px solid rgba(151, 131, 96, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ec-plan .tools #logout:hover {
+  background: rgba(151, 131, 96, 0.16);
+}
+
+/* ---------------------------------------------------------------- buttons */
+.ec-plan .btn {
+  border-color: var(--ec-line-strong);
+  background: #fff;
+  color: var(--ec-text);
+  white-space: normal;
+}
+
+.ec-plan .btn:hover {
+  border-color: var(--ec-line-hover);
+  background: var(--ec-tile);
+  color: var(--ec-navy);
+}
+
+.ec-plan .btn.navy,
+.ec-plan .btn.gold {
+  border-color: transparent;
+  background: var(--ec-navy);
+  color: #fff;
+}
+
+.ec-plan .btn.navy:hover,
+.ec-plan .btn.gold:hover {
+  background: var(--ec-navy-hover);
+  color: #fff;
+}
+
+.ec-plan .btn.gold::after {
+  content: none;
+}
+
+.ec-plan .btn.danger {
+  border-color: var(--ec-danger-line);
+  background: var(--ec-danger-soft);
+  color: var(--ec-danger);
+}
+
+.ec-plan .btn.danger.armed {
+  border-color: var(--ec-danger);
+  background: var(--ec-danger);
+  color: #fff;
+}
+
+.ec-plan label.btn {
+  cursor: pointer;
+}
+
+.ec-plan .lnk {
+  padding: 0;
+  color: var(--ec-navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ec-plan .lnk.danger {
+  color: var(--ec-danger);
+}
+
+/* ----------------------------------------------- heading on the navy band */
+.ec-plan .hero .in {
+  display: grid;
+  align-items: end;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.ec-plan .hero h1,
+.ec-plan .pageHead h1,
+.ec-plan .page > h1:first-child {
+  color: #fff;
+}
+
+.ec-plan .crumb {
+  margin: 0 0 0.75rem;
+}
+
+.ec-plan .crumb a {
+  color: var(--ec-on-navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ec-plan .crumb a:hover {
+  color: #fff;
+}
+
+.ec-plan #planInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  color: var(--ec-on-navy);
+  font-size: 0.875rem;
+}
+
+.ec-plan .hero .prog {
+  overflow: visible;
+  height: auto;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ec-on-navy);
+  font-size: 0.875rem;
+}
+
+.ec-plan .hero .prog .row {
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ec-plan .hero .prog b {
+  color: #fff;
+  font-family: var(--ec-heading);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ec-plan .hero .bar {
+  display: block;
+  overflow: hidden;
+  height: 0.5rem;
+  margin: 0.625rem 0 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ec-plan .hero .bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ec-teal);
+  transition: width 400ms var(--ec-ease);
+}
+
+.ec-plan .hero .prog small {
+  color: var(--ec-on-navy);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: 2rem;
+}
+
+.ec-plan .pageHead .lead,
+.ec-plan .page > h1:first-child + .lead {
+  max-width: 44rem;
+  margin-top: 0.75rem;
+  color: var(--ec-on-navy);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.ec-plan .page > h1:first-child {
+  margin-bottom: 2rem;
+}
+
+.ec-plan .pageHead + .note {
+  max-width: 56rem;
+  margin: -0.75rem 0 2rem;
+  color: var(--ec-on-navy);
+  font-size: 0.875rem;
+}
+
+.ec-plan .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ec-plan .pageHead .btn {
+  border-color: rgba(151, 131, 96, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.ec-plan .pageHead .btn:hover {
+  border-color: rgba(151, 131, 96, 0.4);
+  background: rgba(151, 131, 96, 0.16);
+  color: #fff;
+}
+
+.ec-plan .pageHead .btn.gold,
+.ec-plan .pageHead .btn.navy {
+  border-color: transparent;
+  background: #fff;
+  box-shadow: 0 18px 35px rgba(5, 8, 18, 0.28);
+  color: var(--ec-navy);
+}
+
+.ec-plan .pageHead .btn.gold:hover,
+.ec-plan .pageHead .btn.navy:hover {
+  background: var(--ec-mist);
+  color: var(--ec-navy);
+}
+
+/* ----------------------------------------------------------------- editor */
+.ec-plan main.wrap {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.ec-plan .steps,
+.ec-plan .panel,
+.ec-plan .card,
+.ec-plan .authCard {
+  border: 1px solid var(--ec-line);
+  border-radius: var(--ec-radius-panel);
+  background: #fff;
+  box-shadow: var(--ec-shadow-panel);
+}
+
+.ec-plan .steps {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.ec-plan .steps::-webkit-scrollbar {
+  display: none;
+}
+
+.ec-plan .steps button {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.75rem auto;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  border-radius: 20px;
+  color: var(--ec-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+.ec-plan .steps button:hover {
+  background: var(--ec-tile);
+}
+
+.ec-plan .steps button.on {
+  background: var(--ec-navy);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ec-plan .steps .n {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--ec-line-strong);
+  border-radius: 50%;
+  color: var(--ec-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ec-plan .steps .done .n {
+  border-color: var(--ec-ok-line);
+  background: var(--ec-ok-soft);
+  color: var(--ec-ok);
+}
+
+.ec-plan .steps .on .n {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #fff;
+}
+
+.ec-plan .steps .pc {
+  display: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ec-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: inherit;
+}
+
+.ec-plan .steps .on .pc {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.ec-plan .panel {
+  padding: 1.25rem;
+}
+
+.ec-plan .panel > h2 {
+  font-size: 1.5rem;
+}
+
+.ec-plan .lead {
+  max-width: 46rem;
+  margin: 0.5rem 0 0;
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.ec-plan .tip {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 1rem 1.125rem 1rem 3.25rem;
+  border: 1px solid var(--ec-mist-line);
+  border-radius: 18px;
+  background: var(--ec-mist);
+  color: var(--ec-mist-ink);
+}
+
+.ec-plan .tip::before {
+  position: absolute;
+  top: 1.05rem;
+  left: 1.125rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  background: var(--ec-gold-dark);
+  mask: var(--ec-i-lightbulb) center / contain no-repeat;
+  content: "";
+}
+
+.ec-plan .tip strong {
+  display: block;
+  color: var(--ec-ink);
+  font-size: 0.875rem;
+}
+
+.ec-plan .tip p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.ec-plan .grid {
+  display: grid;
+  gap: 1.125rem 1.25rem;
+}
+
+.ec-plan .f {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ec-plan .f label {
+  color: var(--ec-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ec-plan .f .h {
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.ec-plan .f :is(input, select, textarea) {
+  margin-top: 0.125rem;
+}
+
+.ec-plan .unit,
+.ec-plan .small {
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .unit {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ec-plan input[type="date"],
+.ec-plan input[type="file"]:not(.hidden) {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--ec-line-strong);
+  border-radius: var(--ec-radius-field);
+  background: #fff;
+  color: var(--ec-ink);
+  font-size: 0.9375rem;
+}
+
+.ec-plan .panel .nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ec-line-soft);
+}
+
+.ec-plan .panel h3,
+.ec-plan .card h3 {
+  margin: 2rem 0 0.875rem;
+  font-size: 1.125rem;
+}
+
+.ec-plan .panel h3:first-child,
+.ec-plan .card h3:first-child,
+.ec-plan .tabs + h3 {
+  margin-top: 0;
+}
+
+.ec-plan h4.bh {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--ec-ink);
+  font-family: var(--ec-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.ec-plan .note {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Finance: tabs, tables, figures */
+.ec-plan .tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: #eef2f6;
+  scrollbar-width: none;
+}
+
+.ec-plan .tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ec-plan .tabs button {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    color 200ms,
+    box-shadow 200ms;
+}
+
+.ec-plan .tabs button:hover {
+  color: var(--ec-ink);
+}
+
+.ec-plan .tabs button.on {
+  background: #fff;
+  color: var(--ec-ink);
+  box-shadow:
+    0 1px 3px rgba(16, 24, 40, 0.1),
+    0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+.ec-plan .pageHead + .tabs {
+  width: fit-content;
+  max-width: 100%;
+  margin: -0.5rem 0 2rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ec-plan .pageHead + .tabs button {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.ec-plan .pageHead + .tabs button:hover {
+  color: #fff;
+}
+
+.ec-plan .pageHead + .tabs button.on {
+  color: var(--ec-ink);
+}
+
+.ec-plan th.num {
+  text-align: right;
+}
+
+.ec-plan th,
+.ec-plan td {
+  vertical-align: middle;
+}
+
+.ec-plan tr.sub td {
+  background: var(--ec-tile);
+  color: var(--ec-ink);
+  font-weight: 600;
+}
+
+.ec-plan tr.tot td {
+  border-top: 2px solid var(--ec-navy);
+  color: var(--ec-ink);
+  font-weight: 700;
+}
+
+.ec-plan td.neg {
+  color: var(--ec-danger);
+}
+
+.ec-plan table.sysco td.ref {
+  width: 3rem;
+  color: var(--ec-navy);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ec-plan table.sysco td.cpt {
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.ec-plan table.edit td {
+  padding: 0.375rem 0.5rem;
+}
+
+.ec-plan table.edit :is(input, select) {
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+}
+
+.ec-plan table.edit select {
+  padding-right: 2.25rem;
+  background-position: right 0.75rem center;
+}
+
+.ec-plan table.edit input[type="text"] {
+  min-width: 11rem;
+}
+
+.ec-plan table.edit input[type="number"] {
+  min-width: 7.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ec-plan .acc-sel {
+  min-width: 14rem;
+}
+
+.ec-plan table.edit .x {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ec-muted);
+  font-size: 0;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.ec-plan table.edit .x::before {
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ec-i-trash-2) center / contain no-repeat;
+  content: "";
+}
+
+.ec-plan table.edit .x:hover {
+  background: var(--ec-danger-soft);
+  color: var(--ec-danger);
+}
+
+.ec-plan .scroll + .btn {
+  margin-top: 0.75rem !important;
+}
+
+.ec-plan details.acc {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ec-line);
+  border-radius: 18px;
+}
+
+.ec-plan details.acc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  color: var(--ec-navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ec-plan details.acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.ec-plan details.acc summary::after {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ec-i-chevron-down) center / contain no-repeat;
+  content: "";
+  transition: transform 200ms var(--ec-ease);
+}
+
+.ec-plan details.acc[open] summary::after {
+  transform: rotate(180deg);
+}
+
+/* Statement tables scroll sideways on narrow screens rather than squeezing
+   their labels into a few letters per line. */
+.ec-plan table.sysco td:nth-child(2) {
+  min-width: 13rem;
+}
+
+.ec-plan .panel table:not(.sysco, .edit) td:first-child {
+  min-width: 11rem;
+}
+
+.ec-plan details.acc[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+.ec-plan .grid + #finBox {
+  margin-top: 1.5rem;
+}
+
+.ec-plan .kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.ec-plan .kpi {
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--ec-line);
+  border-radius: 20px;
+  background: var(--ec-tile);
+}
+
+.ec-plan .page .kpi {
+  background: #fff;
+  box-shadow: var(--ec-shadow-soft);
+}
+
+.ec-plan .kpi span {
+  display: block;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .kpi b {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ec-navy);
+  font-family: var(--ec-heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ec-plan .kpi small {
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .chart {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ec-line);
+  border-radius: 20px;
+}
+
+.ec-plan .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .legend i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.ec-plan .chart .yr {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.ec-plan .chart .yr > span {
+  color: var(--ec-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ec-plan .chart .bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ec-plan .chart .bars div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ec-text);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ec-plan .chart .bars i {
+  display: block;
+  min-width: 2px;
+  height: 0.75rem;
+  border-radius: 999px;
+}
+
+.ec-plan .checks {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-plan .checks li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--ec-line);
+  border-radius: 20px;
+  background: var(--ec-tile);
+}
+
+.ec-plan .checks b {
+  color: var(--ec-ink);
+}
+
+.ec-plan .checks p {
+  margin: 0.125rem 0 0;
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+}
+
+.ec-plan .dot {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0;
+}
+
+.ec-plan .dot::before {
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--ec-i-check) center / contain no-repeat;
+  content: "";
+}
+
+.ec-plan .dot.ok {
+  background: var(--ec-ok-soft);
+  color: var(--ec-ok);
+}
+
+.ec-plan .dot.warn {
+  background: #fef3c6;
+  color: #973c00;
+}
+
+.ec-plan .dot.warn::before {
+  mask-image: var(--ec-i-triangle-alert);
+}
+
+.ec-plan .dot.bad {
+  background: var(--ec-danger-soft);
+  color: var(--ec-danger);
+}
+
+.ec-plan .dot.bad::before {
+  mask-image: var(--ec-i-x);
+}
+
+/* -------------------------------------------- document preview ("the paper") */
+.ec-plan .docbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 1.25rem;
+}
+
+.ec-plan .docbar .btn:not(:first-child) {
+  border-color: var(--ec-line-strong);
+  background: #fff;
+  color: var(--ec-text);
+}
+
+.ec-plan .docbar .btn:not(:first-child):hover {
+  border-color: var(--ec-line-hover);
+  background: var(--ec-tile);
+  color: var(--ec-navy);
+}
+
+.ec-plan .sheet {
+  max-width: 860px;
+  padding: clamp(20px, 5vw, 56px);
+  border: 1px solid var(--ec-line);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* The document keeps the look of the exported file (same colours and serif as
+   the Word and PDF exports), not the site's interface style. */
+.ec-plan .doc {
+  color: #1b1f33;
+  font-family: var(--ec-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ec-plan .doc .cover {
+  margin: 0 0 34px;
+  padding: 48px 40px;
+  border-bottom: 6px solid #c9a84c;
+  background: #162055;
+  color: #fff;
+}
+
+.ec-plan .doc .cover .k {
+  color: #c9a84c;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.ec-plan .doc .cover h1 {
+  margin: 12px 0 16px;
+  color: #fff;
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.ec-plan .doc .cover p {
+  margin: 2px 0;
+  color: #d6daf0;
+}
+
+.ec-plan .doc h2 {
+  margin: 34px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #c9a84c;
+  color: #162055;
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.ec-plan .doc h4 {
+  margin: 16px 0 4px;
+  color: #162055;
+  font-family: var(--ec-body);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ec-plan .doc p {
+  margin: 0 0 10px;
+  white-space: pre-line;
+}
+
+.ec-plan .doc ul,
+.ec-plan .doc ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  list-style: revert;
+}
+
+.ec-plan .doc .toc {
+  columns: 2;
+  column-gap: 30px;
+}
+
+.ec-plan .doc .toc2 p {
+  margin: 3px 0;
+}
+
+.ec-plan .doc .todo {
+  color: #8a8fa8;
+  font-style: italic;
+}
+
+.ec-plan .doc table {
+  margin: 6px 0 14px;
+  font-size: 13.5px;
+}
+
+.ec-plan .doc th {
+  background: #162055;
+  color: #fff;
+}
+
+.ec-plan .doc table.fiche td {
+  vertical-align: top;
+}
+
+.ec-plan .doc table.fiche td.ref {
+  width: 38%;
+  color: #162055;
+  font-weight: 600;
+}
+
+.ec-plan .doc .foot {
+  margin-top: 40px;
+  padding-top: 12px;
+  border-top: 1px solid #dfe2ec;
+  color: #5d6280;
+  font-size: 12px;
+}
+
+/* ------------------------------------------------ lists, account, follow-up */
+.ec-plan .page.narrow {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.ec-plan .h2 {
+  margin: 2.5rem 0 0;
+  font-size: 1.25rem;
+}
+
+.ec-plan .card .h2,
+.ec-plan .card > h2:first-child {
+  margin-top: 0;
+}
+
+.ec-plan .h2 + .lead,
+.ec-plan .h2 + .small {
+  margin-top: 0.375rem;
+}
+
+.ec-plan .card {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+}
+
+.ec-plan .panel .card {
+  margin-bottom: 0;
+  border-radius: 20px;
+  background: var(--ec-tile);
+  box-shadow: none;
+}
+
+.ec-plan .panel > .grid2,
+.ec-plan .panel > .card {
+  margin-top: 1.25rem;
+}
+
+.ec-plan .panel .card > * + * {
+  margin-top: 0.875rem !important;
+}
+
+.ec-plan .panel .card > h3 + * {
+  margin-top: 0.625rem !important;
+}
+
+.ec-plan .card hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line-soft);
+}
+
+.ec-plan .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ec-plan .stack > .btn {
+  align-self: flex-start;
+}
+
+.ec-plan .card > .h2 + *,
+.ec-plan .card > h2 + * {
+  margin-top: 1rem;
+}
+
+.ec-plan .grid2.stack {
+  display: grid;
+}
+
+.ec-plan .cardList {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.ec-plan .pageHead + .cardList,
+.ec-plan .pageHead + .empty,
+.ec-plan .pageHead + .card,
+.ec-plan .pageHead + .tabs {
+  margin-top: 0;
+}
+
+.ec-plan .pcard {
+  display: grid;
+  align-items: center;
+  gap: 0.875rem 1.25rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--ec-line);
+  border-radius: var(--ec-radius-tile);
+  background: #fff;
+  box-shadow: var(--ec-shadow-soft);
+}
+
+.ec-plan .pcard h3 {
+  margin: 0 0 0.25rem;
+}
+
+.ec-plan .pcard h3 a {
+  color: var(--ec-ink);
+  text-decoration: none;
+}
+
+.ec-plan .pcard h3 a:hover {
+  text-decoration: underline;
+}
+
+.ec-plan .pmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .mini {
+  display: inline-block;
+  overflow: hidden;
+  width: 5rem;
+  height: 0.375rem;
+  margin-right: 0.375rem;
+  border-radius: 999px;
+  background: var(--ec-line-soft);
+  vertical-align: middle;
+}
+
+.ec-plan .mini i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ec-navy);
+}
+
+.ec-plan .badge {
+  border-color: transparent;
+}
+
+.ec-plan .st-brouillon {
+  background: #eef2f6;
+  color: #475467;
+}
+
+.ec-plan .st-soumis {
+  border-color: var(--ec-mist-line);
+  background: var(--ec-mist);
+  color: var(--ec-gold-dark);
+}
+
+.ec-plan .st-en_revue {
+  background: var(--ec-tint);
+  color: var(--ec-navy);
+}
+
+.ec-plan .st-a_corriger {
+  border-color: var(--ec-danger-line);
+  background: var(--ec-danger-soft);
+  color: var(--ec-danger);
+}
+
+.ec-plan .st-valide {
+  border-color: var(--ec-ok-line);
+  background: var(--ec-ok-soft);
+  color: var(--ec-ok);
+}
+
+.ec-plan .ownerTag {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ec-tile);
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-plan .hero .ownerTag {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ec-on-navy);
+}
+
+.ec-plan .empty {
+  background: #fff;
+}
+
+.ec-plan .msg:empty {
+  display: none;
+}
+
+.ec-plan .msg.ok {
+  border-color: var(--ec-ok-line);
+  background: var(--ec-ok-soft);
+  color: #004f3b;
+  word-break: break-word;
+}
+
+.ec-plan .chk {
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ec-text);
+  font-weight: 600;
+}
+
+.ec-plan .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.ec-plan .filters .f {
+  flex: 1 1 12.5rem;
+}
+
+.ec-plan .srow {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0;
+  font-size: 0.875rem;
+}
+
+.ec-plan .sbar {
+  overflow: hidden;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--ec-line-soft);
+}
+
+.ec-plan .sbar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ec-navy);
+}
+
+.ec-plan .srow b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ec-plan ul.plain {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-plan ul.plain li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ec-line-soft);
+  border-radius: 16px;
+  background: var(--ec-tile);
+  font-size: 0.875rem;
+}
+
+.ec-plan ul.plain li > a:first-child {
+  color: var(--ec-ink);
+  font-weight: 600;
+}
+
+.ec-plan .cmts {
+  display: grid;
+  overflow: auto;
+  gap: 0.625rem;
+  max-height: 21rem;
+  margin-bottom: 0.875rem;
+  padding-right: 0.25rem;
+}
+
+.ec-plan .cmt {
+  max-width: 92%;
+  padding: 0.75rem 1rem;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--ec-tile);
+  font-size: 0.9375rem;
+}
+
+.ec-plan .cmt.adm {
+  border-radius: 18px 18px 6px 18px;
+  background: var(--ec-mist);
+  color: var(--ec-mist-ink);
+  justify-self: end;
+}
+
+.ec-plan .cmt.sys {
+  background: #eef2f6;
+  color: var(--ec-muted);
+}
+
+.ec-plan .cmt p {
+  margin: 0 0 0.25rem;
+  white-space: pre-line;
+}
+
+/* The module's own sign-in screen (only reached if the portal is bypassed). */
+.ec-plan .auth {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.ec-plan .authCard {
+  padding: 1.75rem;
+}
+
+.ec-plan .authSide {
+  padding: 1.75rem;
+  border-radius: var(--ec-radius-panel);
+  background: var(--ec-navy);
+  color: #fff;
+}
+
+.ec-plan .authSide h2 {
+  color: #fff;
+}
+
+.ec-plan .authSide ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--ec-on-navy);
+  list-style: disc;
+}
+
+.ec-plan .authSide .tag {
+  display: none;
+}
+
+.ec-plan .swap {
+  margin: 1.25rem 0 0;
+}
+
+/* ------------------------------------------------- overlays and the toast */
+.ec-plan #toast {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms;
+}
+
+.ec-plan #toast.show {
+  opacity: 1;
+}
+
+.ec-plan #viewer {
+  position: fixed;
+  z-index: 95;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(5, 8, 18, 0.6);
+}
+
+.ec-plan .vbox {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  height: min(92vh, 100%);
+  border-radius: var(--ec-radius-panel);
+  background: #fff;
+  box-shadow: 0 30px 90px rgba(5, 8, 18, 0.4);
+}
+
+.ec-plan .vhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--ec-line-soft);
+}
+
+.ec-plan .vhead b {
+  color: var(--ec-ink);
+  word-break: break-all;
+}
+
+.ec-plan .vbody {
+  overflow: auto;
+  flex: 1;
+  padding: 1.25rem;
+}
+
+.ec-plan .vbody iframe {
+  width: 100%;
+  height: calc(100% - 30px);
+  min-height: 60vh;
+  border: 1px solid var(--ec-line);
+  border-radius: 12px;
+}
+
+.ec-plan .vbody img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+}
+
+.ec-plan .vtxt {
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+}
+
+.ec-plan .vdoc {
+  max-width: 50rem;
+  margin: auto;
+  font-size: 0.9375rem;
+}
+
+.ec-plan .vdoc table {
+  margin: 0.625rem 0;
+}
+
+.ec-plan .vsheet table td {
+  white-space: nowrap;
+}
+
+.ec-plan .vtabs {
+  margin-bottom: 0.625rem;
+}
+
+.ec-plan .vslide {
+  margin-bottom: 0.625rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--ec-line);
+  border-radius: 16px;
+}
+
+.ec-plan .vslide h4 {
+  margin: 0.25rem 0 0.375rem;
+  font-size: 0.9375rem;
+}
+
+.ec-plan .vslide p {
+  margin: 0 0 0.25rem;
+}
+
+.ec-plan #impRev.modal {
+  position: fixed;
+  z-index: 96;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4vh 1rem;
+  background: rgba(5, 8, 18, 0.6);
+}
+
+.ec-plan #impRev .mbox {
+  width: 100%;
+  max-width: 47.5rem;
+  padding: 1.5rem;
+  border-radius: var(--ec-radius-panel);
+  background: #fff;
+  box-shadow: 0 30px 90px rgba(5, 8, 18, 0.4);
+  color: var(--ec-text);
+}
+
+.ec-plan #impRev h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.ec-plan #impRev h4 {
+  margin: 0.875rem 0 0.375rem;
+  color: var(--ec-gold-dark);
+  font-family: var(--ec-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.ec-plan #impRev .chk {
+  align-items: flex-start;
+  min-height: 0;
+  font-weight: 500;
+}
+
+.ec-plan #impRev .chk b {
+  color: var(--ec-ink);
+}
+
+.ec-plan #impRev .tag {
+  display: inline-flex;
+  margin-left: 0.25rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ec-tint);
+  color: var(--ec-navy);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.ec-plan #impRev .tag.warn {
+  background: #fef3c6;
+  color: #973c00;
+}
+
+.ec-plan #impRev .nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+
+/* ---------------------------------------------------------- wider screens */
+@media (min-width: 640px) {
+  .ec-plan .panel,
+  .ec-plan .card,
+  .ec-plan .authCard,
+  .ec-plan .authSide {
+    padding: 1.75rem;
+  }
+
+  .ec-plan .grid,
+  .ec-plan .grid2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ec-plan .f.full {
+    grid-column: 1 / -1;
+  }
+
+  .ec-plan .pcard {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .ec-plan .pcard.tpl {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ec-plan #impRev .mbox {
+    padding: 1.75rem 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ec-plan .hero .in {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .ec-plan main.wrap {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .ec-plan .steps {
+    position: sticky;
+    top: 1.5rem;
+    display: block;
+    overflow: visible;
+  }
+
+  .ec-plan .steps button {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    width: 100%;
+    padding-right: 0.75rem;
+    border-radius: 18px;
+  }
+
+  .ec-plan .steps .pc {
+    display: block;
+  }
+
+  .ec-plan .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ec-plan .auth {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .ec-plan .kpi {
+    padding: 0.875rem;
+  }
+
+  .ec-plan .kpi b {
+    font-size: 1.0625rem;
+  }
+
+  .ec-plan .panel .card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .ec-plan .tools {
+    flex-wrap: nowrap;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ec-plan .tools::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ec-plan .tools .who {
+    display: none;
+  }
+
+  .ec-plan .pageHead .acts,
+  .ec-plan .pageHead .acts .btn {
+    width: 100%;
+  }
+
+  .ec-plan .doc .cover {
+    padding: 30px 22px;
+  }
+
+  .ec-plan .doc .toc {
+    columns: 1;
+  }
+
+  .ec-plan #viewer {
+    padding: 0;
+  }
+
+  .ec-plan .vbox {
+    height: 100%;
+    border-radius: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ print */
+/* Printing the business plan prints the document sheet alone. */
+@media print {
+  body:has(.ec-plan #docOut) * {
+    visibility: hidden;
+  }
+
+  .ec-plan #docOut,
+  .ec-plan #docOut * {
+    visibility: visible;
+  }
+
+  .ec-plan #docOut {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .ec-plan .sheet {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .ec-plan .doc h2,
+  .ec-plan .doc h4 {
+    break-after: avoid;
+  }
+
+  .ec-plan .doc table {
+    break-inside: avoid;
+  }
+
+  .ec-plan .doc .cover {
+    break-after: page;
+    print-color-adjust: exact;
+  }
+
+  .ec-plan .doc th {
+    print-color-adjust: exact;
+  }
+}
