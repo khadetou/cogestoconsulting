@@ -462,7 +462,7 @@ function docFSRP(){
  h+='<div class="foot">Plan d\'affaires établi selon le canevas du FSRP-SN, avec la plateforme Business Plan en ligne de Cogesto Consulting · www.cogestoconsulting.com · Les prévisions financières sont des estimations établies à partir des hypothèses du promoteur.</div>';
  return h;
 }
-function dl(name,data,type){return window.SAVE_FILE(name,new Blob([data],{type}))}
+function dl(name,data,type){return exportFile(name,new Blob([data],{type}))}
 const fname=()=>(P.s.nom||P.name||"business-plan").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"business-plan";
 function wordHTMLBlob(){
  const css="body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1b1f33;line-height:1.5}.cover{background:#162055;color:#fff;padding:36pt;border-bottom:5pt solid #C9A84C}.cover h1{font-family:Georgia,serif;color:#fff;font-size:26pt;font-weight:normal}.cover p{color:#ffffff}.k{color:#C9A84C;font-size:9pt}h2{font-family:Georgia,serif;color:#162055;font-size:16pt;font-weight:normal;border-bottom:1.5pt solid #C9A84C;page-break-after:avoid}h4{color:#162055;font-size:11pt;margin:10pt 0 2pt}table{border-collapse:collapse;width:100%;font-size:9.5pt}th{background:#162055;color:#fff;padding:4pt 6pt;text-align:left}td{border-bottom:.5pt solid #ccc;padding:4pt 6pt}td.num,th.num{text-align:right}tr.tot td{font-weight:bold;border-top:1.5pt solid #162055}tr.sub td{font-weight:bold}td.neg{color:#b3261e}td.ref{font-weight:bold;color:#162055}td.cpt{color:#5d6280}.foot{font-size:8pt;color:#5d6280;border-top:.5pt solid #ccc;margin-top:20pt}";
@@ -490,8 +490,12 @@ function loadLib(k,glob){
   libP[k]=null;throw new Error("lib");
  })();
 }
-function dlBlob(name,blob){return window.SAVE_FILE(name,blob)}
-async function busy(btn,fn){if(btn){btn.disabled=true;btn.dataset.l=btn.textContent;btn.textContent="Préparation…"}try{await fn()}finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.l}}}
+function dlBlob(name,blob){return exportFile(name,blob)}
+async function busy(btn,fn){if(btn){btn.disabled=true;btn.dataset.l=btn.textContent;btn.textContent="Préparation…"}const plan=P;
+ try{await fn((name,blob)=>{
+   if(P!==plan)throw new Error("Le dossier a changé. Relancez l’export.");
+   return dlBlob(name,blob);
+ })}finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.l}}}
 
 /* ----- Excel ----- */
 async function buildXlsx(){
@@ -609,7 +613,7 @@ async function buildXlsx(){
  const buf=await wb.xlsx.writeBuffer();
  return new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
-async function excelExport(btn){await busy(btn,async()=>{
+async function excelExport(btn){await busy(btn,async(dlBlob)=>{
  if(window.FSRP_XLSX){try{const r=await window.FSRP_XLSX(P,compute(P.fin));await dlBlob(fname()+"-modele-FSRP.xlsx",r.blob);toast(r.filieres.length?"Classeur FSRP prêt : "+r.filieres.join(", ")+". Vérifiez l'onglet Parametres.":"Classeur FSRP prêt. Choisissez vos filières dans l'onglet Parametres.");return}catch(e){console.error(e)}}
  const b=await buildXlsx();if(b){dlBlob(fname()+".xlsx",b);toast("Classeur Excel téléchargé.")}else{dlBlob(fname()+".xls",xlsHTMLBlob());toast("Export Excel simplifié (bibliothèque indisponible).")}})}
 function wordExport(){dlBlob(fname()+".doc",wordHTMLBlob());toast("Document Word téléchargé.")}
@@ -673,11 +677,11 @@ async function buildDocx(){
    children:out}]});
  return await Packer.toBlob(doc);
 }
-async function docxExport(btn){await busy(btn,async()=>{const b=await buildDocx();if(b){dlBlob(fname()+".docx",b);toast("Document Word téléchargé.")}else{dlBlob(fname()+".doc",wordHTMLBlob());toast("Export Word simplifié (bibliothèque indisponible).")}})}
+async function docxExport(btn){await busy(btn,async(dlBlob)=>{const b=await buildDocx();if(b){dlBlob(fname()+".docx",b);toast("Document Word téléchargé.")}else{dlBlob(fname()+".doc",wordHTMLBlob());toast("Export Word simplifié (bibliothèque indisponible).")}})}
 
 /* ----- Business plan en HTML autonome, avec exports Word et Excel intégrés ----- */
 const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
-async function htmlExport(btn){await busy(btn,async()=>{
+async function htmlExport(btn){await busy(btn,async(dlBlob)=>{
  const nm=P.s.nom||P.name,fn=fname();
  let w=await buildDocx(),wx="docx",x=await buildXlsx(),xx="xlsx";
  if(!w){w=wordHTMLBlob();wx="doc"}if(!x){x=xlsHTMLBlob();xx="xls"}
@@ -735,30 +739,29 @@ document.addEventListener("click",e=>{
 /* =====================================================================
    Couche « plateforme » : serveur, comptes, espaces bénéficiaire et admin
    ===================================================================== */
-let ME=null,CSRF="",STATUTS={},INSCRIPTION=true,MAXUP=10485760,saveQ=Promise.resolve(),adminTab="tableau",adminFilter={statut:"",q:"",user_id:"",tpl:0};
+let ME=null,STATUTS={},MAXUP=2097152,saveQ=Promise.resolve(true);
 const fmtDate=d=>{if(!d)return"";const t=new Date(String(d).replace(" ","T")+"Z");return isNaN(t)?d:t.toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"})+" à "+t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
 const hm=()=>new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
 const badge=st=>'<span class="badge st-'+esc(st)+'">'+esc(STATUTS[st]||st)+'</span>';
 const bar=v=>'<span class="mini"><i style="width:'+Math.max(0,Math.min(100,+v||0))+'%"></i></span><span class="small">'+(+v||0)+' %</span>';
 function setSave(t,err){const e=$("#saveState");if(e){e.textContent=t;e.style.color=err?"#ffb4ab":""}}
 
-async function api(a,body,q){
- if(window.DEMO_API){try{const d=await window.DEMO_API(a,body,q);if(d&&d.csrf)CSRF=d.csrf;return d}catch(x){const er=new Error(x.error||x.message||"Erreur");er.status=x.status||400;if(er.status==401&&a!="login"){ME=null;showNav();go("connexion")}throw er}}
- const url="/espace-client/business-plan/api.php?a="+encodeURIComponent(a)+(q?"&"+new URLSearchParams(q):"");
- const init={method:body!==undefined?"POST":"GET",credentials:"same-origin",headers:{}};
- if(body instanceof FormData){init.body=body;init.headers["X-CSRF"]=CSRF}
- else if(body!==undefined){init.headers["Content-Type"]="application/json";init.headers["X-CSRF"]=CSRF;init.body=JSON.stringify(body)}
- let r;try{r=await fetch(url,init)}catch(e){throw new Error("Le serveur ne répond pas. Vérifiez votre connexion Internet.")}
- let d={};try{d=await r.json()}catch(e){throw new Error(r.ok?"Réponse illisible du serveur.":"Erreur du serveur ("+r.status+").")}
- if(!r.ok){const er=new Error(d.error||("Erreur "+r.status));er.status=r.status;if(r.status==401&&a!="login"){ME=null;showNav();go("connexion")}throw er}
- if(d.csrf)CSRF=d.csrf;
- return d;
-}
-const flash=(sel,msg,ok)=>{const e=$(sel);if(e){e.textContent=msg;e.className="msg "+(ok?"ok":"err")}};
 
-/* ---------- Navigation ---------- */
+const api=window.cogestoClient.api;
+function exportFile(name,blob){
+ const result=window.SAVE_FILE(name,blob);
+ if(result)void api("plan_export",{id:P.id,format:name.split(".").pop().toLowerCase()})
+   .catch(()=>toast("Document généré. Impossible d’enregistrer cet export dans Odoo."));
+ return result;
+}
+const fileUrl=window.cogestoClient.file;
+let pendingSave=false;
+window.addEventListener("beforeunload",e=>{
+ if(saveT||pendingSave){e.preventDefault();e.returnValue=""}
+});
+
 function go(h){if(location.hash.slice(1)===h)route();else location.hash=h}
-async function leaveEditor(){if(P&&saveT){clearTimeout(saveT);saveT=null;await save()}}
+async function leaveEditor(){return P&&saveT ? save() : saveQ}
 function showNav(){
  $("#nav").classList.toggle("hidden",!ME);
  if(ME){$("#who").textContent=ME.nom+(ME.role=="admin"?" · Cogesto":"");$("#navAdmin").classList.toggle("hidden",ME.role!="admin")}
@@ -766,46 +769,24 @@ function showNav(){
 function showView(editor){$("#vEditor").classList.toggle("hidden",!editor);$("#vApp").classList.toggle("hidden",editor)}
 async function route(){
  const h=location.hash.slice(1)||"";
- await leaveEditor();
- /* Espace client unifié : la connexion et la création de compte se font sur la page d'accueil de l'espace client */
- if(!ME){P=null;location.href="/espace-client#"+(h=="inscription"?"inscription":"connexion")+(h.startsWith("plan-")?"":"");return}
+ if(!await leaveEditor())return;
+
  if(h.startsWith("plan-"))return openPlan(+h.slice(5));
  P=null;showView(false);window.scrollTo(0,0);
- if(h=="compte")return accountView();
- if(h.startsWith("admin")&&ME.role=="admin"){adminTab=h=="admin-plans"?"plans":h=="admin-utilisateurs"?"utilisateurs":"tableau";return adminView()}
+ if(h=="compte")return window.cogestoClient.account();
  return homeView();
 }
 window.addEventListener("hashchange",route);
 
 /* ---------- Connexion et inscription ---------- */
-function authView(mode){
- showView(false);const reg=mode=="inscription";
- $("#vApp").innerHTML='<section class="auth"><div class="authCard"><span class="eyebrow">Espace entrepreneur</span><h1>'+(reg?"Créer mon compte":"Connexion")+'</h1><p class="lead">'+(reg?"Votre compte vous permet d'enregistrer vos business plans en ligne et de les transmettre à Cogesto Consulting.":"Accédez à vos business plans et à vos échanges avec Cogesto Consulting.")+'</p>'+
- '<form id="fAuth" class="stack" novalidate>'+(reg?'<div class="f"><label for="aNom">Nom et prénom</label><input type="text" id="aNom" autocomplete="name" required></div><div class="f"><label for="aOrg">Entreprise ou projet</label><input type="text" id="aOrg" autocomplete="organization"></div><div class="f"><label for="aTel">Téléphone</label><input type="text" id="aTel" autocomplete="tel" inputmode="tel"></div>':"")+
- '<div class="f"><label for="aMail">'+(reg?"E-mail":"E-mail ou identifiant")+'</label><input type="'+(reg?"email":"text")+'" id="aMail" autocomplete="'+(reg?"email":"username")+'" autocapitalize="none" spellcheck="false" required></div><div class="f"><label for="aPw">Mot de passe'+(reg?" (8 caractères minimum)":"")+'</label><input type="password" id="aPw" autocomplete="'+(reg?"new-password":"current-password")+'" required></div>'+
- (reg?'<div class="f"><label for="aPw2">Confirmer le mot de passe</label><input type="password" id="aPw2" autocomplete="new-password" required></div>':"")+
- '<p id="aMsg" class="msg" role="alert"></p><button class="btn gold" type="submit">'+(reg?"Créer mon compte":"Se connecter")+'</button></form>'+
- '<p class="swap">'+(reg?'Déjà inscrit ? <a href="#connexion">Se connecter</a>':(INSCRIPTION?'Pas encore de compte ? <a href="#inscription">Créer un compte</a>':"Pour obtenir un compte, écrivez à infos@cogestoconsulting.com."))+(reg?"":'<br><span class="small">Mot de passe oublié ? Écrivez à infos@cogestoconsulting.com pour le faire réinitialiser.</span>')+'</p></div>'+
- '<aside class="authSide"><h2>Votre business plan, du premier jet au dossier de financement</h2><ul><li>Un parcours guidé en 10 rubriques, avec les conseils de nos consultants</li><li>Des états financiers sur 3 ans au format SYSCOHADA, calculés pendant que vous saisissez</li><li>Un dossier prêt pour la banque, en Word, Excel, PDF ou PowerPoint</li><li>La transmission à votre conseiller Cogesto et le suivi de ses retours</li></ul><p class="tag">La performance ne s\'improvise pas !</p><p class="sideLink"><a href="/" rel="noopener">www.cogestoconsulting.com</a></p></aside></section>';
- $("#fAuth").addEventListener("submit",async e=>{
-  e.preventDefault();const b=e.submitter||$("#fAuth button");b.disabled=true;
-  try{
-   if(reg){if($("#aPw").value!==$("#aPw2").value)throw new Error("Les deux mots de passe ne sont pas identiques.");
-    const r=await api("register",{nom:$("#aNom").value,organisation:$("#aOrg").value,telephone:$("#aTel").value,email:$("#aMail").value,password:$("#aPw").value});ME=r.user}
-   else{const r=await api("login",{email:$("#aMail").value,password:$("#aPw").value});ME=r.user}
-   showNav();go(ME.role=="admin"?"admin":"mes-plans");
-  }catch(x){flash("#aMsg",x.message)}finally{b.disabled=false}
- });
-}
 
-/* ---------- Mes business plans ---------- */
 async function homeView(){
  $("#vApp").innerHTML='<section class="page"><div class="pageHead"><div><span class="eyebrow">Espace entrepreneur</span><h1>Mes business plans</h1><p class="lead">Vos dossiers sont enregistrés dans votre espace client Cogesto : vous les retrouvez sur tous vos appareils.</p></div><div class="acts"><button class="btn gold" data-act="new">+ Nouveau business plan</button><label class="btn" for="impNew">Importer un BP (Word, PDF, Excel)</label><input type="file" id="impNew" class="hidden" accept=".xlsx,.xlsm,.docx,.pdf,.json"></div></div><p class="note">Vous avez déjà un business plan ? Importez-le en Word (.docx), PDF ou Excel (.xlsx, y compris le modèle FSRP v7). Les rubriques reconnues sont préremplies et vous contrôlez le résultat avant de valider.</p><div id="myList" class="cardList"><p class="small">Chargement…</p></div>'+
  '<h2 class="h2">Partir d\'un modèle ou d\'un cas pratique</h2><p class="lead">Chaque modèle est un business plan complet. Une copie est créée dans votre espace : vous l\'adaptez ensuite à votre projet.</p><div id="tplList" class="cardList"></div></section>';
  $("#impNew").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)importFile(f,null)});
  try{
   const [m,t]=await Promise.all([api("plans",undefined,{scope:"mine"}),api("plans",undefined,{scope:"templates"})]);
-  $("#myList").innerHTML=m.plans.length?m.plans.map(p=>'<article class="pcard"><div><h3><a href="#plan-'+p.id+'">'+esc(p.titre)+'</a></h3><p class="small">Modifié le '+fmtDate(p.updated_at)+(p.submitted_at?" · transmis le "+fmtDate(p.submitted_at):"")+'</p></div><div class="pmeta">'+badge(p.statut)+bar(p.avancement)+'</div><div class="acts"><a class="btn sm navy" href="#plan-'+p.id+'">Ouvrir</a>'+(["brouillon","a_corriger"].includes(p.statut)?'<button class="btn sm danger" data-act="del" data-id="'+p.id+'">Supprimer</button>':"")+'</div></article>').join("")
+  $("#myList").innerHTML=m.plans.length?m.plans.map(p=>'<article class="pcard"><div><h3><a href="#plan-'+p.id+'">'+esc(p.titre)+'</a></h3><p class="small">Modifié le '+fmtDate(p.updated_at)+(p.submitted_at?" · transmis le "+fmtDate(p.submitted_at):"")+'</p></div><div class="pmeta">'+badge(p.statut)+bar(p.avancement)+'</div><div class="acts"><a class="btn sm navy" href="#plan-'+p.id+'">Ouvrir</a>'+(["brouillon","a_corriger"].includes(p.statut)?'<button class="btn sm danger" data-act="del" data-base="'+esc(p.revision)+'" data-id="'+p.id+'">Supprimer</button>':"")+'</div></article>').join("")
    :'<div class="empty"><p><b>Aucun business plan pour l\'instant.</b></p><p>Commencez par un plan vierge, ou partez d\'un des modèles ci-dessous.</p></div>';
   $("#tplList").innerHTML=t.plans.length?t.plans.map(p=>'<article class="pcard tpl"><div><h3>'+esc(p.titre)+'</h3></div><div class="acts"><button class="btn sm gold" data-act="fromTpl" data-id="'+p.id+'">Partir de ce modèle</button></div></article>').join(""):'<p class="small">Aucun modèle publié pour le moment.</p>';
  }catch(x){$("#myList").innerHTML='<p class="msg err">'+esc(x.message)+'</p>'}
@@ -819,7 +800,7 @@ async function openPlan(id){
  showView(true);$("#panel").innerHTML='<p class="small">Chargement du business plan…</p>';
  try{
   const r=await api("plan",undefined,{id});const p=r.plan;
-  P={id:p.id,name:p.titre,s:p.data.s||{},fin:Object.assign(blankFin(),p.data.fin||{}),statut:p.statut,user_id:p.user_id,updated_at:p.updated_at,submitted_at:p.submitted_at,owner_nom:p.owner_nom,owner_email:p.owner_email,owner_org:p.owner_org,is_template:p.is_template};
+  P={id:p.id,revision:p.revision,name:p.titre,s:p.data.s||{},fin:Object.assign(blankFin(),p.data.fin||{}),statut:p.statut,user_id:p.user_id,updated_at:p.updated_at,submitted_at:p.submitted_at,owner_nom:p.owner_nom,owner_email:p.owner_email,owner_org:p.owner_org,is_template:p.is_template};
   if(Array.isArray(P.s))P.s={};["inv","ext","pers"].forEach(k=>{if(!Array.isArray(P.fin[k]))P.fin[k]=[]});
   syncSecs();if(step>=SECTIONS.length)step=0;undoResume=null;updateHead();renderSteps();render();setSave("Enregistré.");window.scrollTo(0,0);
  }catch(x){$("#panel").innerHTML='<p class="msg err">'+esc(x.message)+'</p><p><a class="btn" href="#mes-plans">Retour à mes business plans</a></p>'}
@@ -830,64 +811,30 @@ function updateHead(){
  const own=ME&&P.user_id==ME.id;
  $("#planInfo").innerHTML=badge(P.statut)+(own?"":' <span class="ownerTag">Bénéficiaire : '+esc(P.owner_nom||"")+(P.owner_org?" · "+esc(P.owner_org):"")+'</span>')+(P.is_template?' <span class="ownerTag">Modèle publié</span>':"");
 }
+
 async function save(){
- if(!P)return;clearTimeout(saveT);saveT=null;const snap={id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall()};
+ if(!P)return false;
+ clearTimeout(saveT);saveT=null;
+ const current=P, snap=structuredClone({id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall()});
+ pendingSave=true;
  saveQ=saveQ.then(async()=>{
-  setSave("Enregistrement…");
-  try{const r=await api("plan_save",Object.assign(snap,{base:P&&P.id==snap.id?P.updated_at:""}));if(P&&P.id==snap.id)P.updated_at=r.updated_at;setSave("Enregistré à "+hm()+".")}
-  catch(x){setSave(x.message,true);if(x.status==409)toast(x.message)}
+   setSave("Enregistrement…");
+   try{
+     const r=await api("plan_save",{...snap,base:current.revision});
+     current.revision=r.revision;
+     pendingSave=false;
+     setSave("Enregistré à "+hm()+".");
+     return true;
+   }catch(x){setSave(x.message,true);toast(x.message);return false}
  });
  return saveQ;
 }
 
-/* ---------- Mon compte ---------- */
-function accountView(){
- $("#vApp").innerHTML='<section class="page narrow"><h1>Mon compte</h1><form id="fProf" class="card stack"><h2 class="h2">Mes informations</h2><div class="f"><label for="pNom">Nom et prénom</label><input type="text" id="pNom" value="'+esc(ME.nom)+'"></div><div class="f"><label for="pOrg">Entreprise ou projet</label><input type="text" id="pOrg" value="'+esc(ME.organisation||"")+'"></div><div class="f"><label for="pTel">Téléphone</label><input type="text" id="pTel" value="'+esc(ME.telephone||"")+'"></div><div class="f"><label>E-mail</label><input type="text" value="'+esc(ME.email)+'" disabled></div><p id="pMsg" class="msg" role="status"></p><button class="btn gold" type="submit">Enregistrer</button></form>'+
- '<form id="fPw" class="card stack"><h2 class="h2">Changer de mot de passe</h2><div class="f"><label for="w0">Mot de passe actuel</label><input type="password" id="w0" autocomplete="current-password"></div><div class="f"><label for="w1">Nouveau mot de passe (8 caractères minimum)</label><input type="password" id="w1" autocomplete="new-password"></div><div class="f"><label for="w2">Confirmer</label><input type="password" id="w2" autocomplete="new-password"></div><p id="wMsg" class="msg" role="status"></p><button class="btn navy" type="submit">Modifier le mot de passe</button></form></section>';
- $("#fProf").addEventListener("submit",async e=>{e.preventDefault();try{const r=await api("profile",{nom:$("#pNom").value,organisation:$("#pOrg").value,telephone:$("#pTel").value});ME=r.user;showNav();flash("#pMsg","Informations enregistrées.",1)}catch(x){flash("#pMsg",x.message)}});
- $("#fPw").addEventListener("submit",async e=>{e.preventDefault();try{if($("#w1").value!==$("#w2").value)throw new Error("Les deux mots de passe ne sont pas identiques.");await api("password",{ancien:$("#w0").value,nouveau:$("#w1").value});e.target.reset();flash("#wMsg","Mot de passe modifié.",1)}catch(x){flash("#wMsg",x.message)}});
-}
-
-/* ---------- Administration ---------- */
-function adminView(){
- const T=[["tableau","Tableau de bord","admin"],["plans","Business plans","admin-plans"],["utilisateurs","Utilisateurs","admin-utilisateurs"]];
- $("#vApp").innerHTML='<section class="page"><div class="pageHead"><div><span class="eyebrow">Espace professionnel</span><h1>Administration Cogesto</h1><p class="lead">Suivi des dossiers, gestion des comptes et de la base de données.</p></div></div><div class="tabs" role="tablist">'+T.map(t=>'<button role="tab" aria-selected="'+(adminTab==t[0])+'" class="'+(adminTab==t[0]?"on":"")+'" data-nav="'+t[2]+'">'+t[1]+'</button>').join("")+'</div><div id="adm"><p class="small">Chargement…</p></div></section>';
- ({tableau:admDash,plans:admPlans,utilisateurs:admUsers})[adminTab]();
-}
-async function admDash(){
- try{const d=await api("stats");const st=d.statuts||{},tot=Object.values(st).reduce((a,b)=>a+b,0)||1;
-  $("#adm").innerHTML='<div class="kpis"><div class="kpi"><span>Bénéficiaires inscrits</span><b>'+d.users+'</b><small>'+d.users_actifs_30j+' actif(s) sur 30 jours</small></div><div class="kpi"><span>Business plans</span><b>'+d.plans+'</b><small>'+d.modeles+' modèle(s) publié(s)</small></div><div class="kpi"><span>À traiter</span><b>'+((st.soumis||0)+(st.en_revue||0))+'</b><small>transmis ou en revue</small></div><div class="kpi"><span>Validés</span><b>'+(st.valide||0)+'</b><small>dossiers finalisés</small></div></div>'+
-  '<div class="grid2"><div class="card"><h2 class="h2">Répartition par statut</h2>'+Object.keys(STATUTS).map(k=>'<div class="srow"><span>'+badge(k)+'</span><span class="sbar"><i style="width:'+((st[k]||0)/tot*100)+'%"></i></span><b>'+(st[k]||0)+'</b></div>').join("")+'</div>'+
-  '<div class="card"><h2 class="h2">Dossiers à traiter</h2>'+(d.a_traiter.length?'<ul class="plain">'+d.a_traiter.map(p=>'<li><a href="#plan-'+p.id+'">'+esc(p.titre)+'</a><br><span class="small">'+esc(p.owner_nom)+' · transmis le '+fmtDate(p.submitted_at)+'</span> '+badge(p.statut)+'</li>').join("")+'</ul>':'<p class="small">Aucun dossier en attente. Tout est à jour.</p>')+'</div></div>';
- }catch(x){$("#adm").innerHTML='<p class="msg err">'+esc(x.message)+'</p>'}
-}
-async function admPlans(){
- const F=adminFilter;
- $("#adm").innerHTML='<form id="fFilt" class="filters"><div class="f"><label for="fq">Rechercher</label><input type="text" id="fq" value="'+esc(F.q)+'" placeholder="Titre, bénéficiaire, e-mail, entreprise"></div><div class="f"><label for="fs">Statut</label><select id="fs"><option value="">Tous</option>'+Object.keys(STATUTS).map(k=>'<option value="'+k+'"'+(F.statut==k?" selected":"")+'>'+STATUTS[k]+'</option>').join("")+'</select></div><label class="chk"><input type="checkbox" id="ft"'+(F.tpl?" checked":"")+'> Inclure les modèles</label><button class="btn navy" type="submit">Filtrer</button><a class="btn" href="/espace-client/business-plan/api.php?a=export_csv">Exporter la liste (Excel CSV)</a><a class="btn" href="/espace-client/business-plan/api.php?a=backup">Sauvegarde complète (.json)</a></form>'+(F.user_id?'<p class="note">Filtré sur un bénéficiaire. <button class="lnk" data-act="clearUser">Afficher tous les bénéficiaires</button></p>':"")+'<div id="pl"><p class="small">Chargement…</p></div>';
- $("#fFilt").addEventListener("submit",e=>{e.preventDefault();F.q=$("#fq").value;F.statut=$("#fs").value;F.tpl=$("#ft").checked?1:0;admPlans()});
- try{const q={scope:"all"};if(F.statut)q.statut=F.statut;if(F.q)q.q=F.q;if(F.user_id)q.user_id=F.user_id;if(F.tpl)q.tpl=1;
-  const d=await api("plans",undefined,q);
-  $("#pl").innerHTML=d.plans.length?'<div class="scroll"><table class="stack"><thead><tr><th>Business plan</th><th>Bénéficiaire</th><th>Statut</th><th>Avancement</th><th>Modifié</th><th>Transmis</th><th></th></tr></thead><tbody>'+d.plans.map(p=>'<tr><td><a href="#plan-'+p.id+'">'+esc(p.titre)+'</a>'+(p.is_template?' <span class="ownerTag">Modèle</span>':"")+'</td><td>'+esc(p.owner_nom)+'<br><span class="small">'+esc(p.owner_org||p.owner_email)+'</span></td><td>'+badge(p.statut)+'</td><td>'+bar(p.avancement)+'</td><td>'+fmtDate(p.updated_at)+(p.editor_nom?'<br><span class="small">par '+esc(p.editor_nom)+'</span>':"")+'</td><td>'+(p.submitted_at?fmtDate(p.submitted_at):"–")+'</td><td><a class="btn sm navy" href="#plan-'+p.id+'">Ouvrir</a></td></tr>').join("")+'</tbody></table></div><p class="note">'+d.plans.length+' business plan(s).</p>':'<div class="empty"><p>Aucun business plan ne correspond à ces critères.</p></div>';
- }catch(x){$("#pl").innerHTML='<p class="msg err">'+esc(x.message)+'</p>'}
-}
-async function admUsers(){
- $("#adm").innerHTML='<details class="card"><summary><b>Créer un compte</b> (bénéficiaire ou administrateur)</summary><form id="fNewU" class="grid2 stack" style="margin-top:12px"><div class="f"><label for="nuN">Nom et prénom</label><input type="text" id="nuN" required></div><div class="f"><label for="nuE">E-mail</label><input type="email" id="nuE" required></div><div class="f"><label for="nuT">Téléphone</label><input type="text" id="nuT"></div><div class="f"><label for="nuO">Entreprise ou projet</label><input type="text" id="nuO"></div><div class="f"><label for="nuR">Rôle</label><select id="nuR"><option value="user">Bénéficiaire</option><option value="admin">Administrateur Cogesto</option></select></div><div class="f"><label>&nbsp;</label><button class="btn gold" type="submit">Créer le compte</button></div><p id="nuMsg" class="msg full" role="status"></p></form></details><div id="ul"><p class="small">Chargement…</p></div>';
- $("#fNewU").addEventListener("submit",async e=>{e.preventDefault();try{const r=await api("user_create",{nom:$("#nuN").value,email:$("#nuE").value,telephone:$("#nuT").value,organisation:$("#nuO").value,role:$("#nuR").value});flash("#nuMsg","Compte créé. Mot de passe provisoire à transmettre : "+r.password,1);e.target.reset();loadUsers()}catch(x){flash("#nuMsg",x.message)}});
- loadUsers();
-}
-async function loadUsers(){
- try{const d=await api("users");
-  $("#ul").innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Utilisateur</th><th>Entreprise</th><th>Rôle</th><th>Compte</th><th>BP</th><th>Dernière connexion</th><th></th></tr></thead><tbody>'+d.users.map(u=>'<tr><td><b>'+esc(u.nom)+'</b><br><span class="small">'+esc(u.email)+(u.telephone?" · "+esc(u.telephone):"")+'</span></td><td>'+esc(u.organisation||"")+'</td><td><select data-urole="'+u.id+'" aria-label="Rôle"'+(u.id==ME.id?" disabled":"")+'><option value="user"'+(u.role=="user"?" selected":"")+'>Bénéficiaire</option><option value="admin"'+(u.role=="admin"?" selected":"")+'>Administrateur</option></select></td><td><button class="btn sm" data-act="uActif" data-id="'+u.id+'" data-v="'+(u.actif?0:1)+'"'+(u.id==ME.id?" disabled":"")+'>'+(u.actif?"Actif · désactiver":"Désactivé · réactiver")+'</button></td><td class="num">'+(u.nb_plans||0)+'</td><td>'+(u.last_login?fmtDate(u.last_login):"jamais")+'</td><td class="acts"><button class="btn sm" data-act="uPlans" data-id="'+u.id+'">Ses BP</button><button class="btn sm" data-act="uReset" data-id="'+u.id+'">Nouveau mot de passe</button>'+(u.id==ME.id?"":'<button class="btn sm danger" data-act="uDel" data-id="'+u.id+'">Supprimer</button>')+'</td></tr>').join("")+'</tbody></table></div><p id="uMsg" class="msg" role="status"></p>';
- }catch(x){$("#ul").innerHTML='<p class="msg err">'+esc(x.message)+'</p>'}
-}
-
-/* ---------- Suivi du dossier (étape de l'éditeur) ---------- */
 function suiviUI(){
  const own=P.user_id==ME.id,adm=ME.role=="admin",canSubmit=["brouillon","a_corriger","valide"].includes(P.statut);
  let h='<div class="grid2"><div class="card"><h3>État du dossier</h3><p>'+badge(P.statut)+(P.submitted_at?' <span class="small">Transmis le '+fmtDate(P.submitted_at)+'</span>':"")+'</p>'+
  '<div class="f"><label for="sTitre">Titre du business plan</label><input type="text" id="sTitre" value="'+esc(P.name)+'"></div><button class="btn sm" data-act="rename">Renommer</button>';
- if(own)h+=canSubmit?'<div class="f" style="margin-top:16px"><label for="sMsg">Message pour votre conseiller (facultatif)</label><textarea id="sMsg" rows="3" placeholder="Ce que vous attendez de Cogesto, les points sur lesquels vous avez un doute…"></textarea></div><button class="btn gold" data-act="submit">Transmettre à Cogesto Consulting</button><p class="note">Votre conseiller reçoit le dossier dans son espace. Vous pouvez continuer à le modifier : chaque enregistrement est gardé dans l\'historique.</p>':'<p class="note">Le dossier est entre les mains de Cogesto Consulting. Vous pouvez encore le compléter ; votre conseiller verra vos modifications.</p>';
- if(adm)h+='<hr><h3>Décision Cogesto</h3><div class="f"><label for="aSt">Nouveau statut</label><select id="aSt">'+Object.keys(STATUTS).map(k=>'<option value="'+k+'"'+(k==P.statut?" selected":"")+'>'+STATUTS[k]+'</option>').join("")+'</select></div><div class="f"><label for="aMsg2">Message au bénéficiaire</label><textarea id="aMsg2" rows="3"></textarea></div><button class="btn navy" data-act="status">Mettre à jour le statut</button><label class="chk" style="margin-top:14px"><input type="checkbox" id="aTpl"'+(P.is_template?" checked":"")+'> Publier comme modèle pour tous les bénéficiaires</label>';
+ if(own)h+=canSubmit?'<div class="f" style="margin-top:16px"><label for="sMsg">Message pour votre conseiller (facultatif)</label><textarea id="sMsg" rows="3" placeholder="Ce que vous attendez de Cogesto, les points sur lesquels vous avez un doute…"></textarea></div><button class="btn gold" data-act="submit">Transmettre à Cogesto Consulting</button><p class="note">Votre conseiller reçoit le dossier dans son espace. Votre conseiller consultera la version transmise.</p>':'<p class="note">Le dossier est entre les mains de Cogesto Consulting. Votre conseiller consulte la dernière version transmise.</p>';
  h+='</div><div class="card"><h3>Échanges avec Cogesto</h3><div id="cmts" class="cmts"><p class="small">Chargement…</p></div><div class="f"><label for="cTxt">Votre message</label><textarea id="cTxt" rows="3"></textarea></div><button class="btn navy" data-act="comment">Envoyer</button></div></div>'+
  '<div class="grid2"><div class="card"><h3>Pièces jointes</h3><p class="note">Statuts, devis, factures pro forma, états financiers, présentation : PDF, Word, Excel, PowerPoint ou images, '+(Math.round(MAXUP/104857.6)/10).toString().replace(".",",")+' Mo maximum par fichier.</p><label class="btn gold sm" for="attF">Ajouter un fichier</label><input type="file" id="attF" class="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.png,.jpg,.jpeg,.odt,.ods,.odp"><div id="atts" style="margin-top:12px"><p class="small">Chargement…</p></div></div>'+
  '<div class="card"><h3>Importer dans ce business plan</h3><p class="note">Word, PDF ou Excel : les rubriques reconnues dans le fichier viennent compléter ou remplacer celles de ce business plan. Un écran de contrôle vous montre ce qui a été repris et ce qui reste vide avant toute modification. L\'état actuel reste dans l\'historique.</p><label class="btn sm" for="impCur">Choisir un fichier (Word, PDF, Excel)</label><input type="file" id="impCur" class="hidden" accept=".xlsx,.xlsm,.docx,.pdf,.json"></div></div>'+
@@ -898,11 +845,10 @@ async function loadSuivi(){
  const pid=P.id;
  $("#attF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>MAXUP){toast("Fichier trop volumineux : "+(Math.round(f.size/104857.6)/10).toString().replace(".",",")+" Mo pour un maximum de "+(Math.round(MAXUP/104857.6)/10).toString().replace(".",",")+" Mo.");return}const fd=new FormData();fd.append("file",f);try{await api("attach",fd,{id:pid});toast("Fichier ajouté.");loadAtt()}catch(x){toast(x.message)}});
  $("#impCur").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)importFile(f,P)});
- const t=$("#aTpl");if(t)t.addEventListener("change",async()=>{try{await api("plan_template",{id:pid,on:t.checked?1:0});P.is_template=t.checked?1:0;updateHead();toast(t.checked?"Publié comme modèle.":"Retiré des modèles.")}catch(x){toast(x.message)}});
  loadCmts();loadAtt();loadVers();
 }
 async function loadCmts(){try{const d=await api("comments",undefined,{id:P.id});$("#cmts").innerHTML=d.comments.length?d.comments.map(c=>'<div class="cmt'+(c.role=="admin"?" adm":"")+(c.kind=="statut"?" sys":"")+'"><p>'+esc(c.message)+'</p><span class="small">'+esc(c.auteur||"")+(c.role=="admin"?" (Cogesto)":"")+' · '+fmtDate(c.created_at)+'</span></div>').join(""):'<p class="small">Aucun échange pour l\'instant.</p>';const e=$("#cmts");e.scrollTop=e.scrollHeight}catch(x){}}
-async function loadAtt(){try{const d=await api("attachments",undefined,{id:P.id});$("#atts").innerHTML=d.attachments.length?'<ul class="plain">'+d.attachments.map(a=>'<li><a href="/espace-client/business-plan/api.php?a=download&att='+a.id+'">'+esc(a.filename)+'</a>'+(canView(a.filename)?' <button class="btn sm navy" data-act="view" data-id="'+a.id+'" data-name="'+esc(a.filename)+'">Lire</button>':"")+'<a class="btn sm" href="/espace-client/business-plan/api.php?a=download&att='+a.id+'">Télécharger</a> <span class="small">'+Math.max(1,Math.round(a.size/1024))+' Ko · '+esc(a.auteur||"")+' · '+fmtDate(a.created_at)+'</span> <button class="lnk danger" data-act="attDel" data-id="'+a.id+'">Supprimer</button></li>').join("")+'</ul>':'<p class="small">Aucune pièce jointe.</p>'}catch(x){}}
+async function loadAtt(){try{const d=await api("attachments",undefined,{id:P.id});$("#atts").innerHTML=d.attachments.length?'<ul class="plain">'+d.attachments.map(a=>'<li><a href="'+fileUrl(a.id)+'">'+esc(a.filename)+'</a>'+(canView(a.filename)?' <button class="btn sm navy" data-act="view" data-id="'+a.id+'" data-name="'+esc(a.filename)+'">Lire</button>':"")+'<a class="btn sm" href="'+fileUrl(a.id)+'">Télécharger</a> <span class="small">'+Math.max(1,Math.round(a.size/1024))+' Ko · '+esc(a.auteur||"")+' · '+fmtDate(a.created_at)+'</span> <button class="lnk danger" data-act="attDel" data-id="'+a.id+'">Supprimer</button></li>').join("")+'</ul>':'<p class="small">Aucune pièce jointe.</p>'}catch(x){}}
 async function loadVers(){try{const d=await api("versions",undefined,{id:P.id});$("#vers").innerHTML=d.versions.length?'<div class="scroll"><table><thead><tr><th>Date</th><th>Auteur</th><th>Événement</th><th>Statut</th><th></th></tr></thead><tbody>'+d.versions.map(v=>'<tr><td>'+fmtDate(v.created_at)+'</td><td>'+esc(v.auteur||"")+'</td><td>'+esc(v.note||"")+'</td><td>'+badge(v.statut)+'</td><td><button class="btn sm" data-act="restore" data-id="'+v.id+'">Restaurer</button></td></tr>').join("")+'</tbody></table></div>':'<p class="small">Aucune version.</p>'}catch(x){}}
 
 /* Confirmation en deux clics, sans boîte de dialogue du navigateur */
@@ -911,29 +857,23 @@ function armed(b){if(b.classList.contains("armed"))return true;document.querySel
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-nav],[data-act],#logout");if(!b)return;
  if(b.dataset.nav){e.preventDefault();return go(b.dataset.nav)}
- if(b.id=="logout"){await leaveEditor();try{await api("logout",{})}catch(x){}ME=null;P=null;showNav();return go("connexion")}
+ if(b.id=="logout"){if(await leaveEditor())await api("logout");return}
  const a=b.dataset.act,id=+b.dataset.id;
  try{
   if(a=="new")return createPlan({titre:"Nouveau business plan"});
   if(a=="fromTpl")return createPlan({from:id});
-  if(a=="del"){if(!armed(b))return;await api("plan_delete",{id});toast("Business plan supprimé.");return homeView()}
-  if(a=="rename"){const t=$("#sTitre").value.trim();if(!t)return;P.name=t;await api("plan_rename",{id:P.id,titre:t});updateHead();return toast("Titre modifié.")}
-  if(a=="submit"){await save();await api("plan_submit",{id:P.id,message:$("#sMsg").value});P.statut="soumis";P.submitted_at=new Date().toISOString().slice(0,19).replace("T"," ");updateHead();render();return toast("Business plan transmis à Cogesto Consulting.")}
-  if(a=="status"){await save();const st=$("#aSt").value;await api("plan_status",{id:P.id,statut:st,message:$("#aMsg2").value});P.statut=st;updateHead();render();return toast("Statut mis à jour.")}
+  if(a=="del"){if(!armed(b))return;await api("plan_delete",{id,base:b.dataset.base});toast("Business plan supprimé.");return homeView()}
+  if(a=="rename"){const t=$("#sTitre").value.trim();if(!t)return;P.name=t;if(!await save())return;updateHead();return toast("Titre modifié.")}
+  if(a=="submit"){if(!await save())return;P.revision=(await api("plan_submit",{id:P.id,base:P.revision,message:$("#sMsg").value})).revision;P.statut="soumis";P.submitted_at=new Date().toISOString().slice(0,19).replace("T"," ");updateHead();render();return toast("Business plan transmis à Cogesto Consulting.")}
   if(a=="comment"){const m=$("#cTxt").value.trim();if(!m)return;await api("comment",{id:P.id,message:m});$("#cTxt").value="";return loadCmts()}
   if(a=="view")return viewDoc(id,b.dataset.name);
   if(a=="viewClose")return closeViewer();
-  if(a=="attDel"){if(!armed(b))return;await api("attach_delete",{att:id});return loadAtt()}
-  if(a=="restore"){if(!armed(b))return;await save();await api("version_restore",{id:P.id,version_id:id});toast("Version restaurée.");return openPlan(P.id)}
-  if(a=="uActif"){await api("user_update",{id,actif:+b.dataset.v});return loadUsers()}
-  if(a=="uReset"){if(!armed(b))return;const r=await api("user_reset",{id});flash("#uMsg","Nouveau mot de passe provisoire : "+r.password+" (à transmettre à l'utilisateur, qui pourra le changer dans « Mon compte »).",1);return}
-  if(a=="uDel"){if(!armed(b))return;await api("user_delete",{id});toast("Compte supprimé avec ses business plans.");return loadUsers()}
-  if(a=="uPlans"){adminFilter.user_id=id;return go("admin-plans")}
-  if(a=="clearUser"){adminFilter.user_id="";return admPlans()}
+  if(a=="attDel"){if(!armed(b))return;await api("attach_delete",{att:id,id:P.id});return loadAtt()}
+  if(a=="restore"){if(!armed(b))return;if(!await save())return;await api("version_restore",{id:P.id,base:P.revision,version_id:id});toast("Version restaurée.");return openPlan(P.id)}
+
  }catch(x){toast(x.message)}
 });
 document.addEventListener("change",e=>{const t=e.target;if(t.id=="impDoc"){const f=t.files[0];t.value="";if(f&&P)importFile(f,P)}});
-document.addEventListener("change",async e=>{const t=e.target;if(t.dataset&&t.dataset.urole){try{await api("user_update",{id:+t.dataset.urole,role:t.value});toast("Rôle modifié.")}catch(x){toast(x.message);loadUsers()}}});
 
 /* ---------- Imports : Excel, Word, JSON ---------- */
 const normL=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -1151,8 +1091,8 @@ function reviewImport(res,target,fileName){
   try{
    if(!target){const fin=useFin?Object.assign(blankFin(),res.fin):blankFin();["inv","ext","pers"].forEach(k=>{if(!Array.isArray(fin[k]))fin[k]=[]});
     const r=await api("plan_create",{titre:tit||keep.nom||"Business plan importé",data:{s:keep,fin}});close();toast("Business plan importé.");return go("plan-"+r.id)}
-   await save();P.s=Object.assign({},P.s,keep);if(useFin){const nf=Object.assign({},P.fin,res.fin);["inv","ext","pers"].forEach(k=>{if(!Array.isArray(nf[k]))nf[k]=P.fin[k]||[]});P.fin=nf}
-   const r=await api("plan_save",{id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall(),base:P.updated_at,note:"Import du fichier "+fileName});P.updated_at=r.updated_at;
+   if(!await save())return;P.s=Object.assign({},P.s,keep);if(useFin){const nf=Object.assign({},P.fin,res.fin);["inv","ext","pers"].forEach(k=>{if(!Array.isArray(nf[k]))nf[k]=P.fin[k]||[]});P.fin=nf}
+   const r=await api("plan_save",{id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall(),base:P.revision,note:"Import du fichier "+fileName});P.revision=r.revision;
    close();syncSecs();renderSteps();render();toast("Import validé : "+Object.keys(keep).length+" rubrique(s)"+(useFin?" et les hypothèses financières":"")+".");
   }catch(x){toast(x.message||"Import impossible.");$("#impOk").disabled=false;$("#impOk").textContent="Valider l'import"}
  };
@@ -1173,7 +1113,7 @@ async function importFile(file,target){
 
 /* ---------- Export PowerPoint ---------- */
 const cut=(t,n)=>{t=String(t||"").replace(/\s+\n/g,"\n").trim();if(t.length<=n)return t;const c=t.slice(0,n);const i=Math.max(c.lastIndexOf(". "),c.lastIndexOf(".\n"));return(i>n*0.5?c.slice(0,i+1):c.replace(/\s+\S*$/,""))+" …"};
-async function pptxExport(btn){await busy(btn,async()=>{
+async function pptxExport(btn){await busy(btn,async(dlBlob)=>{
  let G;try{G=await loadLib("pptx","PptxGenJS")}catch(e){toast("Export PowerPoint indisponible : la bibliothèque ne s'est pas chargée.");return}
  const s=P.s,c=compute(P.fin),f=P.fin,nm=s.nom||P.name,pp=new G();pp.layout="LAYOUT_WIDE";pp.author="Cogesto Consulting";pp.title=nm+" · Business plan";
  const NV="162055",GD="C9A84C",MU="5D6280",FT="Georgia",BD="Calibri";
@@ -1216,17 +1156,17 @@ async function pptxExport(btn){await busy(btn,async()=>{
 /* ---------- Lecture des pièces jointes dans la plateforme ---------- */
 const extOf=n=>(String(n).split(".").pop()||"").toLowerCase();
 const canView=n=>["pdf","png","jpg","jpeg","txt","csv","docx","xlsx","pptx"].includes(extOf(n));
-function closeViewer(){const v=$("#viewer");if(v)v.remove();document.body.style.overflow=""}
+function closeViewer(){const v=$("#viewer");if(v){if(v.dataset.src)URL.revokeObjectURL(v.dataset.src);v.remove()}document.body.style.overflow=""}
 async function viewDoc(id,name){
  closeViewer();const ext=extOf(name);
  const v=document.createElement("div");v.id="viewer";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","Lecture de "+name);
- v.innerHTML='<div class="vbox"><div class="vhead"><b></b><span class="acts"><a class="btn sm gold" href="/espace-client/business-plan/api.php?a=download&att='+id+'">Télécharger</a><button class="btn sm" data-act="viewClose">Fermer</button></span></div><div class="vbody"><p class="small">Chargement du document…</p></div></div>';
+ v.innerHTML='<div class="vbox"><div class="vhead"><b></b><span class="acts"><a class="btn sm gold" href="'+fileUrl(id)+'">Télécharger</a><button class="btn sm" data-act="viewClose">Fermer</button></span></div><div class="vbody"><p class="small">Chargement du document…</p></div></div>';
  v.querySelector(".vhead b").textContent=name;document.body.appendChild(v);document.body.style.overflow="hidden";
  v.addEventListener("click",e=>{if(e.target===v)closeViewer()});
  const body=v.querySelector(".vbody");
  try{
   if(["pdf","png","jpg","jpeg","txt","csv"].includes(ext)){
-   const src=await attSrc(id);
+   const src=await attSrc(id,ext);
    if(ext=="pdf"){body.innerHTML='<iframe title="'+esc(name)+'" src="'+esc(src)+'"></iframe><p class="small">Si le PDF ne s\'affiche pas sur votre téléphone, utilisez « Télécharger ».</p>';return}
    if(ext=="png"||ext=="jpg"||ext=="jpeg"){body.innerHTML='<img alt="'+esc(name)+'" src="'+esc(src)+'">';return}
    const t=await (await attBlob(id)).text();
@@ -1250,8 +1190,18 @@ async function viewDoc(id,name){
     return '<section class="vslide"><span class="small">Diapositive '+(i+1)+'</span>'+(paras.length?'<h4>'+esc(paras[0])+'</h4>'+paras.slice(1).map(p=>'<p>'+esc(p)+'</p>').join(""):'<p class="small">(diapositive sans texte)</p>')+'</section>'}).join("");return}
  }catch(x){body.innerHTML='<p class="msg err">Lecture impossible : '+esc(x.message||"format non reconnu")+'. Utilisez « Télécharger » pour ouvrir le fichier avec Word, Excel ou PowerPoint.</p>'}
 }
-async function attBlob(id){if(window.DEMO_FILE)return window.DEMO_FILE(id);const r=await fetch("/espace-client/business-plan/api.php?a=download&att="+id,{credentials:"same-origin"});if(!r.ok)throw new Error("Fichier introuvable.");return r.blob()}
-async function attSrc(id){if(window.DEMO_FILE)return URL.createObjectURL(await window.DEMO_FILE(id));return "/espace-client/business-plan/api.php?a=view&att="+id}
+
+async function attBlob(id){
+ const r=await fetch(fileUrl(id),{credentials:"include"});
+ if(!r.ok||r.redirected)throw new Error("Fichier indisponible.");
+ return r.blob();
+}
+async function attSrc(id,ext){
+ const type=ext==="pdf"?"application/pdf":ext==="png"?"image/png":"image/jpeg";
+ const src=URL.createObjectURL(new Blob([await attBlob(id)],{type}));
+ $("#viewer").dataset.src=src;return src;
+}
+
 /* Lecteur ZIP minimal (pour l'aperçu des fichiers PowerPoint) */
 async function unzipText(buf,re){
  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("fichier compressé illisible");
@@ -1265,7 +1215,7 @@ async function unzipText(buf,re){
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("#viewer"))closeViewer()});
 
 /* ---------- Export PDF en fichier ---------- */
-async function pdfExport(btn){await busy(btn,async()=>{
+async function pdfExport(btn){await busy(btn,async(dlBlob)=>{
  let H;try{H=await loadLib("pdf","html2pdf")}catch(e){toast("Téléchargement PDF indisponible : utilisez « Imprimer » puis « Enregistrer au format PDF ».");return}
  const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-12000px;top:0;width:760px;background:#fff";
  const box=document.createElement("div");box.className="doc";box.innerHTML=docHTML();holder.appendChild(box);document.body.appendChild(holder);
@@ -1278,8 +1228,8 @@ async function pdfExport(btn){await busy(btn,async()=>{
 
 /* ---------- Démarrage ---------- */
 async function boot(){
- try{const d=await api("me");ME=d.user;STATUTS=d.statuts||{};INSCRIPTION=d.inscription!==false;if(d.max_upload)MAXUP=d.max_upload}
- catch(x){showView(false);$("#vApp").innerHTML='<section class="page narrow"><h1>Plateforme indisponible</h1><p class="msg err">'+esc(x.message)+'</p><p>La plateforme doit être ouverte depuis le site de Cogesto Consulting (serveur PHP). Si vous êtes l\'administrateur, vérifiez l\'installation (voir le guide LISEZMOI).</p></section>';return}
+ try{const d=await api("me");ME=d.user;STATUTS=d.statuts||{};if(d.max_upload)MAXUP=d.max_upload}
+ catch(x){showView(false);$("#vApp").innerHTML='<section class="page narrow"><h1>Plateforme indisponible</h1><p class="msg err">'+esc(x.message)+'</p><p>Vérifiez votre connexion, puis réessayez.</p></section>';return}
  showNav();if(!location.hash)location.hash=ME?(ME.role=="admin"?"admin":"mes-plans"):"connexion";else route();
 }
 

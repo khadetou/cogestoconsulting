@@ -8,6 +8,7 @@ import {
   espaceClientVersion,
   portalMarkup,
 } from "./markup.generated"
+import { connectClient } from "./odoo"
 import { prepareBusinessPlan, preparePortal } from "./prepare"
 import { clearSelects, syncSelects } from "./select-bridge"
 import { PageLayout } from "@/components/layout"
@@ -46,18 +47,14 @@ const views: Record<
     heads: "[data-ec-head]",
     markup: portalMarkup,
     prepare: preparePortal,
-    scripts: ["assets/demo.js", "assets/app.js", "assets/rapport.js"],
+    scripts: ["assets/app.js", "assets/rapport.js"],
   },
   plan: {
     heads:
       "[data-ec-head], #vApp .pageHead, #vApp .pageHead + .note, #vApp .pageHead + .tabs, #vApp .page > h1:first-child",
     markup: businessPlanMarkup,
     prepare: prepareBusinessPlan,
-    scripts: [
-      "assets/demo.js",
-      "business-plan/fsrp.js",
-      "business-plan/app.js",
-    ],
+    scripts: ["business-plan/fsrp.js", "business-plan/app.js"],
   },
 }
 
@@ -96,7 +93,7 @@ export function EspaceClientHost({ view }: { view: EspaceClientView }) {
 
     if (!host) return
 
-    if (window.__cogestoEspaceClient === view && host.childElementCount > 0) {
+    if (window.__cogestoEspaceClient === view && host.dataset.started) {
       if (hasDrawn(host)) setStatus("ready")
       return
     }
@@ -108,14 +105,15 @@ export function EspaceClientHost({ view }: { view: EspaceClientView }) {
 
     // The markup is placed here, outside React's rendering: React never sees
     // these elements, so it never resets what the scripts draw into them.
+    host.dataset.started = "true"
     window.__cogestoEspaceClient = view
-    host.innerHTML = views[view].markup
-    views[view].prepare(host)
-    views[view].scripts
-      .reduce(
-        (previous, path) => previous.then(() => loadScript(path)),
-        Promise.resolve()
-      )
+    connectClient(view === "plan")
+      .then(async (connected) => {
+        if (!connected || !host.isConnected) return
+        host.innerHTML = views[view].markup
+        views[view].prepare(host)
+        for (const path of views[view].scripts) await loadScript(path)
+      })
       .catch(() => setStatus("error"))
   }, [view])
 
@@ -230,8 +228,7 @@ export function EspaceClientHost({ view }: { view: EspaceClientView }) {
 
       if (
         url.origin !== window.location.origin ||
-        url.pathname === window.location.pathname ||
-        url.pathname.endsWith("/api.php")
+        url.pathname === window.location.pathname
       ) {
         return
       }
@@ -261,12 +258,6 @@ export function EspaceClientHost({ view }: { view: EspaceClientView }) {
       >
         <div aria-hidden="true" className="ec-band" />
         <div className="site-container ec-container">
-          <p className="ec-demo">
-            <span>Version de démonstration</span>
-            Vos comptes et vos dossiers sont enregistrés dans ce navigateur, sur
-            cet appareil.
-          </p>
-
           {status === "loading" ? (
             <div className="ec-loading" role="status">
               <span aria-hidden="true" />

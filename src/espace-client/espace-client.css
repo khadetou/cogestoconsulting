@@ -87,38 +87,6 @@
   padding-block: 2rem 4rem;
 }
 
-.ec-demo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem 0.75rem;
-  margin: 0 0 1.5rem;
-  color: var(--ec-on-navy);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.ec-demo span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.ec-demo span::before {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--ec-teal);
-  content: "";
-}
-
 .ec-loading {
   display: flex;
   align-items: center;
@@ -337,14 +305,12 @@
   background: rgba(151, 131, 96, 0.16);
 }
 
-.ec-shell:has(:is(#vAuth, #vNew, #vQuiz, #vAcc):not(.hidden)) .ec-demo,
 .ec-shell:has(:is(#vNew, #vQuiz, #vAcc):not(.hidden)) .ec-app header.top {
   max-width: 64rem;
   margin-right: auto;
   margin-left: auto;
 }
 
-.ec-shell:has(.ec-plan #vApp:not(.hidden) .page.narrow) .ec-demo,
 .ec-shell:has(.ec-plan #vApp:not(.hidden) .page.narrow) .ec-plan header.top {
   max-width: 46rem;
   margin-right: auto;
@@ -2170,7 +2136,6 @@ body:has(.ec-shell) > .toast,
 
   body:has(.ec-shell) header,
   .ec-band,
-  .ec-demo,
   .ec-app header.top,
   .ec-app .noprint,
   .ec-app .cta,

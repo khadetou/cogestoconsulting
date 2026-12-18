@@ -1,0 +1,31 @@
+<data>
+  <xpath expr="//div[@id='cogesto-storefront-handoff']" position="attributes">
+    <attribute name="t-if">request.httprequest.path.rstrip('/').endswith('/web/login')</attribute>
+  </xpath>
+  <xpath expr="//main[hasclass('cogesto-login-shell')]/following-sibling::script[1]" position="attributes">
+    <attribute name="t-if">request.httprequest.path.rstrip('/').endswith('/web/login')</attribute>
+  </xpath>
+  <xpath expr="//h2[hasclass('cogesto-auth-title')]" position="replace">
+    <h2 class="cogesto-auth-title">
+      <t t-if="request.httprequest.path.rstrip('/').endswith('/web/signup')">Créer mon compte</t>
+      <t t-elif="request.httprequest.path.rstrip('/').endswith('/web/reset_password')">Mot de passe oublié</t>
+      <t t-else="">Bienvenue</t>
+    </h2>
+  </xpath>
+  <xpath expr="//p[hasclass('cogesto-auth-copy')]" position="replace">
+    <p class="cogesto-auth-copy">
+      <t t-if="request.httprequest.path.rstrip('/').endswith('/web/signup')">Créez votre compte Cogesto pour retrouver vos dossiers dans votre espace client.</t>
+      <t t-elif="request.httprequest.path.rstrip('/').endswith('/web/reset_password')">Réinitialisez le mot de passe de votre compte Cogesto.</t>
+      <t t-else="">Connectez-vous pour accéder à votre espace Cogesto.</t>
+    </p>
+    <style>
+      @media(max-width:991.98px) {
+        .cogesto-login-shell { padding: 12px; align-items: flex-start; }
+        .cogesto-login-shell .cogesto-brand-panel { display:none; }
+        .cogesto-login-shell .cogesto-auth-panel { padding: 28px 22px; min-height:0; }
+        .cogesto-auth-panel .cogesto-company-logo { margin-bottom: 20px; max-height:56px; }
+        .cogesto-auth-panel .cogesto-auth-title { font-size: 28px; }
+      }
+    </style>
+  </xpath>
+</data>

@@ -1,0 +1,145 @@
+<odoo>
+  <record id="share_form" model="ir.ui.view">
+    <field name="model">x_cg_share</field><field name="name">Liens du portail</field>
+    <field name="arch" type="xml">
+      <form>
+        <h4>Créer ou reprendre un business plan</h4>
+        <p>Ce lien ouvre le générateur après connexion. Chaque client retrouve uniquement ses propres dossiers.</p>
+        <field name="x_builder_url" widget="CopyClipboardChar" readonly="1"/>
+        <h4 class="mt-4">Accueil de l’espace client</h4>
+        <p>Ce lien donne accès aux auto-diagnostics et aux business plans.</p>
+        <field name="x_portal_url" widget="CopyClipboardChar" readonly="1"/>
+        <h4 class="mt-4">Message à partager</h4>
+        <field name="x_invitation" readonly="1"/>
+        <footer>
+          <field name="x_builder_url" widget="CopyClipboardButton" string="Copier le lien du business plan"/>
+          <field name="x_invitation" widget="CopyClipboardButton" string="Copier le message" options="{'btn_class':'secondary'}"/>
+          <button special="cancel" string="Fermer"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="share_action" model="ir.actions.act_window">
+    <field name="name">Partager les liens du portail</field>
+    <field name="res_model">x_cg_share</field>
+    <field name="view_mode">form</field><field name="target">new</field>
+  </record>
+  <record id="plan_search" model="ir.ui.view">
+    <field name="model">x_cg_plan</field><field name="name">Rechercher un business plan</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="x_name" string="Projet, client ou e-mail" filter_domain="['|','|', ('x_name','ilike',self), ('x_partner_id','ilike',self), ('x_client_email','ilike',self)]"/>
+        <field name="x_partner_id"/><field name="x_client_email"/><field name="x_state"/>
+        <filter name="generated" string="Document généré" domain="[('x_export_ids','!=',False)]"/>
+        <separator/>
+        <filter name="draft" string="Brouillons" domain="[('x_submitted_at','=',False)]"/>
+        <filter name="submitted" string="Dossiers transmis" domain="[('x_submitted_at','!=',False)]"/>
+        <filter name="inbox" string="À examiner" domain="[('x_state','in',['soumis','en_revue'])]"/>
+        <group>
+          <filter name="by_client" string="Client" context="{'group_by':'x_partner_id'}"/>
+          <filter name="by_state" string="Statut" context="{'group_by':'x_state'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="review_form" model="ir.ui.view">
+    <field name="model">x_cg_review</field><field name="name">Répondre au client</field>
+    <field name="arch" type="xml">
+      <form><group><field name="x_plan_id" readonly="1" force_save="1"/><field name="x_decision" widget="radio"/><field name="x_message"/></group>
+        <footer><button name="%(send_review)d" type="action" string="Publier dans l’espace client" class="btn-primary"/><button special="cancel" string="Annuler"/></footer>
+      </form>
+    </field>
+  </record>
+  <record id="review_action" model="ir.actions.act_window">
+    <field name="name">Répondre au client</field><field name="res_model">x_cg_review</field>
+    <field name="view_mode">form</field><field name="target">new</field>
+  </record>
+  <record id="plan_list" model="ir.ui.view">
+    <field name="model">x_cg_plan</field><field name="name">Business plans</field>
+    <field name="arch" type="xml">
+      <list create="0" edit="0" delete="0" default_order="create_date desc,id desc">
+        <header>
+          <button type="action" name="%(share_action)d" display="always" string="Partager le lien" class="btn-primary"/>
+        </header>
+        <field name="x_partner_id"/><field name="x_client_email" widget="email"/>
+        <field name="x_client_company" optional="hide"/><field name="x_name" string="Business plan"/>
+        <field name="create_date" string="Créé le"/><field name="x_generated_at"/><field name="x_last_format"/>
+        <field name="x_submitted_at"/>
+        <field name="x_progress" widget="progressbar"/><field name="x_state" widget="badge" decoration-success="x_state == 'valide'" decoration-warning="x_state == 'a_corriger'" decoration-info="x_state == 'soumis'"/>
+      </list>
+    </field>
+  </record>
+  <record id="plan_form" model="ir.ui.view">
+    <field name="model">x_cg_plan</field><field name="name">Dossier client</field>
+    <field name="arch" type="xml">
+      <form create="0" edit="0" delete="0">
+        <header><button type="action" name="%(review_action)d" context="{'default_x_plan_id': id}" string="Répondre au client" class="btn-primary" invisible="not x_submitted_at"/>
+          <button type="action" name="%(share_action)d" string="Partager le lien"/><field name="x_state" widget="statusbar"/></header>
+        <sheet><h1><field name="x_name"/></h1>
+          <group>
+            <group string="Client">
+              <field name="x_partner_id"/><field name="x_client_email" widget="email"/>
+              <field name="x_client_company"/><field name="x_owner_id" string="Compte Odoo"/>
+            </group>
+            <group string="Suivi">
+              <field name="create_date" string="Créé le"/><field name="x_generated_at"/><field name="x_last_format"/>
+              <field name="x_submitted_at"/><field name="x_progress" widget="progressbar"/>
+            </group>
+          </group>
+          <div role="alert" class="alert alert-info" invisible="x_submitted_at">Le client n’a pas encore transmis son dossier. Le contenu du brouillon reste privé.</div>
+          <notebook>
+            <page string="Business plan" invisible="not x_submitted_at"><field name="x_submission"/></page>
+            <page string="Échanges" invisible="not x_submitted_at"><field name="x_message_ids"><list><field name="create_date"/><field name="create_uid"/><field name="x_name" string="Message"/></list></field></page>
+            <page string="Pièces jointes" invisible="not x_submitted_at"><field name="x_file_ids"><list><field name="x_name" string="Fichier"/><field name="x_data" filename="x_name" widget="binary"/></list></field></page>
+            <page string="Versions transmises" invisible="not x_submitted_at"><field name="x_version_ids"><list><field name="create_date"/><field name="x_name" string="Événement"/></list><form><field name="x_description"/></form></field></page>
+            <page string="Documents générés">
+              <field name="x_export_ids"><list><field name="create_date" string="Généré le"/><field name="create_uid" string="Compte"/><field name="x_name" string="Format"/></list></field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="plan_action" model="ir.actions.act_window">
+    <field name="name">Business plans</field><field name="res_model">x_cg_plan</field><field name="view_mode">list,form</field>
+    <field name="domain">[]</field>
+    <field name="search_view_id" ref="plan_search"/>
+  </record>
+  <record id="diagnostic_list" model="ir.ui.view">
+    <field name="model">x_cg_diag</field><field name="name">Demandes de contact</field>
+    <field name="arch" type="xml"><list><field name="x_name" string="Entreprise"/><field name="x_owner_id"/><field name="x_score"/><field name="x_contact_at"/><field name="x_phone"/><field name="x_message"/></list></field>
+  </record>
+  <record id="diagnostic_form" model="ir.ui.view">
+    <field name="model">x_cg_diag</field><field name="name">Diagnostic</field>
+    <field name="arch" type="xml"><form><sheet><group><field name="x_name" string="Entreprise"/><field name="x_owner_id"/><field name="x_score"/><field name="x_contact_at"/><field name="x_phone"/><field name="x_message"/><field name="x_summary"/></group></sheet></form></field>
+  </record>
+  <record id="diagnostic_action" model="ir.actions.act_window">
+    <field name="name">Demandes de contact</field><field name="res_model">x_cg_diag</field><field name="view_mode">list,form</field>
+    <field name="domain">[('x_contact_at', '!=', False)]</field>
+  </record>
+  <menuitem id="root_menu" name="Espace client" groups="group_reviewer"/>
+  <menuitem id="plan_menu" name="Business plans" parent="root_menu" action="plan_action" sequence="10"/>
+  <menuitem id="diagnostic_menu" name="Demandes de contact" parent="root_menu" action="diagnostic_action" sequence="20"/>
+  <menuitem id="share_menu" name="Partager le lien" parent="root_menu" action="share_action" sequence="30"/>
+  <record id="contact_plan_access" model="ir.ui.view">
+    <field name="name">Business plans du contact</field><field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[@name='button_box']" position="inside">
+        <button type="action" name="%(partner_action)d" class="oe_stat_button" icon="fa-briefcase"
+                groups="cogesto_online.group_reviewer" string="Business plans"/>
+      </xpath>
+    </field>
+  </record>
+  <template id="my_business_plans" inherit_id="portal.portal_my_home" name="Business plans du client">
+    <xpath expr="//div[@id='portal_common_category']" position="inside">
+      <t t-call="portal.portal_docs_entry">
+        <t t-set="title">Mes business plans</t>
+        <t t-set="text">Créer un business plan ou reprendre un dossier</t>
+        <t t-set="url" t-value="'/website/action/cogesto-builder'"/>
+        <t t-set="config_card" t-value="True"/>
+      </t>
+    </xpath>
+  </template>
+</odoo>

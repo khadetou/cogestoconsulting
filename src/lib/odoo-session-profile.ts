@@ -1,6 +1,8 @@
+import { erpOrigin } from "./espace-session"
 export const odooProfileCookieName = "cogesto_odoo_profile"
 export const odooLogoutUrl =
-  "https://erp.cogestoconsulting.com/web/session/logout?redirect=%2Fweb%2Flogin%3Fstorefront_logout%3D1"
+  erpOrigin +
+  "/web/session/logout?redirect=%2Fweb%2Flogin%3Fstorefront_logout%3D1"
 
 const odooProfileMaxAgeMs = 8 * 60 * 60 * 1000
 
@@ -62,6 +64,7 @@ export function readOdooSessionProfile(): OdooSessionProfile | null {
 export function clearOdooSessionProfile() {
   if (typeof document === "undefined") return
 
+  document.cookie = odooProfileCookieName + "=; Path=/; Max-Age=0"
   document.cookie = `${odooProfileCookieName}=; Domain=.cogestoconsulting.com; Path=/; Max-Age=0; Secure; SameSite=Lax`
 }
 
@@ -88,5 +91,5 @@ export function getOdooProfileInitials(name: string) {
 }
 
 export function getOdooAvatarUrl(uid: number) {
-  return `https://erp.cogestoconsulting.com/web/image/res.users/${uid}/avatar_128`
+  return `${erpOrigin}/web/image/res.users/${uid}/avatar_128`
 }
