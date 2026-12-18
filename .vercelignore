@@ -22,3 +22,7 @@ playwright-report
 output
 
 public/uploads
+
+odoo-addons
+odoo-online
+espace-client-upstream

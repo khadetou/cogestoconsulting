@@ -28,6 +28,7 @@ import {
   logoutFromOdoo,
   readOdooSessionProfile,
 } from "@/lib/odoo-session-profile"
+import { erpOrigin } from "@/lib/espace-session"
 import { contact, siteMenuItems } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
 import { getSiteNavigationSettings } from "@/server/payload/pages"
@@ -55,10 +56,6 @@ export function SiteHeader({
   editorNavigation?: boolean
 }) {
   const location = useLocation()
-  const espaceClientHref = "/espace-client"
-  const inEspaceClient =
-    location.pathname === espaceClientHref ||
-    location.pathname.startsWith(`${espaceClientHref}/`)
   const getNavigation = useServerFn(getSiteNavigationSettings)
   const headerRef = useRef<HTMLDivElement>(null)
   const [desktopMenuLabel, setDesktopMenuLabel] = useState<string | null>(null)
@@ -135,11 +132,13 @@ export function SiteHeader({
     }
 
     syncOdooProfile()
+    window.addEventListener("cogesto:profile", syncOdooProfile)
     window.addEventListener("focus", syncOdooProfile)
     window.addEventListener("pageshow", syncOdooProfile)
     document.addEventListener("visibilitychange", handleVisibilityChange)
 
     return () => {
+      window.removeEventListener("cogesto:profile", syncOdooProfile)
       window.removeEventListener("focus", syncOdooProfile)
       window.removeEventListener("pageshow", syncOdooProfile)
       document.removeEventListener("visibilitychange", handleVisibilityChange)
@@ -491,18 +490,6 @@ export function SiteHeader({
               Connexion
             </a>
           )}
-          <a
-            href={espaceClientHref}
-            target={editorNavigation ? "_top" : undefined}
-            aria-current={inEspaceClient ? "page" : undefined}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border border-[#978360]/24 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#978360]/16",
-              inEspaceClient ? "bg-[#978360]/24" : "bg-white/8"
-            )}
-          >
-            <LayoutDashboard className="size-4" />
-            Espace client
-          </a>
           <Link
             target={editorNavigation ? "_top" : undefined}
             to={navTo("/contact")}
@@ -514,20 +501,6 @@ export function SiteHeader({
         </div>
 
         <div className="ml-auto flex items-center gap-2 min-[1720px]:hidden">
-          <a
-            href={espaceClientHref}
-            target={editorNavigation ? "_top" : undefined}
-            aria-current={inEspaceClient ? "page" : undefined}
-            className={cn(
-              "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[#978360]/24 px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#978360]/16 sm:px-4",
-              inEspaceClient ? "bg-[#978360]/24" : "bg-white/8"
-            )}
-          >
-            <LayoutDashboard className="size-4" />
-            <span className="sr-only min-[420px]:not-sr-only">
-              Espace client
-            </span>
-          </a>
           {odooProfile ? (
             <ProfileControl
               compact
@@ -540,11 +513,11 @@ export function SiteHeader({
             <a
               href="/login"
               target={editorNavigation ? "_top" : undefined}
-              className="hidden h-11 items-center justify-center gap-2 rounded-full border border-[#978360]/24 bg-white/8 px-3 text-sm font-semibold text-white transition-colors hover:bg-[#978360]/16 sm:inline-flex sm:px-4"
-              aria-label="Se connecter au back-office Cogesto"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#978360]/24 bg-white/8 px-3 text-sm font-semibold text-white transition-colors hover:bg-[#978360]/16 sm:px-4"
+              aria-label="Connexion"
             >
               <LogIn className="size-4" />
-              <span className="hidden sm:inline">Connexion</span>
+              <span className="hidden min-[380px]:inline">Connexion</span>
             </a>
           )}
           <button
@@ -822,17 +795,6 @@ export function SiteHeader({
               )}
             </div>
 
-            <a
-              href={espaceClientHref}
-              target={editorNavigation ? "_top" : undefined}
-              aria-current={inEspaceClient ? "page" : undefined}
-              className="mt-3 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[18px] border border-white/12 bg-white/8 px-4 text-sm font-extrabold text-white transition-colors hover:bg-white/14"
-              onClick={() => setDrawerOpen(false)}
-            >
-              <LayoutDashboard className="size-4" />
-              Espace client
-            </a>
-
             {!odooProfile ? (
               <a
                 href="/login"
@@ -841,7 +803,7 @@ export function SiteHeader({
                 onClick={() => setDrawerOpen(false)}
               >
                 <LogIn className="size-4" />
-                Connexion au back-office
+                Connexion
               </a>
             ) : null}
 
@@ -955,7 +917,7 @@ function ProfileControl({
             {profile.isInternal ? (
               <a
                 role="menuitem"
-                href="https://erp.cogestoconsulting.com/odoo"
+                href={erpOrigin + "/odoo"}
                 target={target}
                 className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-bold text-[#152036] transition-colors hover:bg-[#f3eee4]"
                 onClick={() => onMenuOpenChange(false)}
@@ -967,6 +929,19 @@ function ProfileControl({
                 <ExternalLink className="size-3.5" />
               </a>
             ) : null}
+            <a
+              role="menuitem"
+              href="/espace-client"
+              target={target}
+              className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-white/9 bg-white/[0.045] px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/[0.085]"
+              onClick={() => onMenuOpenChange(false)}
+            >
+              <span className="inline-flex items-center gap-2">
+                <LayoutDashboard className="size-4" />
+                Espace client
+              </span>
+              <ExternalLink className="size-3.5 text-white/48" />
+            </a>
             <a
               role="menuitem"
               href="/portal"
@@ -1024,7 +999,7 @@ function MobileProfileCard({
       <div className="mt-3 grid grid-cols-2 gap-2">
         {profile.isInternal ? (
           <a
-            href="https://erp.cogestoconsulting.com/odoo"
+            href={erpOrigin + "/odoo"}
             target={target}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-white px-3 text-xs font-bold text-[#152036]"
             onClick={onNavigate}
@@ -1033,6 +1008,18 @@ function MobileProfileCard({
             Back-office
           </a>
         ) : null}
+        <a
+          href="/espace-client"
+          target={target}
+          className={cn(
+            "inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.055] px-3 text-xs font-semibold text-white",
+            "col-span-2"
+          )}
+          onClick={onNavigate}
+        >
+          <LayoutDashboard className="size-3.5" />
+          Espace client
+        </a>
         <a
           href="/portal"
           target={target}

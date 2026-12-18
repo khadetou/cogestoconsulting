@@ -18,6 +18,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import process from "node:process"
+import { portalHtml, portalJs, planJs } from "./espace-odoo"
 
 const root = process.cwd()
 const upstreamDir = join(root, "espace-client-upstream")
@@ -96,62 +97,66 @@ const siteLinks: Rule = {
 }
 
 // ---------------------------------------------------------------- portal page
-const portalMarkup = rewrite(
-  "index.html",
-  between(
+const portalMarkup = portalHtml(
+  rewrite(
     "index.html",
-    read("index.html"),
-    '<header class="top">',
-    "</footer>"
-  ),
-  [
-    {
-      find: 'href="business-plan/#',
-      replace: `href="${PLAN_URL}#`,
-      count: 5,
-      why: "links to the business-plan module",
-    },
-    {
-      find: 'href="api.php?a=admin_export"',
-      replace: `href="${PORTAL_URL}/api.php?a=admin_export"`,
-      count: 1,
-      why: "administration export link",
-    },
-    { ...siteLinks, count: 1 },
-  ]
+    between(
+      "index.html",
+      read("index.html"),
+      '<header class="top">',
+      "</footer>"
+    ),
+    [
+      {
+        find: 'href="business-plan/#',
+        replace: `href="${PLAN_URL}#`,
+        count: 5,
+        why: "links to the business-plan module",
+      },
+      {
+        find: 'href="api.php?a=admin_export"',
+        replace: `href="${PORTAL_URL}/api.php?a=admin_export"`,
+        count: 1,
+        why: "administration export link",
+      },
+      { ...siteLinks, count: 1 },
+    ]
+  )
 )
 
 write(
   join(publicDir, "assets/app.js"),
-  rewrite("assets/app.js", read("assets/app.js"), [
-    {
-      find: "fetch('api.php?a=",
-      replace: `fetch('${PORTAL_URL}/api.php?a=`,
-      count: 2,
-      why: "client-space API calls",
-    },
-    {
-      find: "fetch('business-plan/api.php?a=",
-      replace: `fetch('${PLAN_URL}/api.php?a=`,
-      count: 1,
-      why: "business-plan API calls",
-    },
-    {
-      find: /(["'])business-plan\/#/g,
-      replace: `$1${PLAN_URL}#`,
-      count: 2,
-      why: "links to a business plan",
-    },
-    {
-      find: "fetch('assets/referentiel.json')",
-      replace: `fetch('${STATIC_URL}/assets/referentiel.json')`,
-      count: 1,
-      why: "question bank",
-    },
-    { find: /#C9A84C/gi, replace: SITE_GOLD, count: 3, why: "chart gold" },
-    { find: /#c0392b/gi, replace: SITE_DANGER, count: 1, why: "low score" },
-    { find: /#2e7d5b/gi, replace: SITE_SUCCESS, count: 1, why: "high score" },
-  ])
+  portalJs(
+    rewrite("assets/app.js", read("assets/app.js"), [
+      {
+        find: "fetch('api.php?a=",
+        replace: `fetch('${PORTAL_URL}/api.php?a=`,
+        count: 2,
+        why: "client-space API calls",
+      },
+      {
+        find: "fetch('business-plan/api.php?a=",
+        replace: `fetch('${PLAN_URL}/api.php?a=`,
+        count: 1,
+        why: "business-plan API calls",
+      },
+      {
+        find: /(["'])business-plan\/#/g,
+        replace: `$1${PLAN_URL}#`,
+        count: 2,
+        why: "links to a business plan",
+      },
+      {
+        find: "fetch('assets/referentiel.json')",
+        replace: `fetch('${STATIC_URL}/assets/referentiel.json')`,
+        count: 1,
+        why: "question bank",
+      },
+      { find: /#C9A84C/gi, replace: SITE_GOLD, count: 3, why: "chart gold" },
+      { find: /#c0392b/gi, replace: SITE_DANGER, count: 1, why: "low score" },
+      { find: /#2e7d5b/gi, replace: SITE_SUCCESS, count: 1, why: "high score" },
+    ])
+  )
 )
 
 write(
@@ -166,8 +171,12 @@ write(
   ])
 )
 
-// The demo data layer resolves its own files from its script address: unchanged.
-write(join(publicDir, "assets/demo.js"), read("assets/demo.js"))
+for (const name of ["assets/referentiel.json", "business-plan/modeles.json"]) {
+  write(
+    join(root, "odoo-online/data", name.split("/")[1]),
+    read(name)
+  )
+}
 write(
   join(publicDir, "assets/referentiel.json"),
   read("assets/referentiel.json")
@@ -208,38 +217,40 @@ if (!planScript || planScript.length < 100_000) {
 
 write(
   join(publicDir, "business-plan/app.js"),
-  rewrite("business-plan/index.html (script)", planScript.trimStart(), [
-    {
-      find: '"api.php?a=',
-      replace: `"${PLAN_URL}/api.php?a=`,
-      count: 8,
-      why: "business-plan API calls and download links",
-    },
-    {
-      find: '"vendor/',
-      replace: `"${STATIC_URL}/business-plan/vendor/`,
-      count: 8,
-      why: "export and import libraries",
-    },
-    {
-      find: 'location.href="../#"',
-      replace: `location.href="${PORTAL_URL}#"`,
-      count: 1,
-      why: "return to the client space when signed out",
-    },
-    {
-      find: 'href="https://www.cogestoconsulting.com/"',
-      replace: 'href="/"',
-      count: 1,
-      why: "link to the public site becomes site-relative",
-    },
-    {
-      find: `["Chiffre d'affaires","ca","#162055"],["EBE","ebe","#C9A84C"],["Résultat net","rn","#6f7bb8"]`,
-      replace: `["Chiffre d'affaires","ca","${SITE_NAVY}"],["EBE","ebe","${SITE_GOLD}"],["Résultat net","rn","#8a9ab5"]`,
-      count: 1,
-      why: "on-screen chart series",
-    },
-  ])
+  planJs(
+    rewrite("business-plan/index.html (script)", planScript.trimStart(), [
+      {
+        find: '"api.php?a=',
+        replace: `"${PLAN_URL}/api.php?a=`,
+        count: 8,
+        why: "business-plan API calls and download links",
+      },
+      {
+        find: '"vendor/',
+        replace: `"${STATIC_URL}/business-plan/vendor/`,
+        count: 8,
+        why: "export and import libraries",
+      },
+      {
+        find: 'location.href="../#"',
+        replace: `location.href="${PORTAL_URL}#"`,
+        count: 1,
+        why: "return to the client space when signed out",
+      },
+      {
+        find: 'href="https://www.cogestoconsulting.com/"',
+        replace: 'href="/"',
+        count: 1,
+        why: "link to the public site becomes site-relative",
+      },
+      {
+        find: `["Chiffre d'affaires","ca","#162055"],["EBE","ebe","#C9A84C"],["Résultat net","rn","#6f7bb8"]`,
+        replace: `["Chiffre d'affaires","ca","${SITE_NAVY}"],["EBE","ebe","${SITE_GOLD}"],["Résultat net","rn","#8a9ab5"]`,
+        count: 1,
+        why: "on-screen chart series",
+      },
+    ])
+  )
 )
 
 write(
@@ -278,7 +289,7 @@ write(
     "// Generated by scripts/sync-espace-client.ts from espace-client-upstream/.",
     "// Do not edit: change the prototype files or the script, then run it again.",
     "",
-    `export const espaceClientVersion = ${JSON.stringify(source.version)}`,
+    `export const espaceClientVersion = ${JSON.stringify(source.version + "-odoo2")}`,
     "",
     `export const portalMarkup = ${JSON.stringify(portalMarkup)}`,
     "",
@@ -291,4 +302,22 @@ console.log(
   `Espace client ${source.version} imported: ` +
     `${portalMarkup.length} + ${planMarkup.length} characters of page markup, ` +
     `scripts written to ${publicDir.replace(`${root}/`, "")}.`
+)
+
+// Share the builder's French labels with the adviser view in Odoo.
+const labels = Object.fromEntries([
+  ...Array.from(
+    planScript.matchAll(/\["(\w+)","([^"]+)","(?:select|text|area)"/g),
+    (match) => [match[1], match[2]]
+  ),
+  ...Array.from(
+    planScript.matchAll(/hyp\("([^"]+)","(\w+)","([^"]+)"/g),
+    (match) => [match[2], match[1] + " (" + match[3] + ")"]
+  ),
+])
+if (!labels.nom || !labels.ca1)
+  throw new Error("Business plan field labels missing")
+write(
+  join(root, "odoo-online/data/labels.json"),
+  JSON.stringify(labels, null, 2) + "\n"
 )

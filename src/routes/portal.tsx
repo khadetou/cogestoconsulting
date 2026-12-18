@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 
+import { erpOrigin } from "@/lib/espace-session"
 import { PageLayout } from "@/components/layout"
 import type { OdooSessionProfile } from "@/lib/odoo-session-profile"
 import {
@@ -23,11 +24,28 @@ import {
   readOdooSessionProfile,
 } from "@/lib/odoo-session-profile"
 
+const clientActions = [
+  {
+    title: "Espace client",
+    description: "Retrouvez vos auto-diagnostics et vos dossiers.",
+    href: "/espace-client",
+    primary: false,
+    icon: BriefcaseBusiness,
+  },
+  {
+    title: "Mes business plans",
+    description: "Créez un plan ou consultez les retours de votre conseiller.",
+    href: "/espace-client/business-plan",
+    primary: false,
+    icon: FileText,
+  },
+]
+
 const internalActions = [
   {
     title: "Back-office",
     description: "Accédez à l’ensemble de vos applications et outils Odoo.",
-    href: "https://erp.cogestoconsulting.com/odoo",
+    href: erpOrigin + "/odoo",
     icon: LayoutDashboard,
     primary: true,
   },
@@ -35,21 +53,21 @@ const internalActions = [
     title: "Mes projets",
     description:
       "Consultez les missions, tâches et sous-tâches qui vous concernent.",
-    href: "https://erp.cogestoconsulting.com/odoo/action-562",
+    href: erpOrigin + "/odoo/action-562",
     icon: FolderKanban,
   },
   {
     title: "Feuilles de temps",
     description:
       "Saisissez et contrôlez le temps consacré à chaque intervention.",
-    href: "https://erp.cogestoconsulting.com/odoo/timesheets",
+    href: erpOrigin + "/odoo/timesheets",
     icon: Clock3,
   },
   {
     title: "Documents",
     description:
       "Retrouvez les documents partagés et les livrables de vos missions.",
-    href: "https://erp.cogestoconsulting.com/odoo/documents",
+    href: erpOrigin + "/odoo/documents",
     icon: FileText,
   },
 ]
@@ -59,14 +77,14 @@ const portalActions = [
     title: "Mon espace Odoo",
     description:
       "Consultez les informations et documents mis à votre disposition.",
-    href: "https://erp.cogestoconsulting.com/my/home",
+    href: erpOrigin + "/my/home",
     icon: BriefcaseBusiness,
     primary: true,
   },
   {
     title: "Mes informations",
     description: "Vérifiez et mettez à jour les informations de votre compte.",
-    href: "https://erp.cogestoconsulting.com/my/account",
+    href: erpOrigin + "/my/account",
     icon: UserRound,
   },
 ]
@@ -115,7 +133,10 @@ function PortalPage() {
     )
   }
 
-  const actions = profile.isInternal ? internalActions : portalActions
+  const actions = [
+    ...(profile.isInternal ? internalActions : portalActions),
+    ...clientActions,
+  ]
 
   return (
     <PageLayout showFooter={false}>
@@ -254,8 +275,8 @@ function PortalPage() {
               <a
                 href={
                   profile.isInternal
-                    ? "https://erp.cogestoconsulting.com/odoo"
-                    : "https://erp.cogestoconsulting.com/my/home"
+                    ? erpOrigin + "/odoo"
+                    : erpOrigin + "/my/home"
                 }
                 className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#152036] px-4 text-sm font-semibold text-white transition hover:bg-[#20304f] focus-visible:ring-4 focus-visible:ring-[#53d5be]/30 focus-visible:outline-none"
               >

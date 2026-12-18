@@ -1,0 +1,107 @@
+<odoo>
+  <view key="email_ui" model="x_cg_share" parent="share_form" name="Invitation par e-mail">
+    <data>
+      <xpath expr="//form/h4[1]" position="before">
+        <group string="Invitation par e-mail" col="2">
+          <field name="x_recipient_id" options="{'no_create': True, 'no_open': True}" placeholder="Rechercher un client dans Contacts" context="{'show_email':True}"/>
+          <field name="x_recipient_email" readonly="1" invisible="not x_recipient_id"/>
+          <field name="x_address" invisible="x_recipient_id" placeholder="Ou saisir directement une adresse e-mail"/>
+          <field name="x_queued" invisible="1"/>
+          <div class="text-danger" colspan="2" invisible="not x_recipient_id or x_recipient_email">Ce contact n’a pas d’adresse e-mail. Retirez-le pour saisir une adresse.</div>
+        </group>
+      </xpath>
+      <xpath expr="//form/footer" position="inside">
+        <button name="%(email_send)d" type="action" class="btn-primary" string="Envoyer par e-mail" invisible="x_queued" confirm="Envoyer le lien du business plan à l’adresse indiquée ?"/>
+      </xpath>
+      <xpath expr="//form/footer/field[@name='x_builder_url']" position="attributes"><attribute name="options">{'btn_class':'secondary'}</attribute></xpath>
+    </data>
+  </view>
+  <view key="match_ui" model="x_cg_match" name="Choisir le dossier PACTES">
+    <form>
+      <group>
+        <group string="Version transmise">
+          <field name="x_plan_id" readonly="1" force_save="1"/>
+          <field name="x_client_id" readonly="1"/>
+          <field name="x_client_email" readonly="1"/>
+          <field name="x_version_id" readonly="1" force_save="1"/>
+          <field name="x_transmitted" readonly="1"/>
+        </group>
+        <group string="Dossier d’accompagnement">
+          <field name="x_other"/>
+          <field name="x_dossier_id" required="1" options="{'no_create':True}" domain="[('x_active','=',True),('x_studio_beneficiaire_id.x_active','=',True)] + ([] if x_other else [('x_studio_beneficiaire_id.x_studio_partner_id','=',x_client_id)])"/>
+          <field name="x_beneficiary_id" readonly="1"/>
+          <field name="x_contact_id" readonly="1"/>
+          <field name="x_cohort_id" readonly="1"/>
+          <field name="x_reason" invisible="not x_other" required="x_other" placeholder="Comment avez-vous vérifié que ce dossier correspond au client ?"/>
+        </group>
+      </group>
+      <div class="alert alert-warning" role="alert" invisible="not x_other">Le rapprochement doit être vérifié si le contact du portail diffère de celui du bénéficiaire.</div>
+      <p>Un livrable « Business plan » sera créé en brouillon pour cette version. Aucun fichier privé ne sera copié. Le statut du dossier restera inchangé.</p>
+      <footer>
+        <button name="%(link_confirm)d" type="action" class="btn-primary" string="Créer le livrable" confirm="Confirmer le dossier et créer le livrable PACTES pour cette version ?"/>
+        <button special="cancel" string="Annuler"/>
+      </footer>
+    </form>
+  </view>
+  <view key="links_list" model="x_cg_link" name="Business plans rattachés à PACTES">
+    <list create="0" edit="0" delete="0" default_order="id desc">
+      <field name="x_plan_id"/><field name="x_beneficiary_id"/><field name="x_dossier_id"/>
+      <field name="x_deliverable_id"/><field name="create_date" string="Rattaché le"/><field name="create_uid" string="Conseiller"/>
+    </list>
+  </view>
+  <view key="link_ui" model="x_cg_link" name="Version rattachée à PACTES">
+    <form create="0" edit="0" delete="0">
+      <sheet>
+        <h1><field name="x_name"/></h1>
+        <group>
+          <group string="Espace client">
+            <field name="x_plan_id"/><field name="x_version_id"/><field name="x_transmitted"/>
+          </group>
+          <group string="PACTES">
+            <field name="x_dossier_id"/><field name="x_beneficiary_id"/><field name="x_deliverable_id"/>
+            <field name="create_uid" string="Conseiller"/><field name="create_date" string="Rattaché le"/>
+            <field name="x_reason" invisible="not x_reason"/>
+          </group>
+        </group>
+        <separator string="Version transmise par le client"/>
+        <field name="x_snapshot"/>
+      </sheet>
+    </form>
+  </view>
+  <view key="plan_access" model="x_cg_plan" parent="plan_form" name="Business plan · PACTES et invitation">
+    <data>
+      <xpath expr="//header/button[@name='%(share_action)d']" position="attributes">
+        <attribute name="context">{'default_x_recipient_id':x_partner_id}</attribute>
+      </xpath>
+      <xpath expr="//header" position="inside">
+        <button name="%(link_open)d" type="action" string="Rattacher à PACTES" invisible="not x_submitted_at"/>
+      </xpath>
+      <xpath expr="//notebook" position="inside">
+        <page string="PACTES" invisible="not x_submitted_at">
+          <field name="x_pactes_ids" readonly="1"/>
+        </page>
+      </xpath>
+    </data>
+  </view>
+  <view key="contact_invite" model="res.partner" parent="contact_plan_access" name="Inviter au générateur de business plans">
+    <xpath expr="//div[@name='button_box']" position="inside">
+      <button name="%(share_action)d" type="action" class="oe_stat_button" icon="fa-envelope-o" groups="cogesto_online.group_reviewer" string="Inviter au business plan" context="{'default_x_recipient_id': id}"/>
+    </xpath>
+  </view>
+  <view key="dossier_business" model="x_pactes_dossier" name="Business plans du dossier PACTES">
+    <xpath expr="//div[@name='button_box']" position="inside">
+      <button name="%(for_dossier)d" type="action" class="oe_stat_button" icon="fa-briefcase" groups="cogesto_online.group_reviewer" string="Business plans"/>
+    </xpath>
+  </view>
+  <view key="benef_business" model="x_pactes_beneficiaire" name="Business plans du bénéficiaire PACTES">
+    <xpath expr="//div[@name='button_box']" position="inside">
+      <button name="%(for_beneficiary)d" type="action" class="oe_stat_button" icon="fa-briefcase" groups="cogesto_online.group_reviewer" string="Business plans"/>
+      <button name="%(share_action)d" type="action" class="oe_stat_button" icon="fa-envelope-o" groups="cogesto_online.group_reviewer" string="Inviter au business plan" context="{'default_x_recipient_id': x_studio_partner_id}"/>
+    </xpath>
+  </view>
+  <view key="doc_business" model="x_pactes_livrable" name="Business plan du livrable PACTES">
+    <xpath expr="//header" position="inside">
+      <button name="%(for_deliverable)d" type="action" groups="cogesto_online.group_reviewer" string="Business plan transmis" invisible="x_studio_type != 'Business plan'"/>
+    </xpath>
+  </view>
+</odoo>

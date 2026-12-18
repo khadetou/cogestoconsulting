@@ -6,32 +6,10 @@ const f1 = m => (+m).toFixed(1).replace('.', ',');
 const dt = s => s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'}) : '';
 const PAYS = ['Sénégal','Côte d\'Ivoire','Mali','Burkina Faso','Guinée','Bénin','Togo','Niger','Mauritanie','Gambie','Guinée-Bissau','Cameroun','Gabon','Congo','RD Congo','Maroc','Canada','Autre pays'];
 
-let ME = null, CSRF = '', REF = null, DIAG = null, ST = null, saveTimer = null, ADM = {d: [], u: []};
+let ME = null, REF = null, DIAG = null, ST = null, saveTimer = null, ADM = {d: [], u: []};
 
 /* ---------------------------------------------------------------- API */
-async function api(a, body, get, retried) {
-  const opt = body === undefined ? {credentials: 'same-origin'} :
-    {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', 'X-CSRF': CSRF}, body: JSON.stringify(body)};
-  let r, j;
-  try { r = await fetch('/espace-client/api.php?a=' + a + (get || ''), opt); j = await r.json(); }
-  catch (e) { throw new Error('Connexion au serveur impossible. Vérifiez votre accès à Internet puis réessayez.'); }
-  if (r.status === 419 && !retried) {
-    // jeton expiré (nouvelle session) : on le renouvelle puis on relance la demande une fois
-    try { const m = await (await fetch('/espace-client/api.php?a=me', {credentials: 'same-origin'})).json(); CSRF = m.csrf; } catch (e) {}
-    return api(a, body, get, true);
-  }
-  if (r.status === 401 && a !== 'login') { ME = null; drawMenu(); location.hash = '#connexion'; }
-  if (!j.ok) throw new Error(j.error || 'Une erreur est survenue.');
-  return j;
-}
-async function bp(a, body, get) {
-  const opt = body === undefined ? {credentials: 'same-origin'} :
-    {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', 'X-CSRF': CSRF}, body: JSON.stringify(body)};
-  const r = await fetch('/espace-client/business-plan/api.php?a=' + a + (get || ''), opt);
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Erreur du module business plan.');
-  return j;
-}
+const api = window.cogestoClient.api, bp = api;
 const BPST = {brouillon: 'Brouillon', soumis: 'Transmis à Cogesto', en_revue: 'En revue', a_corriger: 'À corriger', valide: 'Validé'};
 function toast(t) {
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
@@ -63,7 +41,7 @@ const globalOf = R => { const g = R.filter(x => !x.k.startsWith('tech')), t = R.
 const eff = (q, a, e) => { const v = a[q.id]; return v >= 3 && !e[q.id] ? 2 : v; };
 
 /* ---------------------------------------------------------------- navigation */
-const VIEWS = ['vAuth', 'vDash', 'vNew', 'vQuiz', 'vRes', 'vAcc', 'vAdm'];
+const VIEWS = ['vDash', 'vNew', 'vQuiz', 'vRes'];
 function show(id, nav) {
   VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
@@ -77,42 +55,16 @@ function drawMenu() {
 async function route() {
   await flush();
   const h = location.hash.slice(1);
-  if (!ME) { if (h !== 'inscription') setTab(false); else setTab(true); return show('vAuth'); }
   if (h === 'nouveau') return drawNew();
-  if (h === 'compte') return drawAccount();
-  if (h === 'admin' && ME.role === 'admin') return drawAdmin();
+  if (h === 'compte') return window.cogestoClient.account();
   let m = h.match(/^(q|bilan)-(\d+)$/);
   if (m) return openDiag(+m[2], m[1]);
   return drawDash();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => route().catch(e=>toast(e.message)));
 
 /* ---------------------------------------------------------------- authentification */
-function setTab(reg) {
-  $('tLogin').classList.toggle('on', !reg); $('tReg').classList.toggle('on', reg);
-  $('fLogin').classList.toggle('hidden', reg); $('fReg').classList.toggle('hidden', !reg);
-}
-$('tLogin').onclick = () => setTab(false);
-$('tReg').onclick = () => setTab(true);
-$('fLogin').addEventListener('submit', async e => {
-  e.preventDefault();
-  try {
-    const j = await api('login', {email: $('lMail').value, password: $('lPw').value});
-    ME = j.user; $('lPw').value = ''; drawMenu(); location.hash = '#diagnostics'; route();
-  } catch (err) { msg($('lOut'), err.message, true); }
-});
-$('fReg').addEventListener('submit', async e => {
-  e.preventDefault();
-  if ($('rPw').value !== $('rPw2').value) return msg($('rOut'), 'Les deux mots de passe ne correspondent pas.', true);
-  try {
-    const j = await api('register', {prenom: $('rPre').value, nom: $('rNom').value, email: $('rMail').value, tel: $('rTel').value,
-      entreprise: $('rEnt').value, fonction: $('rFct').value, pays: $('rPays').value, password: $('rPw').value, consent: $('rOk').checked});
-    ME = j.user; drawMenu(); toast('Votre compte est créé. Bienvenue !'); location.hash = '#nouveau'; route();
-  } catch (err) { msg($('rOut'), err.message, true); }
-});
-$('logout').onclick = async () => { await flush(); try { await api('logout', {}); const m = await api('me'); CSRF = m.csrf; } catch (e) {} ME = null; drawMenu(); location.hash = '#connexion'; route(); };
-
-/* ---------------------------------------------------------------- mes diagnostics */
+$('logout').onclick = async () => { await flush(); await api('logout'); };
 async function drawDash() {
   show('vDash', 'diagnostics');
   $('dTitle').textContent = 'Bonjour ' + (ME.prenom || ME.nom);
@@ -404,79 +356,16 @@ $('cForm').addEventListener('submit', async e => {
 });
 
 /* ---------------------------------------------------------------- mon compte */
-function drawAccount() {
-  show('vAcc', 'compte');
-  $('aPre').value = ME.prenom; $('aNom').value = ME.nom; $('aMail').value = ME.email; $('aTel').value = ME.tel;
-  $('aFct').value = ME.fonction; $('aEnt').value = ME.entreprise; $('aPays').value = ME.pays;
-}
-$('fProf').addEventListener('submit', async e => {
-  e.preventDefault();
-  try { const j = await api('profile_update', {prenom: $('aPre').value, nom: $('aNom').value, tel: $('aTel').value, fonction: $('aFct').value, entreprise: $('aEnt').value, pays: $('aPays').value});
-    ME = j.user; drawMenu(); msg($('aOut'), 'Vos informations sont enregistrées.'); } catch (err) { msg($('aOut'), err.message, true); }
-});
-$('fPw').addEventListener('submit', async e => {
-  e.preventDefault();
-  if ($('pNew').value !== $('pNew2').value) return msg($('pOut'), 'Les deux mots de passe ne correspondent pas.', true);
-  try { await api('password_change', {old: $('pOld').value, new: $('pNew').value}); ME.must_change = 0; e.target.reset(); msg($('pOut'), 'Votre mot de passe est changé.'); }
-  catch (err) { msg($('pOut'), err.message, true); }
-});
 
-/* ---------------------------------------------------------------- administration */
-async function drawAdmin() {
-  show('vAdm', 'admin');
-  const [s, d, u, b] = await Promise.all([api('admin_stats'), api('admin_diags'), api('admin_users'), bp('stats').catch(() => null)]);
-  ADM = {d: d.items, u: u.items};
-  $('kpis').innerHTML = [[s.users, 'bénéficiaires inscrits'], [s.diags, 'diagnostics commencés'], [s.done, 'diagnostics validés'],
-    [s.done ? f1(s.avg) + ' / 5' : '—', 'score moyen'], [s.contacts, 'demandes d\'échange']].concat(b ? [[b.plans, 'business plans'], [(b.statuts.soumis || 0) + (b.statuts.en_revue || 0), 'business plans à traiter']] : []).map(k => '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>').join('');
-  drawAdmD(); drawAdmU();
-}
-function drawAdmD() {
-  const q = $('fQ').value.toLowerCase(), st = $('fSt').value, fil = $('fFil').value, spe = $('fSpe').value, pro = $('fPro').value, ct = $('fCt').value;
-  const rows = ADM.d.filter(d => (!st || d.status === st) && (!fil || filsOf(d).some(x => x.fil === fil)) && (!spe || filsOf(d).some(x => x.spe === spe)) && (!pro || d.profil === pro) && (!ct || +d.contact_requested)
-    && (!q || [d.prenom, d.nom, d.email, d.info?.nom, d.entreprise].join(' ').toLowerCase().includes(q)));
-  $('tbD').innerHTML = '<thead><tr><th>N°</th><th>Bénéficiaire</th><th>Entreprise</th><th>Taille</th><th>Filière</th><th>Formule</th><th>Statut</th><th>Score</th><th>Échange</th><th></th></tr></thead><tbody>' +
-    (rows.map(d => '<tr><td class="num">' + d.id + '</td><td>' + esc(d.prenom + ' ' + d.nom) + '<br><span class="note">' + esc(d.email) + ' · ' + esc(d.tel) + '</span></td><td>' + esc(d.info?.nom || d.entreprise) + '<br><span class="note">' + esc(d.info?.pays || '') + '</span></td><td>' + REF.profils[d.profil].ab +
-      '</td><td>' + esc(d.filiere_label) + '</td><td>' + (d.formule === 's' ? 'Sommaire' : 'Complet') + '</td><td>' + (d.status === 'termine' ? 'Validé le ' + dt(d.submitted_at) : 'En cours') + '</td><td class="num">' + (d.score !== null ? f1(d.score) + ' / 5<br><span class="note">' + esc(d.niveau) + '</span>' : '') +
-      '</td><td>' + (+d.contact_requested ? 'Oui, le ' + dt(d.contact_at) : '') + '</td><td>' + (d.status === 'termine' ? '<a class="btn sm ghost" href="#bilan-' + d.id + '">Voir</a>' : '') + '</td></tr>').join('') || '<tr><td colspan="10" class="note">Aucun diagnostic ne correspond.</td></tr>') + '</tbody>';
-}
-function drawAdmU() {
-  const q = $('uQ').value.toLowerCase();
-  const rows = ADM.u.filter(u => !q || [u.prenom, u.nom, u.email, u.entreprise].join(' ').toLowerCase().includes(q));
-  $('tbU').innerHTML = '<thead><tr><th>Bénéficiaire</th><th>Téléphone</th><th>Entreprise</th><th>Pays</th><th>Inscrit le</th><th>Dernière connexion</th><th>Diagnostics</th><th>Compte</th><th></th></tr></thead><tbody>' +
-    rows.map(u => '<tr><td>' + esc(u.prenom + ' ' + u.nom) + (u.role === 'admin' ? ' <span class="badge">admin</span>' : '') + '<br><span class="note">' + esc(u.email) + '</span></td><td>' + esc(u.tel) + '</td><td>' + esc(u.entreprise) + '</td><td>' + esc(u.pays) +
-      '</td><td>' + dt(u.created_at) + '</td><td>' + dt(u.last_login) + '</td><td class="num">' + u.nb + '</td><td>' + (+u.actif ? 'Actif' : 'Désactivé') + '</td><td><div class="row">' +
-      (u.role === 'admin' ? '' : '<button class="btn sm ghost" data-reset="' + u.id + '">Mot de passe provisoire</button><button class="btn sm danger" data-toggle="' + u.id + '">' + (+u.actif ? 'Désactiver' : 'Réactiver') + '</button>') + '</div></td></tr>').join('') + '</tbody>';
-}
-['fQ', 'fSt', 'fSpe', 'fPro', 'fCt'].forEach(id => $(id).addEventListener('input', drawAdmD));
-$('fFil').addEventListener('input', () => {
-  const f = FIL($('fFil').value);
-  $('fSpe').innerHTML = '<option value="">Toutes les spéculations</option>' + (f ? f.spe.map(x => '<option value="' + x[0] + '">' + esc(x[1]) + '</option>').join('') : '');
-  drawAdmD();
-});
-$('uQ').addEventListener('input', drawAdmU);
-$('tD').onclick = () => { $('tD').classList.add('on'); $('tU').classList.remove('on'); $('admD').classList.remove('hidden'); $('admU').classList.add('hidden'); };
-$('tU').onclick = () => { $('tU').classList.add('on'); $('tD').classList.remove('on'); $('admU').classList.remove('hidden'); $('admD').classList.add('hidden'); };
-$('tbU').addEventListener('click', async e => {
-  const r = e.target.closest('[data-reset]'), t = e.target.closest('[data-toggle]');
-  try {
-    if (r) { const j = await api('admin_reset_pw', {id: +r.dataset.reset}); const u = ADM.u.find(x => +x.id === +r.dataset.reset);
-      msg($('uOut'), 'Mot de passe provisoire de ' + u.prenom + ' ' + u.nom + ' : ' + j.password + '. Transmettez-le au bénéficiaire ; il lui sera demandé d\'en choisir un nouveau.'); $('uOut').scrollIntoView({block: 'center'}); }
-    if (t) { await api('admin_user_toggle', {id: +t.dataset.toggle}); drawAdmin(); }
-  } catch (err) { msg($('uOut'), err.message, true); }
-});
-
-/* ---------------------------------------------------------------- démarrage */
 (async () => {
   try {
     const [ref, me] = await Promise.all([fetch('/espace-client-app/assets/referentiel.json').then(r => r.json()), api('me')]);
-    REF = ref; ME = me.user; CSRF = me.csrf;
+    REF = ref; ME = me.user;
     if (me.site) { $('siteLink').href = me.site; $('wm').href = me.site; }
   } catch (e) { document.querySelector('main').innerHTML = '<section class="band"><div class="wrap"><p class="msg err">La plateforme ne répond pas. Réessayez dans quelques instants.</p></div></section>'; return; }
   const opts = '<option value="">Choisir</option>' + PAYS.map(p => '<option>' + esc(p) + '</option>').join('');
-  ['rPays', 'iPays', 'aPays'].forEach(id => $(id).innerHTML = opts);
-  $('fFil').innerHTML = '<option value="">Toutes les filières</option>' + REF.filieres.map(f => '<option value="' + f.k + '">' + esc(f.n) + '</option>').join('');
-  $('fPro').innerHTML = '<option value="">Toutes les tailles</option>' + Object.entries(REF.profils).map(([k, v]) => '<option value="' + k + '">' + v.ab + '</option>').join('');
+  $('iPays').innerHTML = opts;
   $('leg').innerHTML = REF.echelle.map(x => '<div><b>' + x[0] + ' · ' + esc(x[1]) + '</b>' + esc(x[2]) + '</div>').join('') + '<div><b>NA · Non applicable</b>La pratique ne concerne pas votre activité</div>';
-  drawMenu(); route();
+  drawMenu(); await route().catch(e=>toast(e.message));
 })();
 }

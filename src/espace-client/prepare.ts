@@ -37,24 +37,10 @@ function panel(nodes: Array<Element | null | undefined>, className = "") {
   return group(nodes, `ec-panel ${className}`.trim())
 }
 
-/** A decorative icon tile, drawn from the site's icon set (see icons.css). */
-function iconTile(name: string) {
-  const tile = document.createElement("span")
-
-  tile.className = "ec-icon-tile"
-  tile.setAttribute("aria-hidden", "true")
-  tile.style.setProperty("--ec-icon", `var(--ec-i-${name})`)
-
-  return tile
-}
-
 export function preparePortal(host: HTMLElement) {
   const find = (selector: string) => host.querySelector(selector)
   const findAll = (selector: string) =>
     Array.from(host.querySelectorAll(selector))
-
-  // Sign in: the same icon tile as the site's own sign-in page.
-  find("#vAuth .pitch")?.prepend(iconTile("briefcase-business"))
 
   // Dashboard
   head([find("#vDash .dhead")])
@@ -92,14 +78,6 @@ export function preparePortal(host: HTMLElement) {
   find("#vRes .rhead")?.classList.add("ec-panel")
   findAll("#vRes .box").forEach((box) => box.classList.add("ec-panel"))
   panel([find("#rPrio")?.previousElementSibling, find("#rPrio")])
-
-  // Account
-  head([find("#vAcc .wrap > h1")])
-  findAll("#vAcc .card").forEach((card) => card.classList.add("ec-panel"))
-
-  // Administration
-  head([find("#vAdm .dhead")])
-  panel([find("#vAdm .tabs"), find("#admD"), find("#admU")])
 }
 
 export function prepareBusinessPlan(host: HTMLElement) {
