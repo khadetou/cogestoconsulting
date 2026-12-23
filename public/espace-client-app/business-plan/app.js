@@ -181,6 +181,7 @@ function checks(c,f){
 
 /* ---------- Progression ---------- */
 function secPc(s){
+ if(guided())return guidePc(s);
  if(s.id=="finances"){const f=P.fin;const k=[f.inv.length,num(f.ca1),f.ext.length,f.pers.length,num(f.apport)+num(f.emp)+num(f.subv)];return Math.round(k.filter(Boolean).length/k.length*100)}
  if(!s.f)return null;const n=s.f.filter(x=>String(P.s[x[0]]||"").trim()).length;return Math.round(n/s.f.length*100);
 }
@@ -197,6 +198,7 @@ function renderSteps(){
 
 /* ---------- Rubriques ---------- */
 function field(x){
+ const ask=guided()?guideField(x):"";if(ask)return ask;
  const [id,l,t,h,full]=x,v=P.s[id]||"";let c;
  if(t=="select")c='<select id="f_'+id+'" data-s="'+id+'">'+h.map(o=>'<option'+(o==v?" selected":"")+' value="'+esc(o)+'">'+(o||"Choisir…")+'</option>').join("")+'</select>';
  else if(t=="area")c='<textarea id="f_'+id+'" data-s="'+id+'" rows="4">'+esc(v)+'</textarea>';
@@ -212,6 +214,7 @@ function render(){
  else if(s.id=="document")h+=docUI();
  else if(s.id=="suivi")h+=suiviUI();
  else{
+  if(s.id=="projet"&&guided())h+=guideIntro();
   h+='<div class="grid">'+s.f.map(field).join("")+'</div>';
   if(s.id=="synthese")h+='<div class="nav" style="border:0;margin-top:14px;padding:0;justify-content:flex-start"><button class="btn gold" id="draft">Proposer un premier jet du résumé</button>'+(undoResume!==null?'<button class="btn" id="undo">Annuler la proposition</button>':"")+'</div>';
  }
@@ -318,7 +321,7 @@ function draft(){
 }
 
 /* ---------- Document final ---------- */
-function docUI(){return '<div class="docbar"><button class="btn gold" id="pdfdl">Télécharger PDF (.pdf)</button><button class="btn navy" id="html">Télécharger le BP en HTML</button><button class="btn gold" id="word">Télécharger Word (.docx)</button><button class="btn gold" id="xlsx">Télécharger Excel (.xlsx)</button><button class="btn gold" id="pptx">Télécharger PowerPoint (.pptx)</button><button class="btn" id="saveJson2">Sauvegarde (.json)</button><label class="btn" for="impDoc">Importer un BP (Word, PDF, Excel)</label><input type="file" id="impDoc" class="hidden" accept=".xlsx,.xlsm,.docx,.pdf,.json"></div><p class="note" style="margin-top:-6px">Les fichiers Word, PDF et Excel produits ici gardent les données du BP : vous pouvez les réimporter plus tard, même après les avoir retouchés. Vos autres documents (statuts, devis, états financiers) se déposent dans l\'étape « Suivi du dossier ».</p><div class="sheet"><div class="doc" id="docOut"></div></div>'}
+function docUI(){return '<div class="docbar"><button class="btn gold" id="pdfdl">Télécharger PDF (.pdf)</button><button class="btn navy" id="html">Télécharger le BP en HTML</button><button class="btn gold" id="word">Télécharger Word (.docx)</button><button class="btn gold" id="xlsx">Télécharger Excel (.xlsx)</button><button class="btn gold" id="pptx">Télécharger PowerPoint (.pptx)</button><button class="btn" id="saveJson2">Sauvegarde (.json)</button><label class="btn" for="impDoc">Importer un BP (Word, PDF, Excel)</label><input type="file" id="impDoc" class="hidden" accept=".xlsx,.xlsm,.docx,.pdf,.json"></div><p class="note" style="margin-top:-6px">Les fichiers Word, PDF et Excel produits ici gardent les données du BP : vous pouvez les réimporter plus tard, même après les avoir retouchés. Vos autres documents (statuts, devis, états financiers) se déposent dans l\'étape « Suivi du dossier ».</p>'+(guided()?'<p class="note">Ce document contient seulement vos réponses. Les rubriques sans réponse ne sont pas imprimées.</p>':"")+'<div class="sheet"><div class="doc" id="docOut"></div></div>'}
 function docHTML(){
  if(isFSRP())return docFSRP();
  const s=P.s,c=compute(P.fin),date=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
@@ -344,9 +347,101 @@ function docHTML(){
 /* ---------- Variante : plan d'affaires au format du canevas FSRP-SN ---------- */
 const fmtOf=()=>P&&P.s?P.s.format||"":"";
 const isFSRP=()=>fmtOf()==FMT_FM||fmtOf()==FMT_FP;
+/* ---------- Formulaires FSRP guid\u00E9s (TPE et PME) : questions \u00E0 c\u00F4t\u00E9 des cases, r\u00E9ponses seules dans le document ---------- */
+const guided=()=>!!(P&&P.fin&&P.fin.guide=="FSRP"&&window.BP_GUIDES&&isFSRP());
+const guide=()=>window.BP_GUIDES[fmtOf()==FMT_FP?"tpe":"pme"];
+/* Chiffres du document : les lignes propos\u00E9es par le mod\u00E8le et rest\u00E9es \u00E0 z\u00E9ro ne sont pas imprim\u00E9es */
+function docFin(){
+ if(!guided())return P.fin;
+ const m=r=>num(r.m)!=0;
+ return Object.assign({},P.fin,{inv:P.fin.inv.filter(m),ext:P.fin.ext.filter(m),pers:P.fin.pers.filter(r=>String(r.l||"").trim()||num(r.s))});
+}
+function guideIntro(){
+ const g=guide();
+ return '<div class="guide"><h3>Est-ce le bon mod\u00E8le ? ('+g.nom+')</h3><p>'+esc(g.regle)+'</p><h3>Comment remplir ce dossier</h3><ul>'+g.how.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
+}
+function guideField(x){
+ const [id,l,t]=x,q=t=="area"&&guide().f[id];if(!q)return "";
+ return '<div class="f full ask"><label for="f_'+id+'">'+l+'</label><div class="askrow"><div class="q" id="q_'+id+'"><ul>'+q.q.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>'+(q.ex?'<p><b>Exemple :</b> '+esc(q.ex)+'</p>':"")+'</div><textarea id="f_'+id+'" data-s="'+id+'" rows="5" aria-describedby="q_'+id+'" placeholder="Votre r\u00E9ponse">'+esc(P.s[id]||"")+'</textarea></div></div>';
+}
+function guidePc(s){
+ const filled=k=>String(P.s[k]||"").trim();
+ if(s.id=="finances"){const f=docFin(),k=[f.inv.length,num(f.ca1),f.ext.length,f.pers.length,num(f.apport)+num(f.emp)+num(f.subv)];return Math.round(k.filter(Boolean).length/k.length*100)}
+ const L=(s.f||[]).filter(x=>x[2]!="area"||guide().f[x[0]]);
+ return L.length?Math.round(L.filter(x=>filled(x[0])).length/L.length*100):null;
+}
+/* \u00C9tape du document o\u00F9 ranger une r\u00E9ponse que le canevas ne reprend pas de lui-m\u00EAme */
+const GUIDE_PLACE={
+ tpe:{projet:1,offre:2,marche:2,commercial:2,operations:3,equipe:3,juridique:1,risques:2,fsrp1:1,fsrp2:2,synthese:1,demande:4,emplois:3,fournisseurs:3,produitsTransf:3,moyensActuels:3,moyensNouveaux:3,calendrier:3,cadreSuivi:3},
+ pme:{projet:2,offre:4,marche:4,commercial:4,operations:5,equipe:5,juridique:2,risques:6,fsrp1:3,fsrp2:4,synthese:1,existants:5,docsAdmin:2}
+};
+const GUIDE_COLS={existants:["D\u00E9signation","Quantit\u00E9","Valeur estim\u00E9e (FCFA)"],calendrier:["Activit\u00E9","D\u00E9but","Fin","Responsable"],cadreSuivi:["R\u00E9sultat attendu","Indicateur","Situation de d\u00E9part","Cible","Source de v\u00E9rification"],mix:["Segment de client\u00E8le","Produit propos\u00E9","Prix","Lieu de distribution","Communication"],planMkt:["Type d'action","P\u00E9riode","Co\u00FBt (FCFA)"]};
+function guideBlock(k,l,v){
+ if(k.startsWith("s_")){const r=fieldDef("r_"+k.slice(2));l="R\u00E9ponse aux "+(r?r[1].charAt(0).toLowerCase()+r[1].slice(1):"risques")}
+ const h='<h4>'+l.replace(/ \(tableau \d\)/,"")+'</h4>',c=GUIDE_COLS[k];
+ if(!c||!v.includes(";"))return h+'<p>'+esc(v)+'</p>';
+ return h+'<div class="scroll"><table><thead><tr>'+c.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+v.split(/\n+/).map(r=>r.trim()).filter(Boolean).map(r=>r.split(";").map(x=>x.trim())).map(r=>'<tr>'+c.map((_,i)=>'<td>'+esc(i==c.length-1?r.slice(i).join(" ; "):r[i]||"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+}
+function guidedDoc(){
+ const real=P.s,A=[];
+ SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{const v=String(real[x[0]]||"").trim();if(v&&x[0]!="format")A.push({k:x[0],l:x[1],area:x[2]=="area",v,sec:sec.id})}));
+ /* 1. R\u00E9ponses que le canevas laisserait de c\u00F4t\u00E9 : on le remplit avec des rep\u00E8res et on regarde lesquels manquent */
+ const marks={format:real.format};A.forEach((a,i)=>{marks[a.k]="QZ"+i+"ZQ"});
+ let probe;try{P.s=marks;probe=canevasFSRP()}finally{P.s=real}
+ const rest=A.filter((a,i)=>!probe.includes("QZ"+i+"ZQ"));
+ const box=document.createElement("div");box.innerHTML=canevasFSRP();
+ const heads=()=>[...box.children].filter(e=>e.tagName=="H2");
+ const small=rest.filter(a=>!a.area),body=box.querySelector("table.fiche tbody");
+ if(small.length&&body){
+  const at=[...body.rows].find(r=>r.cells[0].textContent=="Cat\u00E9gorie de promoteur")||null;
+  small.forEach(a=>{const tr=document.createElement("tr");tr.innerHTML='<td class="ref">'+a.l+'</td><td>'+esc(a.v)+'</td>';body.insertBefore(tr,at)});
+ }
+ const place=GUIDE_PLACE[fmtOf()==FMT_FP?"tpe":"pme"];
+ rest.filter(a=>a.area).forEach(a=>{
+  const n=heads()[(place[a.k]??place[a.sec])+1]||box.querySelector(":scope>.foot"),t=document.createElement("div");
+  t.innerHTML=guideBlock(a.k,a.l,a.v);
+  let at=n;if(n&&fmtOf()==FMT_FP){const d=[...box.querySelectorAll("h4")].find(e=>e.textContent=="D\u00E9cision du comit\u00E9 de s\u00E9lection");if(d&&d.nextElementSibling&&d.nextElementSibling.nextElementSibling===n)at=d}
+  [...t.childNodes].forEach(e=>box.insertBefore(e,at));
+ });
+ /* 2. Ce qui n'a pas de r\u00E9ponse n'est pas imprim\u00E9 */
+ const RES="R\u00E9serv\u00E9 au comit\u00E9 de s\u00E9lection.";
+ box.querySelectorAll("table.fiche tr").forEach(r=>{if(r.querySelector(".todo"))r.remove()});
+ box.querySelectorAll("p.todo").forEach(p=>{if(p.textContent!=RES)p.remove()});
+ const f=docFin();
+ if(!f.inv.length&&!num(f.ca1))box.querySelectorAll("table.fiche tr").forEach(r=>{if(/^Indicateurs (financiers|\u00E9conomiques)/.test(r.cells[0].textContent))r.remove()});
+ const nil=t=>/^[\s\u2013\-]*$/.test(t);
+ box.querySelectorAll("table").forEach(t=>{
+  const th=t.tHead?t.tHead.textContent:"";
+  if(th.includes("Nature du risque"))[...t.tBodies[0].rows].forEach(r=>{if([...r.cells].slice(1).every(c=>nil(c.textContent)))r.remove();else [...r.cells].forEach(c=>{if(nil(c.textContent))c.textContent=""})});
+  if(th.includes("Forces"))[...t.tBodies].forEach(b=>[...b.rows].forEach(r=>[...r.cells].forEach(c=>{if(nil(c.textContent))c.textContent=""})));
+  const rows=[...t.tBodies].flatMap(b=>[...b.rows]);
+  const empty=!rows.length||(th.includes("Forces")?rows.every(r=>nil(r.textContent)):rows.length==1&&rows[0].classList.contains("tot")&&[...rows[0].cells].slice(1).every(c=>/^[\s\u20130]*$/.test(c.textContent)));
+  if(empty)(t.parentElement.classList.contains("scroll")?t.parentElement:t).remove();
+ });
+ const has=k=>String(real[k]||"").trim();
+ [...box.querySelectorAll("p")].forEach(p=>{
+  const t=p.textContent;
+  if(t.startsWith("D\u00E9but pr\u00E9vu : ")){
+   const L=[has("dateDemarrage")&&"D\u00E9but pr\u00E9vu : "+has("dateDemarrage")+".",has("dateFin")&&"Fin pr\u00E9vue : "+has("dateFin")+".",has("calendrier")&&"Le d\u00E9tail figure au tableau 1 (partie V)."].filter(Boolean);
+   if(L.length)p.textContent=L.join(" ");else p.remove();
+  }
+  else if(t=="Voir le tableau 2 (partie V)."&&!has("cadreSuivi"))p.remove();
+  else if(t.startsWith("Synth\u00E8se des risques")&&!(p.nextElementSibling&&p.nextElementSibling.matches(".scroll")))p.remove();
+  else if(t.startsWith("Le budget d\u00E9taill\u00E9 figure")&&!f.inv.length)p.textContent="Le budget d\u00E9taill\u00E9 figure au plan financier (partie VII).";
+ });
+ [...box.querySelectorAll("h4")].reverse().forEach(h=>{const n=h.nextElementSibling;if(!/^IV\.\d/.test(h.textContent)&&(!n||/^H[24]$/.test(n.tagName)||n.classList.contains("foot")))h.remove()});
+ return box.innerHTML;
+}
+/* Pr\u00E9sentation PowerPoint : on reprend les r\u00E9ponses que ces formulaires demandent */
+function guideSlides(){
+ if(!guided())return P.s;
+ const s=P.s,pick=(...k)=>k.map(x=>String(s[x]||"").trim()).find(Boolean)||"";
+ return Object.assign({},s,{resume:pick("resume","activitesSP","activite"),probleme:pick("probleme","contexte"),valeur:pick("valeur","innovation","activitesSP"),cible:pick("cible","segments"),canaux:pick("canaux","prix","segments"),process:pick("process","mecanisme","local"),dirigeant:pick("dirigeant","experience")});
+}
 function syncSecs(){const cur=SECTIONS[step]&&SECTIONS[step].id;SECTIONS=ALL_SECTIONS.filter(s=>!s.fsrp||isFSRP());const i=SECTIONS.findIndex(s=>s.id==cur);step=i<0?0:i}
-function docFSRP(){
- const s=P.s,f=P.fin,c=compute(f),small=fmtOf()==FMT_FP,date=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const docFSRP=()=>guided()?guidedDoc():canevasFSRP();
+function canevasFSRP(){
+ const s=P.s,f=docFin(),c=compute(f),small=fmtOf()==FMT_FP,date=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
  const V=k=>String(s[k]||"").trim(),first=(...k)=>{for(const x of k){const v=V(x);if(v)return v}return ""};
  const P_=t=>t?'<p>'+esc(t)+'</p>':'<p class="todo">À compléter.</p>',P0=t=>t?'<p>'+esc(t)+'</p>':"";
  const H=(t,...k)=>'<h4>'+t+'</h4>'+P_(first(...k));
@@ -500,7 +595,7 @@ async function busy(btn,fn){if(btn){btn.disabled=true;btn.dataset.l=btn.textCont
 /* ----- Excel ----- */
 async function buildXlsx(){
  let X;try{X=await loadLib("excel","ExcelJS")}catch(e){return null}
- const c=compute(P.fin),f=P.fin,s=P.s,nom=s.nom||P.name;
+ const f=docFin(),c=compute(f),s=P.s,nom=s.nom||P.name;
  const wb=new X.Workbook();wb.creator="Cogesto Consulting, Business Plan en ligne";wb.lastModifiedBy=wb.creator;wb.created=new Date();wb.modified=wb.created;wb.description=bpPayload();
  const NAVY="FF162055",GOLD="FFC9A84C",SOFT="FFF4F5F9",BLUE="FF0000FF",FMT='#,##0;[Red]-#,##0;"–"',PCT='0.0%';
  const thin={style:"thin",color:{argb:"FFDFE2EC"}};
@@ -614,11 +709,11 @@ async function buildXlsx(){
  return new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
 async function excelExport(btn){await busy(btn,async(dlBlob)=>{
- if(window.FSRP_XLSX){try{const r=await window.FSRP_XLSX(P,compute(P.fin));await dlBlob(fname()+"-modele-FSRP.xlsx",r.blob);toast(r.filieres.length?"Classeur FSRP prêt : "+r.filieres.join(", ")+". Vérifiez l'onglet Parametres.":"Classeur FSRP prêt. Choisissez vos filières dans l'onglet Parametres.");return}catch(e){console.error(e)}}
+ if(window.FSRP_XLSX){try{const r=await window.FSRP_XLSX(guided()?Object.assign({},P,{fin:docFin()}):P,compute(docFin()));await dlBlob(fname()+"-modele-FSRP.xlsx",r.blob);toast(r.filieres.length?"Classeur FSRP prêt : "+r.filieres.join(", ")+". Vérifiez l'onglet Parametres.":"Classeur FSRP prêt. Choisissez vos filières dans l'onglet Parametres.");return}catch(e){console.error(e)}}
  const b=await buildXlsx();if(b){dlBlob(fname()+".xlsx",b);toast("Classeur Excel téléchargé.")}else{dlBlob(fname()+".xls",xlsHTMLBlob());toast("Export Excel simplifié (bibliothèque indisponible).")}})}
 function wordExport(){dlBlob(fname()+".doc",wordHTMLBlob());toast("Document Word téléchargé.")}
 function xlsHTMLBlob(){
- const c=compute(P.fin);
+ const c=compute(docFin());
  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><h3>Compte de résultat</h3>'+crSysco(c)+'<h3>Bilan</h3>'+bilanTable(c)+'<h3>Plan de financement</h3>'+pfTable(c)+'<h3>Rentabilité</h3>'+rentaHTML(c,false)+'</body></html>';
  return new Blob(["﻿"+html],{type:"application/vnd.ms-excel"});
 }
@@ -716,7 +811,7 @@ document.getElementById("bW").onclick=()=>get("word");document.getElementById("b
 function setPath(p,v){const k=p.split(".");let o=P.fin;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
 document.addEventListener("input",e=>{
  const t=e.target;
- if(t.dataset.s){P.s[t.dataset.s]=t.value;if(t.dataset.s=="nom"&&t.value.trim()){P.name=t.value.trim();updateHead()}if(t.dataset.s=="format"){syncSecs();renderSteps();toast(isFSRP()?"Format FSRP-SN activé : une étape « Fiche FSRP-SN » et une étape « Marché, marketing, technique et risques » s'ajoutent.":"Format standard Cogesto.")}saveSoon()}
+ if(t.dataset.s){P.s[t.dataset.s]=t.value;if(t.dataset.s=="nom"&&t.value.trim()){P.name=t.value.trim();updateHead()}if(t.dataset.s=="format"){syncSecs();renderSteps();if(P.fin.guide){render();const q=$("#f_format");if(q)q.focus()}toast(isFSRP()?"Format FSRP-SN activé : une étape « Fiche FSRP-SN » et une étape « Marché, marketing, technique et risques » s'ajoutent.":"Format standard Cogesto.")}saveSoon()}
  else if(t.dataset.p){setPath(t.dataset.p,t.type=="number"?(t.value===""?"":num(t.value)):t.value);finResults();saveSoon()}
 });
 document.addEventListener("click",e=>{
@@ -1115,12 +1210,12 @@ async function importFile(file,target){
 const cut=(t,n)=>{t=String(t||"").replace(/\s+\n/g,"\n").trim();if(t.length<=n)return t;const c=t.slice(0,n);const i=Math.max(c.lastIndexOf(". "),c.lastIndexOf(".\n"));return(i>n*0.5?c.slice(0,i+1):c.replace(/\s+\S*$/,""))+" …"};
 async function pptxExport(btn){await busy(btn,async(dlBlob)=>{
  let G;try{G=await loadLib("pptx","PptxGenJS")}catch(e){toast("Export PowerPoint indisponible : la bibliothèque ne s'est pas chargée.");return}
- const s=P.s,c=compute(P.fin),f=P.fin,nm=s.nom||P.name,pp=new G();pp.layout="LAYOUT_WIDE";pp.author="Cogesto Consulting";pp.title=nm+" · Business plan";
+ const s=guideSlides(),f=docFin(),c=compute(f),nm=s.nom||P.name,pp=new G(),vide=guided()?" ":"À compléter.",avec=(...v)=>!guided()||v.some(x=>String(x||"").trim());pp.layout="LAYOUT_WIDE";pp.author="Cogesto Consulting";pp.title=nm+" · Business plan";
  const NV="162055",GD="C9A84C",MU="5D6280",FT="Georgia",BD="Calibri";
  pp.defineSlideMaster({title:"COG",background:{color:"FFFFFF"},objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:NV}}},{rect:{x:0,y:7.05,w:13.33,h:0.45,fill:{color:NV}}},{text:{text:nm+" · Business plan · Cogesto Consulting · www.cogestoconsulting.com",options:{x:0.5,y:7.08,w:10,h:0.38,fontFace:BD,fontSize:10,color:"FFFFFF"}}}],slideNumber:{x:12.3,y:7.1,w:0.6,h:0.3,fontFace:BD,fontSize:10,color:GD}});
  const slide=(title)=>{const sl=pp.addSlide({masterName:"COG"});sl.addText(title,{x:0.5,y:0.35,w:12.3,h:0.75,fontFace:FT,fontSize:28,color:NV});sl.addShape(pp.ShapeType.rect,{x:0.5,y:1.12,w:1.2,h:0.06,fill:{color:GD},line:{color:GD}});return sl};
- const body=(sl,txt,o={})=>sl.addText(cut(txt,o.max||900)||"À compléter.",Object.assign({x:0.5,y:1.45,w:12.3,h:5.3,fontFace:BD,fontSize:16,color:"1B1F33",valign:"top",paraSpaceAfter:8},o));
- const two=(sl,t1,x1,t2,x2,max)=>{[[t1,x1,0.5],[t2,x2,6.9]].forEach(([t,x,X])=>{sl.addText(t,{x:X,y:1.45,w:5.9,h:0.45,fontFace:BD,fontSize:16,bold:true,color:NV});sl.addText(cut(x,max||520)||"À compléter.",{x:X,y:1.95,w:5.9,h:4.9,fontFace:BD,fontSize:14,color:"1B1F33",valign:"top",paraSpaceAfter:6})})};
+ const body=(sl,txt,o={})=>sl.addText(cut(txt,o.max||900)||vide,Object.assign({x:0.5,y:1.45,w:12.3,h:5.3,fontFace:BD,fontSize:16,color:"1B1F33",valign:"top",paraSpaceAfter:8},o));
+ const two=(sl,t1,x1,t2,x2,max)=>{[[t1,x1,0.5],[t2,x2,6.9]].forEach(([t,x,X])=>{sl.addText(t,{x:X,y:1.45,w:5.9,h:0.45,fontFace:BD,fontSize:16,bold:true,color:NV});sl.addText(cut(x,max||520)||vide,{x:X,y:1.95,w:5.9,h:4.9,fontFace:BD,fontSize:14,color:"1B1F33",valign:"top",paraSpaceAfter:6})})};
  /* 1. Couverture */
  const c1=pp.addSlide();c1.background={color:NV};c1.addShape(pp.ShapeType.rect,{x:0,y:6.4,w:13.33,h:0.12,fill:{color:GD},line:{color:GD}});
  c1.addText("BUSINESS PLAN",{x:0.8,y:1.3,w:11,h:0.5,fontFace:BD,fontSize:14,color:GD,charSpacing:4});
@@ -1128,11 +1223,11 @@ async function pptxExport(btn){await busy(btn,async(dlBlob)=>{
  c1.addText([s.promoteur,s.lieu].filter(Boolean).join("\n")||" ",{x:0.8,y:3.7,w:11.7,h:1.2,fontFace:BD,fontSize:16,color:"D6DAF0",valign:"top"});
  c1.addText(new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"})+" · Cogesto Consulting",{x:0.8,y:5.6,w:11.7,h:0.5,fontFace:BD,fontSize:14,color:GD});
  /* 2 à 6. Le projet */
- body(slide("Le projet en bref"),s.resume||s.activite,{max:1100});
- two(slide("Le besoin et notre réponse"),"Le besoin",s.probleme,"Notre réponse",s.valeur);
- two(slide("Le marché"),"Les clients",s.cible,"La concurrence",s.concurrence);
- two(slide("Vendre et produire"),"Stratégie commerciale",[s.canaux,s.communication].filter(Boolean).join("\n\n"),"Organisation de la production",s.process||s.equipements);
- two(slide("L'équipe"),"Le dirigeant",s.dirigeant||s.origine,"L'équipe et les appuis",[s.equipeCle,s.appui].filter(Boolean).join("\n\n"));
+ if(avec(s.resume,s.activite))body(slide("Le projet en bref"),s.resume||s.activite,{max:1100});
+ if(avec(s.probleme,s.valeur))two(slide("Le besoin et notre réponse"),"Le besoin",s.probleme,"Notre réponse",s.valeur);
+ if(avec(s.cible,s.concurrence))two(slide("Le marché"),"Les clients",s.cible,"La concurrence",s.concurrence);
+ if(avec(s.canaux,s.communication,s.process,s.equipements))two(slide("Vendre et produire"),"Stratégie commerciale",[s.canaux,s.communication].filter(Boolean).join("\n\n"),"Organisation de la production",s.process||s.equipements);
+ if(avec(s.dirigeant,s.origine,s.equipeCle,s.appui))two(slide("L'équipe"),"Le dirigeant",s.dirigeant||s.origine,"L'équipe et les appuis",[s.equipeCle,s.appui].filter(Boolean).join("\n\n"));
  /* 7. Chiffres clés */
  const k=slide("Les chiffres clés sur 3 ans");const K=[["CA année 1",fm(c.ca[0])+" FCFA"],["CA année 3",fm(c.ca[2])+" FCFA"],["Résultat net année 3",fm(c.rn[2])+" FCFA"],["TRI du projet",triTxt(c.tri)]];
  K.forEach((x,i)=>{const X=0.5+i*3.1;k.addShape(pp.ShapeType.rect,{x:X,y:1.45,w:2.9,h:1.15,fill:{color:"F4F5F9"},line:{color:"DFE2EC"}});k.addShape(pp.ShapeType.rect,{x:X,y:1.45,w:2.9,h:0.07,fill:{color:NV},line:{color:NV}});k.addText(x[0],{x:X+0.15,y:1.58,w:2.6,h:0.35,fontFace:BD,fontSize:12,color:MU});k.addText(x[1],{x:X+0.15,y:1.93,w:2.6,h:0.55,fontFace:FT,fontSize:18,color:NV,fit:"shrink"})});
@@ -1149,7 +1244,7 @@ async function pptxExport(btn){await busy(btn,async(dlBlob)=>{
  const lb=slide("La lecture du banquier");const col={ok:"1F7A4D",warn:"B7791F",bad:"B3261E"},sym={ok:"✓",warn:"!",bad:"×"};
  checks(c,f).slice(0,7).forEach((x,i)=>{const Y=1.45+i*0.76;lb.addShape(pp.ShapeType.ellipse,{x:0.5,y:Y+0.05,w:0.42,h:0.42,fill:{color:col[x[0]]},line:{color:col[x[0]]}});lb.addText(sym[x[0]],{x:0.5,y:Y+0.05,w:0.42,h:0.42,align:"center",valign:"middle",fontFace:BD,fontSize:14,bold:true,color:"FFFFFF"});lb.addText([{text:x[1],options:{bold:true,color:NV,breakLine:true}},{text:cut(x[2],150),options:{color:MU,fontSize:12}}],{x:1.1,y:Y-0.02,w:11.7,h:0.72,fontFace:BD,fontSize:14,valign:"top"})});
  /* 11. Demande */
- body(slide("Notre demande"),s.demande||"Montant sollicité, type de financement et utilisation des fonds : à compléter.",{max:1000,fontSize:18});
+ if(avec(s.demande))body(slide("Notre demande"),s.demande||"Montant sollicité, type de financement et utilisation des fonds : à compléter.",{max:1000,fontSize:18});
  const blob=await pp.write({outputType:"blob"});dlBlob(fname()+".pptx",blob);toast("Présentation PowerPoint téléchargée.");
 })}
 
