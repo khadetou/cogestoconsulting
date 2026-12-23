@@ -54,7 +54,11 @@ const views: Record<
       "[data-ec-head], #vApp .pageHead, #vApp .pageHead + .note, #vApp .pageHead + .tabs, #vApp .page > h1:first-child",
     markup: businessPlanMarkup,
     prepare: prepareBusinessPlan,
-    scripts: ["business-plan/fsrp.js", "business-plan/app.js"],
+    scripts: [
+      "business-plan/fsrp.js",
+      "business-plan/questions.js",
+      "business-plan/app.js",
+    ],
   },
 }
 
