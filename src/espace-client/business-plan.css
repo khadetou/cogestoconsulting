@@ -1562,6 +1562,16 @@
   margin: 0 0 0.25rem;
 }
 
+/* The import windows are drawn over the page, outside the client-space frame:
+   this layer carries the frame's colours and fonts to them. */
+.ec-shell.ec-layer {
+  position: fixed;
+  z-index: 96;
+  inset: 0;
+  min-height: 0;
+  background: none;
+}
+
 .ec-plan #impRev.modal {
   position: fixed;
   z-index: 96;
@@ -1628,6 +1638,38 @@
   justify-content: flex-end;
   gap: 0.625rem;
   margin-top: 1.25rem;
+}
+
+.ec-plan #impRev h2:focus {
+  outline: none;
+}
+
+.ec-plan #impRev .impReste {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ec-plan #impRev .impReste li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--ec-line);
+  border-radius: var(--ec-radius-field);
+  background: var(--ec-tile);
+}
+
+.ec-plan #impRev .impReste p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ec-plan #impRev .impReste select {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.ec-plan #impRev #impMsg {
+  flex: 1 1 100%;
 }
 
 /* ---------------------------------------------------------- wider screens */

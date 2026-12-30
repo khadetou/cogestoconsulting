@@ -57,6 +57,7 @@ const views: Record<
     scripts: [
       "business-plan/fsrp.js",
       "business-plan/questions.js",
+      "business-plan/import.js",
       "business-plan/app.js",
     ],
   },
