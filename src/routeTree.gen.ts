@@ -22,6 +22,7 @@ import { Route as RapportStudioRouteImport } from './routes/rapport-studio'
 import { Route as WpArchiveProxyRouteImport } from './routes/wp-archive-proxy'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as BusinessLinkageProgramFinanceVerteDurableRouteImport } from './routes/business-linkage-program_.finance-verte-durable'
+import { Route as BusinessLinkageProgramFsrpRouteImport } from './routes/business-linkage-program_.fsrp'
 import { Route as BusinessLinkageProgramParcoursEntrepreneurRouteImport } from './routes/business-linkage-program_.parcours-entrepreneur'
 import { Route as EspaceClientBusinessPlanRouteImport } from './routes/espace-client_.business-plan'
 import { Route as EventSlugRouteImport } from './routes/event.$slug'
@@ -95,6 +96,12 @@ const BusinessLinkageProgramFinanceVerteDurableRoute =
     path: '/business-linkage-program/finance-verte-durable',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BusinessLinkageProgramFsrpRoute =
+  BusinessLinkageProgramFsrpRouteImport.update({
+    id: '/business-linkage-program_/fsrp',
+    path: '/business-linkage-program/fsrp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BusinessLinkageProgramParcoursEntrepreneurRoute =
   BusinessLinkageProgramParcoursEntrepreneurRouteImport.update({
     id: '/business-linkage-program_/parcours-entrepreneur',
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/wp-archive-proxy': typeof WpArchiveProxyRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/business-linkage-program/finance-verte-durable': typeof BusinessLinkageProgramFinanceVerteDurableRoute
+  '/business-linkage-program/fsrp': typeof BusinessLinkageProgramFsrpRoute
   '/business-linkage-program/parcours-entrepreneur': typeof BusinessLinkageProgramParcoursEntrepreneurRoute
   '/espace-client/business-plan': typeof EspaceClientBusinessPlanRoute
   '/event/$slug': typeof EventSlugRoute
@@ -163,6 +171,7 @@ export interface FileRoutesByTo {
   '/wp-archive-proxy': typeof WpArchiveProxyRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/business-linkage-program/finance-verte-durable': typeof BusinessLinkageProgramFinanceVerteDurableRoute
+  '/business-linkage-program/fsrp': typeof BusinessLinkageProgramFsrpRoute
   '/business-linkage-program/parcours-entrepreneur': typeof BusinessLinkageProgramParcoursEntrepreneurRoute
   '/espace-client/business-plan': typeof EspaceClientBusinessPlanRoute
   '/event/$slug': typeof EventSlugRoute
@@ -185,6 +194,7 @@ export interface FileRoutesById {
   '/wp-archive-proxy': typeof WpArchiveProxyRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/business-linkage-program_/finance-verte-durable': typeof BusinessLinkageProgramFinanceVerteDurableRoute
+  '/business-linkage-program_/fsrp': typeof BusinessLinkageProgramFsrpRoute
   '/business-linkage-program_/parcours-entrepreneur': typeof BusinessLinkageProgramParcoursEntrepreneurRoute
   '/espace-client_/business-plan': typeof EspaceClientBusinessPlanRoute
   '/event/$slug': typeof EventSlugRoute
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/wp-archive-proxy'
     | '/admin/login'
     | '/business-linkage-program/finance-verte-durable'
+    | '/business-linkage-program/fsrp'
     | '/business-linkage-program/parcours-entrepreneur'
     | '/espace-client/business-plan'
     | '/event/$slug'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/wp-archive-proxy'
     | '/admin/login'
     | '/business-linkage-program/finance-verte-durable'
+    | '/business-linkage-program/fsrp'
     | '/business-linkage-program/parcours-entrepreneur'
     | '/espace-client/business-plan'
     | '/event/$slug'
@@ -250,6 +262,7 @@ export interface FileRouteTypes {
     | '/wp-archive-proxy'
     | '/admin/login'
     | '/business-linkage-program_/finance-verte-durable'
+    | '/business-linkage-program_/fsrp'
     | '/business-linkage-program_/parcours-entrepreneur'
     | '/espace-client_/business-plan'
     | '/event/$slug'
@@ -272,6 +285,7 @@ export interface RootRouteChildren {
   WpArchiveProxyRoute: typeof WpArchiveProxyRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
   BusinessLinkageProgramFinanceVerteDurableRoute: typeof BusinessLinkageProgramFinanceVerteDurableRoute
+  BusinessLinkageProgramFsrpRoute: typeof BusinessLinkageProgramFsrpRoute
   BusinessLinkageProgramParcoursEntrepreneurRoute: typeof BusinessLinkageProgramParcoursEntrepreneurRoute
   EspaceClientBusinessPlanRoute: typeof EspaceClientBusinessPlanRoute
   EventSlugRoute: typeof EventSlugRoute
@@ -372,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessLinkageProgramFinanceVerteDurableRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business-linkage-program_/fsrp': {
+      id: '/business-linkage-program_/fsrp'
+      path: '/business-linkage-program/fsrp'
+      fullPath: '/business-linkage-program/fsrp'
+      preLoaderRoute: typeof BusinessLinkageProgramFsrpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/business-linkage-program_/parcours-entrepreneur': {
       id: '/business-linkage-program_/parcours-entrepreneur'
       path: '/business-linkage-program/parcours-entrepreneur'
@@ -444,6 +465,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   BusinessLinkageProgramFinanceVerteDurableRoute:
     BusinessLinkageProgramFinanceVerteDurableRoute,
+  BusinessLinkageProgramFsrpRoute: BusinessLinkageProgramFsrpRoute,
   BusinessLinkageProgramParcoursEntrepreneurRoute:
     BusinessLinkageProgramParcoursEntrepreneurRoute,
   EspaceClientBusinessPlanRoute: EspaceClientBusinessPlanRoute,

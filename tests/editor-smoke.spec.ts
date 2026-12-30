@@ -124,6 +124,7 @@ const publicRoutes = [
   { path: "/business-linkage-program", text: "Business Linkage Program" },
   { path: "/business-linkage-program/finance-verte-durable", text: "Finance verte ou durable" },
   { path: "/business-linkage-program/parcours-entrepreneur", text: "Parcours de l’entrepreneur" },
+  { path: "/business-linkage-program/fsrp", text: "Financez et développez votre projet agricole ou d’élevage" },
   { path: "/events", text: "Évènements" },
   { path: "/contact", text: "Notre équipe reste disponible" },
   { path: "/pages/accueil", text: "Bâtir des organisations fortes" },

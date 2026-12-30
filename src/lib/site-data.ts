@@ -72,6 +72,13 @@ export const navItems: Array<NavItem> = [
   { href: "/contact", label: "Contact" },
 ]
 
+export const fsrpNavSection: SiteNavSection = {
+  description: "Subventions pour les projets agricoles et d’élevage à Dakar et Thiès.",
+  href: "/business-linkage-program/fsrp",
+  links: [],
+  title: "Programme FSRP / PRSA",
+}
+
 export const siteMenuItems: Array<SiteNavItem> = [
   { href: "/", label: "Accueil" },
   {
@@ -188,6 +195,7 @@ export const siteMenuItems: Array<SiteNavItem> = [
         links: [],
         title: "Finance verte ou durable",
       },
+      fsrpNavSection,
     ],
   },
   {
@@ -211,6 +219,7 @@ export const footerLinks = [
   { href: "/expertises#formation", label: "Formation" },
   { href: "/business-linkage-program", label: "Programmes" },
   { href: "/business-linkage-program/finance-verte-durable", label: "Finance verte ou durable" },
+  { href: "/business-linkage-program/fsrp", label: "Programme FSRP / PRSA" },
   { href: "/business-linkage-program/parcours-entrepreneur", label: "Parcours de l’entrepreneur" },
   { href: "/events", label: "Évènements" },
   { href: "/contact", label: "Contact" },

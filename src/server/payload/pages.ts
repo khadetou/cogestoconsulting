@@ -6,7 +6,7 @@ import type { BuilderPage, BuilderPageData } from "@/builder/types"
 import { getDefaultBuilderPageData } from "@/builder/default-page-data"
 import { normalizeBuilderPageData } from "@/builder/normalize"
 import type { SiteNavItem, SiteNavLink } from "@/lib/site-data"
-import { siteMenuItems } from "@/lib/site-data"
+import { fsrpNavSection, siteMenuItems } from "@/lib/site-data"
 
 const editorTokenCookie = "cogesto-editor-token"
 const navigationSettingsKey = "site-navigation"
@@ -183,9 +183,13 @@ function ensurePrimaryProgramNavigation(items: Array<SiteNavItem>): Array<SiteNa
     .map((item) => {
       if (item.label !== "Programmes" || !item.sections?.length) return item
 
+      const sections = item.sections.filter((section) => section.href !== parcoursEntrepreneurNavItem.href)
+
       return {
         ...item,
-        sections: item.sections.filter((section) => section.href !== parcoursEntrepreneurNavItem.href),
+        sections: sections.some((section) => section.href === fsrpNavSection.href)
+          ? sections
+          : [...sections, fsrpNavSection],
       }
     })
     .filter((item) => {

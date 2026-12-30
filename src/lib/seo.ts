@@ -105,6 +105,21 @@ export const seoPages = {
     ],
     path: "/business-linkage-program/parcours-entrepreneur",
   },
+  fsrp: {
+    title: "Programme FSRP / PRSA Dakar et Thiès | Subvention agriculture et élevage",
+    description:
+      "Financez votre projet agricole ou d’élevage avec le FSRP : guichets, conditions, 4 étapes pour postuler et accompagnement de Cogesto Consulting à Dakar et Thiès.",
+    keywords: [
+      "FSRP Sénégal",
+      "PRSA Sénégal",
+      "appel à projets agriculture Sénégal",
+      "appel à projets élevage Sénégal",
+      "financement à coûts partagés",
+      "subvention agricole Dakar",
+      "subvention élevage Thiès",
+    ],
+    path: "/business-linkage-program/fsrp",
+  },
   events: {
     title: "Évènements et formations | Cogesto Consulting",
     description:
