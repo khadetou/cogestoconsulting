@@ -19,7 +19,7 @@
     docsAdmin: {
       q: ["Quel est votre numéro de registre de commerce ? Votre NINEA ?",
         "Quelles pièces avez-vous déjà ? Pièce d'identité, statuts (GIE, coopérative, société), document foncier (titre, bail, délibération, attestation), devis, preuve de l'apport, accord de la banque si crédit, justificatif des ventes, CV et diplômes, photos du site, contrats ou promesses d'achat.",
-        "Vous pouvez déposer les fichiers à l'étape Suivi du dossier."],
+        "Vous pouvez déposer les fichiers dans la partie Suivi du dossier."],
       ex: "NINEA 001234567. Pièces fournies : carte d'identité, statuts du GIE, 2 devis. À venir : bail."
     },
     produitsTransf: {
@@ -32,22 +32,22 @@
     },
     hypVentes: {
       q: ["Que pensez-vous vendre la première année ? Écrivez une ligne par produit : produit, unité, quantité par an, prix par unité, total par an.",
-        "Écrivez ensuite le total de l'année à l'étape Plan financier."],
+        "Écrivez ensuite le total de l'année dans la partie Plan financier."],
       ex: "Oignon, sac de 25 kg : 400 sacs par an à 6 000 FCFA, soit 2 400 000 FCFA."
     },
     equipements: {
       q: ["Quels achats et quels travaux sont prévus ? Écrivez une ligne par article : quantité, prix unitaire, total, durée d'utilisation, devis (oui ou non).",
-        "Écrivez ensuite chaque total à l'étape Plan financier."],
+        "Écrivez ensuite chaque total dans la partie Plan financier."],
       ex: "Bascule de 300 kg : 1 à 150 000 FCFA, durée 5 ans, devis joint."
     },
     appro: {
       q: ["Que dépensez-vous pour produire ? Matières premières, aliments, semences, engrais, emballages, sacs : quantité par mois, prix unitaire, montant par mois, nombre de mois.",
-        "Les autres dépenses (transport, eau, électricité, loyer) s'écrivent à l'étape Plan financier."],
+        "Les autres dépenses (transport, eau, électricité, loyer) s'écrivent dans la partie Plan financier."],
       ex: "Sacs vides : 200 par mois à 250 FCFA, soit 50 000 FCFA par mois pendant 4 mois."
     },
     equipeCle: {
       q: ["Qui travaillera sur le projet ? Comptez-vous aussi, si vous vous payez. Écrivez une ligne par poste : tâches et qualification, mois par an, existe déjà ou à recruter.",
-        "Écrivez le nombre de personnes et le salaire par mois à l'étape Plan financier."],
+        "Écrivez le nombre de personnes et le salaire par mois dans la partie Plan financier."],
       ex: "Gardien : surveille le magasin, 12 mois par an, à recruter."
     },
     opportunites: {q: ["Qu'est-ce qui peut vous aider ? (demande, aides, prix)"]},
@@ -104,7 +104,7 @@
     durabilite: {q: ["Comment l'activité va-t-elle continuer quand la subvention sera terminée ?"]},
     demande: {
       q: ["Quel montant de subvention demandez-vous, et pour payer quoi ?",
-        "Écrivez l'apport, la subvention et le crédit à l'étape Plan financier. Leur total doit être égal au coût total."]
+        "Écrivez l'apport, la subvention et le crédit dans la partie Plan financier. Leur total doit être égal au coût total."]
     }
   });
 
@@ -119,7 +119,7 @@
     concurrence: {q: ["Qui vend la même chose que vous ? Écrivez une ligne par concurrent : ce qu'il vend et en quelle quantité, prix, points forts, points faibles."]},
     partenaires: {q: ["Quels fournisseurs, distributeurs ou partenaires vous aident ou vous aideront à grandir ? Écrivez une ligne par partenaire : rôle dans le projet, type de partenariat, résultat attendu, accord signé (oui ou non)."]},
     local: {q: ["Quels locaux et terrains utilisez-vous ? Écrivez une ligne par lieu : surface, propriétaire, loué ou prêté, coût par an, utilité."]},
-    dirigeant: {q: ["Présentez-vous : situation de famille, formation, diplômes, autres activités.", "Joignez votre CV à l'étape Suivi du dossier."]},
+    dirigeant: {q: ["Présentez-vous : situation de famille, formation, diplômes, autres activités.", "Joignez votre CV dans la partie Suivi du dossier."]},
     equipeCle: {
       q: commun.equipeCle.q.concat(["Quels sont les horaires et l'organisation du travail ?"]),
       ex: commun.equipeCle.ex
@@ -142,7 +142,7 @@
     impactSocEco: {q: ["Combien d'emplois seront créés ?", "Quels effets sur les revenus, la compétitivité et les nouveaux marchés ?"]},
     genreInclusion: {q: ["Quelle est la place des femmes, des jeunes et des personnes vulnérables ?"]},
     calendrier: {
-      q: ["Quand ferez-vous chaque étape ? Écrivez une activité par ligne, avec des points-virgules : activité ; début ; fin ; responsable.",
+      q: ["Quand ferez-vous chaque activité ? Écrivez une activité par ligne, avec des points-virgules : activité ; début ; fin ; responsable.",
         "Pensez aux travaux, aux achats d'équipements, d'intrants ou d'animaux, à la production, à la vente, à la formation et à la comptabilité."],
       ex: "Achat des équipements ; mars 2027 ; avril 2027 ; le gérant"
     },
@@ -184,7 +184,7 @@
       q: ["Quel montant demandez-vous au FSRP, et pour payer quoi ?",
         "Avez-vous d'autres dépenses pour le projet ? Intrants et semences, formation, conseil et études, visites et déplacements, frais administratifs : quantité, prix unitaire, montant.",
         "Avez-vous des crédits, en cours ou prévus ? Montant, banque, taux, durée, paiement par mois.",
-        "Écrivez l'apport, la subvention et le crédit à l'étape Plan financier. Leur total doit être égal au coût total."]
+        "Écrivez l'apport, la subvention et le crédit dans la partie Plan financier. Leur total doit être égal au coût total."]
     }
   });
 

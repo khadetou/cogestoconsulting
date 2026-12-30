@@ -9,11 +9,11 @@
  *   - progress counts only what the form asks.
  * Every other plan keeps the exact behaviour it had before.
  */
-function swap(js: string, find: string, replace: string) {
+export function swap(js: string, find: string, replace: string) {
   const count = js.split(find).length - 1
   if (count !== 1)
     throw new Error(
-      `Guided FSRP forms: expected 1 match, found ${count}: ${find}`
+      `Plan editor patch: expected 1 match, found ${count}: ${find}`
     )
   return js.replace(find, () => replace)
 }
@@ -42,7 +42,7 @@ function guidePc(s){
  const L=(s.f||[]).filter(x=>x[2]!="area"||guide().f[x[0]]);
  return L.length?Math.round(L.filter(x=>filled(x[0])).length/L.length*100):null;
 }
-/* Étape du document où ranger une réponse que le canevas ne reprend pas de lui-même */
+/* Partie du document où ranger une réponse que le canevas ne reprend pas de lui-même */
 const GUIDE_PLACE={
  tpe:{projet:1,offre:2,marche:2,commercial:2,operations:3,equipe:3,juridique:1,risques:2,fsrp1:1,fsrp2:2,synthese:1,demande:4,emplois:3,fournisseurs:3,produitsTransf:3,moyensActuels:3,moyensNouveaux:3,calendrier:3,cadreSuivi:3},
  pme:{projet:2,offre:4,marche:4,commercial:4,operations:5,equipe:5,juridique:2,risques:6,fsrp1:3,fsrp2:4,synthese:1,existants:5,docsAdmin:2}
@@ -75,7 +75,11 @@ function guidedDoc(){
   let at=n;if(n&&fmtOf()==FMT_FP){const d=[...box.querySelectorAll("h4")].find(e=>e.textContent=="Décision du comité de sélection");if(d&&d.nextElementSibling&&d.nextElementSibling.nextElementSibling===n)at=d}
   [...t.childNodes].forEach(e=>box.insertBefore(e,at));
  });
- /* 2. Ce qui n'a pas de réponse n'est pas imprimé */
+ trimDoc(box,real);
+ return box.innerHTML;
+}
+/* Ce qui n'a pas de réponse n'est pas imprimé */
+function trimDoc(box,real){
  const RES="Réservé au comité de sélection.";
  box.querySelectorAll("table.fiche tr").forEach(r=>{if(r.querySelector(".todo"))r.remove()});
  box.querySelectorAll("p.todo").forEach(p=>{if(p.textContent!=RES)p.remove()});
@@ -94,15 +98,14 @@ function guidedDoc(){
  [...box.querySelectorAll("p")].forEach(p=>{
   const t=p.textContent;
   if(t.startsWith("Début prévu : ")){
-   const L=[has("dateDemarrage")&&"Début prévu : "+has("dateDemarrage")+".",has("dateFin")&&"Fin prévue : "+has("dateFin")+".",has("calendrier")&&"Le détail figure au tableau 1 (partie V)."].filter(Boolean);
+   const L=[has("dateDemarrage")&&"Début prévu : "+has("dateDemarrage")+".",has("dateFin")&&"Fin prévue : "+has("dateFin")+".",has("calendrier")&&"Le détail figure au tableau 1 (partie 5)."].filter(Boolean);
    if(L.length)p.textContent=L.join(" ");else p.remove();
   }
-  else if(t=="Voir le tableau 2 (partie V)."&&!has("cadreSuivi"))p.remove();
+  else if(t=="Voir le tableau 2 (partie 5)."&&!has("cadreSuivi"))p.remove();
   else if(t.startsWith("Synthèse des risques")&&!(p.nextElementSibling&&p.nextElementSibling.matches(".scroll")))p.remove();
-  else if(t.startsWith("Le budget détaillé figure")&&!f.inv.length)p.textContent="Le budget détaillé figure au plan financier (partie VII).";
+  else if(t.startsWith("Le budget détaillé figure")&&!f.inv.length)p.textContent="Le budget détaillé figure au plan financier (partie 7).";
  });
- [...box.querySelectorAll("h4")].reverse().forEach(h=>{const n=h.nextElementSibling;if(!/^IV\.\d/.test(h.textContent)&&(!n||/^H[24]$/.test(n.tagName)||n.classList.contains("foot")))h.remove()});
- return box.innerHTML;
+ [...box.querySelectorAll("h4")].reverse().forEach(h=>{const n=h.nextElementSibling;if(!/^4\.\d /.test(h.textContent)&&(!n||/^H[24]$/.test(n.tagName)||n.classList.contains("foot")))h.remove()});
 }
 /* Présentation PowerPoint : on reprend les réponses que ces formulaires demandent */
 function guideSlides(){
@@ -118,10 +121,7 @@ export function guideJs(source: string) {
     js = swap(js, find, replace)
   }
 
-  on(
-    "\nfunction syncSecs(){",
-    `\n${HELPERS.trim()}\nfunction syncSecs(){`
-  )
+  on("\nfunction syncSecs(){", `\n${HELPERS.trim()}\nfunction syncSecs(){`)
 
   // Form
   on(

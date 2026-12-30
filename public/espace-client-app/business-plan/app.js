@@ -47,7 +47,7 @@ const ALL_SECTIONS=[
    ["durabilite","Durabilité et visibilité","area","Comment le projet tiendra après la subvention, ses effets d'entraînement, sa communication."],["capacite","Capacité opérationnelle","area","Expérience en coordination, gestion financière et suivi de projets."],
    ["cadreSuivi","Cadre de suivi des résultats (tableau 2)","area","Un résultat par ligne : résultat ; indicateur ; situation de départ ; cible ; source de vérification"]]},
  {id:"fsrp2",fsrp:1,t:"Marché, marketing, technique et risques (FSRP)",lead:"Les compléments que le canevas FSRP-SN demande en plus des rubriques générales déjà remplies.",
-  tip:"Inutile de tout réécrire : la clientèle, la concurrence, les canaux, les locaux ou l'équipe saisis dans les étapes précédentes sont repris automatiquement aux bons endroits du plan FSRP. Ici, on ajoute seulement ce que le canevas demande en plus.",
+  tip:"Inutile de tout réécrire : la clientèle, la concurrence, les canaux, les locaux ou l'équipe saisis dans les parties précédentes sont repris automatiquement aux bons endroits du plan FSRP. Ici, on ajoute seulement ce que le canevas demande en plus.",
   f:[["methode","Hypothèses et méthode de l'étude de marché","area","Produit pré-ciblé, marché visé, méthodes utilisées (questionnaire, étude documentaire, étude de la concurrence…)."],["approche","Approche générale du marché","area","Marché cible, potentiel et réel ; menaces et opportunités. Citez vos sources."],
    ["demandeCar","Caractéristiques de la demande","area","Volume, évolution, tendances de consommation, prescripteurs."],["environnement","Environnement des affaires","area","Cadre légal et réglementaire, facteurs externes, évolution des technologies."],
    ["emplois","Création d'emplois","area","Emplois directs déjà créés et à créer. Le personnel saisi au plan financier est repris automatiquement."],["partMarche","Part de marché visée","text"],
@@ -261,7 +261,7 @@ function syscoRows(c){
  ["RM","Frais financiers et charges assimilées","67",a("RM",-1)],["XF","RÉSULTAT FINANCIER","",XF,"sub"],["XG","RÉSULTAT DES ACTIVITÉS ORDINAIRES","",XG,"sub"],["TO","Autres produits HAO (reprises de subventions)","84, 86, 88",S.TO],["XH","RÉSULTAT HORS ACTIVITÉS ORDINAIRES","",XH,"sub"],["RS","Impôts sur le résultat","89",a("RS",-1)],["XI","RÉSULTAT NET","",XI,"tot"]];
  return R.filter(r=>r[0]=="XA"?(S.TA.some(v=>v)||S.RA.some(v=>v)):r[0]=="XH"?S.TO.some(v=>Math.abs(v)>0.5):r[0].startsWith("X")||r[3].some(v=>Math.abs(v)>0.5));
 }
-function stbl(head,rows){return '<div class="scroll"><table class="sysco"><thead><tr><th>Réf.</th><th>Libellé</th><th>Comptes</th>'+head.map(x=>'<th class="num">'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[4]||"")+'"><td class="ref">'+r[0]+'</td><td>'+r[1]+'</td><td class="cpt">'+r[2]+'</td>'+r[3].map(v=>'<td class="num'+(v<-0.5?" neg":"")+'">'+fm(v)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
+function stbl(head,rows){return '<div class="scroll"><table class="sysco"><thead><tr><th>Réf.</th><th>Libellé</th><th>Comptes</th>'+head.map(x=>'<th class="num">'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[4]||"")+'"><td class="ref">'+r[0]+'</td><td>'+r[1]+'</td><td class="cpt">'+r[2]+'</td>'+r[3].map(v=>'<td class="num'+(v<-0.5?" neg":"")+'">'+(v===null?"":fm(v))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
 const Y3=["Année 1","Année 2","Année 3"];
 function crSysco(c){return stbl(Y3,syscoRows(c))}
 function comptesTable(c){const k=Object.keys(c.acc).filter(x=>c.acc[x].v.some(v=>Math.abs(v)>0.5)).sort();
@@ -321,24 +321,35 @@ function draft(){
 }
 
 /* ---------- Document final ---------- */
-function docUI(){return '<div class="docbar"><button class="btn gold" id="pdfdl">Télécharger PDF (.pdf)</button><button class="btn navy" id="html">Télécharger le BP en HTML</button><button class="btn gold" id="word">Télécharger Word (.docx)</button><button class="btn gold" id="xlsx">Télécharger Excel (.xlsx)</button><button class="btn gold" id="pptx">Télécharger PowerPoint (.pptx)</button><button class="btn" id="saveJson2">Sauvegarde (.json)</button><label class="btn" for="impDoc">Importer un BP (Word, PDF, Excel)</label><input type="file" id="impDoc" class="hidden" accept=".xlsx,.xlsm,.docx,.pdf,.json"></div><p class="note" style="margin-top:-6px">Les fichiers Word, PDF et Excel produits ici gardent les données du BP : vous pouvez les réimporter plus tard, même après les avoir retouchés. Vos autres documents (statuts, devis, états financiers) se déposent dans l\'étape « Suivi du dossier ».</p>'+(guided()?'<p class="note">Ce document contient seulement vos réponses. Les rubriques sans réponse ne sont pas imprimées.</p>':"")+'<div class="sheet"><div class="doc" id="docOut"></div></div>'}
+function docUI(){return '<div class="docbar"><button class="btn gold" id="pdfdl">Télécharger PDF (.pdf)</button><button class="btn navy" id="html">Télécharger le BP en HTML</button><button class="btn gold" id="word">Télécharger Word (.docx)</button><button class="btn gold" id="xlsx">Télécharger Excel (.xlsx)</button><button class="btn gold" id="pptx">Télécharger PowerPoint (.pptx)</button><button class="btn" id="saveJson2">Sauvegarde (.json)</button><label class="btn" for="impDoc">Importer un BP (Word, PDF, Excel)</label><input type="file" id="impDoc" class="hidden" accept=".xlsx,.xlsm,.docx,.pdf,.json"></div><p class="note" style="margin-top:-6px">Les fichiers Word, PDF et Excel produits ici gardent les données du BP : vous pouvez les réimporter plus tard, même après les avoir retouchés. Vos autres documents (statuts, devis, états financiers) se déposent dans la partie « Suivi du dossier ».</p>'+(guided()?'<p class="note">Ce document contient seulement vos réponses. Les rubriques sans réponse ne sont pas imprimées.</p>':isFSRP()?'<p class="note">Les mentions « À compléter » vous signalent ce qui manque. Elles ne sont pas imprimées dans les fichiers téléchargés.</p>':"")+'<div class="sheet"><div class="doc" id="docOut"></div></div>'}
+/* ---------- Ce que les exports impriment ---------- */
+/* Intitul\u00E9s du document quand celui du formulaire est une question */
+const DOC_LABEL={maturite:"Stade de l'offre",validation:"Validation de la demande"};
+const docLabel=x=>DOC_LABEL[x[0]]||x[1];
+const finFilled=f=>!!((f.inv||[]).some(r=>num(r.m))||num(f.ca1)||num(f.apport)||num(f.subv)||num(f.emp)||(f.ext||[]).some(r=>num(r.m))||(f.pers||[]).some(r=>num(r.s)));
+const secFilled=x=>x.id=="finances"?finFilled(P.fin):(x.f||[]).some(k=>k[0]!="format"&&String(P.s[k[0]]||"").trim());
+/* L'aper\u00E7u signale ce qui reste \u00AB \u00C0 compl\u00E9ter \u00BB ; les fichiers t\u00E9l\u00E9charg\u00E9s ne l'impriment pas */
+function printHTML(){
+ const h=docHTML();if(!isFSRP()||guided())return h;
+ const box=document.createElement("div");box.innerHTML=h;trimDoc(box,P.s);return box.innerHTML;
+}
 function docHTML(){
  if(isFSRP())return docFSRP();
  const s=P.s,c=compute(P.fin),date=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
- const parts=SECTIONS.filter(x=>x.id!="document"&&x.id!="suivi");
+ const parts=SECTIONS.filter(x=>x.id!="document"&&x.id!="suivi"&&secFilled(x));
  let h='<div class="cover"><div class="k">BUSINESS PLAN · CONFIDENTIEL</div><h1>'+esc(s.nom||P.name)+'</h1>'+(s.promoteur?'<p>'+esc(s.promoteur)+'</p>':"")+(s.lieu?'<p>'+esc(s.lieu)+'</p>':"")+(s.contact?'<p>'+esc(s.contact)+'</p>':"")+'<p style="margin-top:18px;color:#C9A84C">'+date+'</p></div>';
- const order=["synthese",...parts.map(x=>x.id).filter(x=>x!="synthese")];
- h+='<h2>Sommaire</h2><ol class="toc">'+order.map(id=>'<li>'+SECTIONS.find(x=>x.id==id).t+'</li>').join("")+'</ol>';
+ const order=parts.map(x=>x.id).sort((a,b)=>(b=="synthese")-(a=="synthese"));
+ if(!order.length)h+='<p>Ce business plan ne contient pas encore de réponses.</p>';else h+='<h2>Sommaire</h2><ol class="toc">'+order.map(id=>'<li>'+SECTIONS.find(x=>x.id==id).t+'</li>').join("")+'</ol>';
  order.forEach((id,i)=>{
   const sec=SECTIONS.find(x=>x.id==id);h+='<h2>'+(i+1)+'. '+sec.t+'</h2>';
   if(id=="finances"){const f=P.fin;
-   h+='<h4>Programme d\'investissements</h4>'+stbl(["Montant (FCFA)","Durée (ans)","Dotation annuelle"],f.inv.map(r=>["",esc(r.l),invAcc(r),[num(r.m),num(r.d),num(r.d)?num(r.m)/num(r.d):0]]).concat([["","Total","",[c.invTot,0,c.dot[0]],"tot"]])).replace(/<th>Réf\.<\/th>/,"<th></th>");
+   h+='<h4>Programme d\'investissements</h4>'+stbl(["Montant (FCFA)","Durée (ans)","Dotation annuelle"],f.inv.map(r=>["",esc(r.l),invAcc(r),[num(r.m),num(r.d),num(r.d)?num(r.m)/num(r.d):0]]).concat([["","Total","",[c.invTot,null,c.dot[0]],"tot"]])).replace(/<th>Réf\.<\/th>/,"<th></th>");
    h+='<h4>Principales hypothèses</h4><p>Chiffre d\'affaires de '+fm(f.ca1)+' FCFA HT en année 1, puis croissance de '+pct(num(f.g2))+' et '+pct(num(f.g3))+'. Achats consommés : '+pct(num(f.achats))+' du chiffre d\'affaires. Effectif : '+f.pers.reduce((a,r)=>a+num(r.n),0)+' personne(s). Délais : clients '+f.dc+' jours, stock '+f.ds+' jours, fournisseurs '+f.df+' jours.</p>';
    h+='<h4>Compte de résultat prévisionnel (SYSCOHADA révisé)</h4>'+crSysco(c)+'<h4>Bilan prévisionnel (SYSCOHADA révisé)</h4>'+bilanTable(c)+'<h4>Plan de financement</h4>'+pfTable(c);
    h+='<h4>Rentabilité de l\'investissement</h4><p>Taux d\'actualisation retenu : '+pct(num(f.act))+'. Valeur résiduelle : '+(f.vr=="none"?"non prise en compte":"valeur nette comptable des investissements et BFR récupéré en fin d\'année 3")+'.</p>'+rentaHTML(c,false);
    h+='<h4>Indicateurs clés</h4><ul>'+checks(c,f).map(k=>'<li><b>'+k[1]+'</b> : '+k[2]+'</li>').join("")+'</ul>';
    h+='<h4>Annexe : détail par compte de gestion</h4>'+comptesTable(c);
-  }else sec.f.forEach(x=>{const v=String(s[x[0]]||"").trim();if(v)h+=(id=="synthese"&&x[0]=="resume"?"":'<h4>'+x[1]+'</h4>')+'<p>'+esc(v)+'</p>'});
+  }else sec.f.forEach(x=>{const v=String(s[x[0]]||"").trim();if(v&&x[0]!="format")h+=(id=="synthese"&&x[0]=="resume"?"":'<h4>'+docLabel(x)+'</h4>')+'<p>'+esc(v)+'</p>'});
  });
  h+='<div class="foot">Dossier élaboré avec la plateforme Business Plan en ligne de Cogesto Consulting · www.cogestoconsulting.com · Les prévisions financières sont des estimations établies à partir des hypothèses du promoteur.</div>';
  return h;
@@ -370,7 +381,7 @@ function guidePc(s){
  const L=(s.f||[]).filter(x=>x[2]!="area"||guide().f[x[0]]);
  return L.length?Math.round(L.filter(x=>filled(x[0])).length/L.length*100):null;
 }
-/* \u00C9tape du document o\u00F9 ranger une r\u00E9ponse que le canevas ne reprend pas de lui-m\u00EAme */
+/* Partie du document o\u00F9 ranger une r\u00E9ponse que le canevas ne reprend pas de lui-m\u00EAme */
 const GUIDE_PLACE={
  tpe:{projet:1,offre:2,marche:2,commercial:2,operations:3,equipe:3,juridique:1,risques:2,fsrp1:1,fsrp2:2,synthese:1,demande:4,emplois:3,fournisseurs:3,produitsTransf:3,moyensActuels:3,moyensNouveaux:3,calendrier:3,cadreSuivi:3},
  pme:{projet:2,offre:4,marche:4,commercial:4,operations:5,equipe:5,juridique:2,risques:6,fsrp1:3,fsrp2:4,synthese:1,existants:5,docsAdmin:2}
@@ -384,7 +395,7 @@ function guideBlock(k,l,v){
 }
 function guidedDoc(){
  const real=P.s,A=[];
- SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{const v=String(real[x[0]]||"").trim();if(v&&x[0]!="format")A.push({k:x[0],l:x[1],area:x[2]=="area",v,sec:sec.id})}));
+ SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{const v=String(real[x[0]]||"").trim();if(v&&x[0]!="format")A.push({k:x[0],l:docLabel(x),area:x[2]=="area",v,sec:sec.id})}));
  /* 1. R\u00E9ponses que le canevas laisserait de c\u00F4t\u00E9 : on le remplit avec des rep\u00E8res et on regarde lesquels manquent */
  const marks={format:real.format};A.forEach((a,i)=>{marks[a.k]="QZ"+i+"ZQ"});
  let probe;try{P.s=marks;probe=canevasFSRP()}finally{P.s=real}
@@ -403,7 +414,11 @@ function guidedDoc(){
   let at=n;if(n&&fmtOf()==FMT_FP){const d=[...box.querySelectorAll("h4")].find(e=>e.textContent=="D\u00E9cision du comit\u00E9 de s\u00E9lection");if(d&&d.nextElementSibling&&d.nextElementSibling.nextElementSibling===n)at=d}
   [...t.childNodes].forEach(e=>box.insertBefore(e,at));
  });
- /* 2. Ce qui n'a pas de r\u00E9ponse n'est pas imprim\u00E9 */
+ trimDoc(box,real);
+ return box.innerHTML;
+}
+/* Ce qui n'a pas de r\u00E9ponse n'est pas imprim\u00E9 */
+function trimDoc(box,real){
  const RES="R\u00E9serv\u00E9 au comit\u00E9 de s\u00E9lection.";
  box.querySelectorAll("table.fiche tr").forEach(r=>{if(r.querySelector(".todo"))r.remove()});
  box.querySelectorAll("p.todo").forEach(p=>{if(p.textContent!=RES)p.remove()});
@@ -422,15 +437,14 @@ function guidedDoc(){
  [...box.querySelectorAll("p")].forEach(p=>{
   const t=p.textContent;
   if(t.startsWith("D\u00E9but pr\u00E9vu : ")){
-   const L=[has("dateDemarrage")&&"D\u00E9but pr\u00E9vu : "+has("dateDemarrage")+".",has("dateFin")&&"Fin pr\u00E9vue : "+has("dateFin")+".",has("calendrier")&&"Le d\u00E9tail figure au tableau 1 (partie V)."].filter(Boolean);
+   const L=[has("dateDemarrage")&&"D\u00E9but pr\u00E9vu : "+has("dateDemarrage")+".",has("dateFin")&&"Fin pr\u00E9vue : "+has("dateFin")+".",has("calendrier")&&"Le d\u00E9tail figure au tableau 1 (partie 5)."].filter(Boolean);
    if(L.length)p.textContent=L.join(" ");else p.remove();
   }
-  else if(t=="Voir le tableau 2 (partie V)."&&!has("cadreSuivi"))p.remove();
+  else if(t=="Voir le tableau 2 (partie 5)."&&!has("cadreSuivi"))p.remove();
   else if(t.startsWith("Synth\u00E8se des risques")&&!(p.nextElementSibling&&p.nextElementSibling.matches(".scroll")))p.remove();
-  else if(t.startsWith("Le budget d\u00E9taill\u00E9 figure")&&!f.inv.length)p.textContent="Le budget d\u00E9taill\u00E9 figure au plan financier (partie VII).";
+  else if(t.startsWith("Le budget d\u00E9taill\u00E9 figure")&&!f.inv.length)p.textContent="Le budget d\u00E9taill\u00E9 figure au plan financier (partie 7).";
  });
- [...box.querySelectorAll("h4")].reverse().forEach(h=>{const n=h.nextElementSibling;if(!/^IV\.\d/.test(h.textContent)&&(!n||/^H[24]$/.test(n.tagName)||n.classList.contains("foot")))h.remove()});
- return box.innerHTML;
+ [...box.querySelectorAll("h4")].reverse().forEach(h=>{const n=h.nextElementSibling;if(!/^4\.\d /.test(h.textContent)&&(!n||/^H[24]$/.test(n.tagName)||n.classList.contains("foot")))h.remove()});
 }
 /* Pr\u00E9sentation PowerPoint : on reprend les r\u00E9ponses que ces formulaires demandent */
 function guideSlides(){
@@ -501,55 +515,55 @@ function canevasFSRP(){
  let h='<div class="cover"><div class="k">PLAN D\'AFFAIRES · FSRP-SN · '+(small?"SOUS-PROJET DE PETITE TAILLE":"SOUS-PROJET DE MOYENNE OU GRANDE TAILLE")+'</div><h1>'+titre+'</h1>'+(s.nom&&V("titreSP")?'<p>'+esc(s.nom)+'</p>':"")+(s.promoteur?'<p>'+esc(s.promoteur)+'</p>':"")+(lieu?'<p>'+lieu+'</p>':"")+(s.contact?'<p>'+esc(s.contact)+'</p>':"")+'<p style="margin-top:18px;color:#C9A84C">'+date+'</p></div>';
  const ficheRows=[["Titre du sous-projet",titre],["Chaîne de valeur / filière",e("chaine")],["Nom et prénom du promoteur",esc(s.promoteur||"")],["Téléphone / adresse e-mail",esc(s.contact||"")],["Localisation géographique",lieu],["Coordonnées géographiques",e("gps")],["Catégorie de promoteur",e("categorie")],["Genre du porteur du sous-projet",e("genre")],["Âge du porteur du sous-projet",e("age")],["Documents administratifs fournis",e("docsAdmin")],["Fiche de progrès agroécologique jointe",e("agroeco")],["Attestation de détention foncière jointe",e("foncier")],["Aspects innovants du sous-projet",esc(first("innovation","valeur"))],["Description du sous-projet (objet, solution apportée, innovation)",esc(first("activitesSP","activite"))],["Effets sur l'économie (emploi, taxes, marché)",esc(first("impactSocEco"))],["Indicateurs financiers (VAN, TRI…)",esc(vanTri)],["Indicateurs économiques (productivité, rentabilité, compétitivité)",esc(ecoTxt)],["Durabilité (viabilité)",e("durabilite")],["Risques et impacts environnementaux et sociaux, mesures de gestion",esc(first("impactEnv","r_env"))],["Coût total",F(cout)],["Apport du promoteur",F(apport)],["Subvention",F(subv)],["Crédit",F(emp)]];
  if(small){
-  h+='<h2>Sommaire</h2><div class="toc2"><p>Fiche de présentation du sous-projet</p><p>Étape 1. Étude de marché</p><p>Étape 2. Étude technique</p><p>Étape 3. Étude financière</p><p>Étape 4. Récapitulatif du plan d\'affaires</p></div>';
-  h+='<h2>Fiche de présentation du sous-projet</h2>'+fiche(ficheRows)+'<h4>Inventaire des investissements existants</h4>'+existTable+'<h4>Investissements à acquérir</h4>'+acqTable+H("Remarques particulières","remarques")+'<h4>Décision du comité de sélection</h4><p class="todo">Réservé au comité de sélection.</p>';
-  h+='<h2>Étape 1. Étude de marché</h2><p>Objectif : bien situer le produit sur son marché, face aux concurrents et aux besoins de la clientèle potentielle.</p>'+
-   '<h4>Point 1. Les produits ou services et les besoins</h4>'+P_([V("produits"),V("probleme"),V("prix"),V("valeur")].filter(Boolean).join("\n\n"))+
-   '<h4>Point 2. Le marché ou la demande</h4>'+P_([V("cible"),V("hypVentes"),V("demandeCar")].filter(Boolean).join("\n\n"))+(V("risques")?'<p><b>Risques économiques et parades.</b> '+esc(V("risques"))+'</p>':"")+
-   '<h4>Point 3. Forces, faiblesses, opportunités et menaces (FFOM)</h4>'+ffom+
-   '<h4>Point 4. Situation des concurrents</h4>'+P_(V("concurrence"));
-  h+='<h2>Étape 2. Étude technique</h2><h4>Point 1. Matériel et équipements : inventaire et budget</h4>'+invTable+P0(first("equipements","moyensNouveaux"))+
-   '<h4>Point 2. Lieu d\'implantation</h4>'+P_([lieu.replace(/<[^>]+>/g,""),V("local")].filter(Boolean).join("\n\n"))+
-   '<h4>Point 3. Moyens humains et de fonctionnement</h4>'+persTable+extTable;
+  h+='<h2>Sommaire</h2><ol class="toc"><li>Fiche de présentation du sous-projet</li><li>Étude de marché</li><li>Étude technique</li><li>Étude financière</li><li>Récapitulatif du plan d\'affaires</li></ol>';
+  h+='<h2>1. Fiche de présentation du sous-projet</h2>'+fiche(ficheRows)+'<h4>Inventaire des investissements existants</h4>'+existTable+'<h4>Investissements à acquérir</h4>'+acqTable+H("Remarques particulières","remarques")+'<h4>Décision du comité de sélection</h4><p class="todo">Réservé au comité de sélection.</p>';
+  h+='<h2>2. Étude de marché</h2><p>Objectif : bien situer le produit sur son marché, face aux concurrents et aux besoins de la clientèle potentielle.</p>'+
+   '<h4>Les produits ou services et les besoins</h4>'+P_([V("produits"),V("probleme"),V("prix"),V("valeur")].filter(Boolean).join("\n\n"))+
+   '<h4>Le marché ou la demande</h4>'+P_([V("cible"),V("hypVentes"),V("demandeCar")].filter(Boolean).join("\n\n"))+(V("risques")?'<p><b>Risques économiques et parades.</b> '+esc(V("risques"))+'</p>':"")+
+   '<h4>Forces, faiblesses, opportunités et menaces (FFOM)</h4>'+ffom+
+   '<h4>Situation des concurrents</h4>'+P_(V("concurrence"));
+  h+='<h2>3. Étude technique</h2><h4>Matériel et équipements : inventaire et budget</h4>'+invTable+P0(first("equipements","moyensNouveaux"))+
+   '<h4>Lieu d\'implantation</h4>'+P_([lieu.replace(/<[^>]+>/g,""),V("local")].filter(Boolean).join("\n\n"))+
+   '<h4>Moyens humains et de fonctionnement</h4>'+persTable+extTable;
   const CE=Y.map(y=>c.pers[y]+c.tax[y]+c.ext[y]+c.int[y]);
-  h+='<h2>Étape 3. Étude financière</h2><h4>Point 1. Chiffre d\'affaires prévisionnel</h4><ul><li>Chiffre d\'affaires par jour : '+F(c.ca[0]/360)+'</li><li>Chiffre d\'affaires par mois : '+F(c.ca[0]/12)+'</li><li>Chiffre d\'affaires annuel : '+F(c.ca[0])+'</li></ul>'+
-   '<h4>Point 2. Montant total des charges</h4><ul><li>Achats : '+F(c.ach[0])+'</li><li>Charges d\'exploitation (personnel, impôts et taxes, loyer, énergie, téléphone, assurances, frais financiers, autres charges) : '+F(CE[0])+'</li></ul>'+
-   '<h4>Point 3. Résultat annuel du sous-projet</h4><ul><li>Marge d\'exploitation = chiffre d\'affaires − achats − charges : '+F(c.ca[0]-c.ach[0]-CE[0])+'</li><li>Amortissements : '+F(c.dot[0])+'</li><li>Résultat d\'exploitation : '+F(c.ca[0]-c.ach[0]-CE[0]-c.dot[0])+'</li><li>Résultat net : '+F(c.rn[0])+'</li><li>Autofinancement (résultat net + amortissements) : '+F(c.caf[0])+'</li></ul>'+
-   '<h4>Point 4. Schéma de financement</h4>'+T(["En FCFA","Montant"],[["Montant de l'investissement",[c.invTot]],["Besoin en fonds de roulement",[Math.max(0,c.bfr[0])]],["Total des besoins",[cout],"sub"],["Fonds propres (apport)",[apport]],["Fonds recherchés (subvention et crédit)",[subv+emp]],["Total des ressources",[apport+subv+emp],"tot"]]);
+  h+='<h2>4. Étude financière</h2><h4>Chiffre d\'affaires prévisionnel</h4><ul><li>Chiffre d\'affaires par jour : '+F(c.ca[0]/360)+'</li><li>Chiffre d\'affaires par mois : '+F(c.ca[0]/12)+'</li><li>Chiffre d\'affaires annuel : '+F(c.ca[0])+'</li></ul>'+
+   '<h4>Montant total des charges</h4><ul><li>Achats : '+F(c.ach[0])+'</li><li>Charges d\'exploitation (personnel, impôts et taxes, loyer, énergie, téléphone, assurances, frais financiers, autres charges) : '+F(CE[0])+'</li></ul>'+
+   '<h4>Résultat annuel du sous-projet</h4><ul><li>Marge d\'exploitation = chiffre d\'affaires − achats − charges : '+F(c.ca[0]-c.ach[0]-CE[0])+'</li><li>Amortissements : '+F(c.dot[0])+'</li><li>Résultat d\'exploitation : '+F(c.ca[0]-c.ach[0]-CE[0]-c.dot[0])+'</li><li>Résultat net : '+F(c.rn[0])+'</li><li>Autofinancement (résultat net + amortissements'+(c.rep_[0]>0.5?' − quote-part de subvention':'')+') : '+F(c.caf[0])+'</li></ul>'+
+   '<h4>Schéma de financement</h4>'+T(["En FCFA","Montant"],[["Montant de l'investissement",[c.invTot]],["Besoin en fonds de roulement",[Math.max(0,c.bfr[0])]],["Total des besoins",[cout],"sub"],["Fonds propres (apport)",[apport]],["Fonds recherchés (subvention et crédit)",[subv+emp]],["Total des ressources",[apport+subv+emp],"tot"]]);
   const vm=f.caNat=="701",am=f.achNat=="601"||(!f.achNat&&vm),tr=Y.map(y=>f.ext.filter(r=>grpExt(extAcc(r))=="RG").reduce((a,r)=>a+num(r.m)*inf(y),0));
   const RE=Y.map(y=>c.ca[y]-c.ach[y]-CE[y]-c.dot[y]);
-  h+='<h2>Étape 4. Récapitulatif du plan d\'affaires</h2>'+T(["En FCFA","Année 1","Année 2","Année 3"],[["Ventes de marchandises",vm?c.ca:[0,0,0]],["Ventes de produits, travaux, services",vm?[0,0,0]:c.ca],["1. Chiffre d'affaires (CA)",c.ca,"sub"],["Achats de marchandises",am?c.ach.map(v=>-v):[0,0,0]],["Achats de matières premières et autres achats",am?[0,0,0]:c.ach.map(v=>-v)],["Charges de personnel",c.pers.map(v=>-v)],["Transports",tr.map(v=>-v)],["Services extérieurs et autres charges",Y.map(y=>-(c.ext[y]-tr[y]))],["Frais financiers",c.int.map(v=>-v)],["Impôts et taxes",c.tax.map(v=>-v)],["2. Charges d'exploitation (CE)",Y.map(y=>-(c.ach[y]+CE[y])),"sub"],["Dotations aux amortissements et aux provisions",c.dot.map(v=>-v)],["3. Résultat d'exploitation (RE)",RE,"sub"]].concat(c.rep_.some(v=>v>0.5)?[["Quote-part de subvention virée au résultat",c.rep_]]:[]).concat([["Impôt sur le résultat",c.is.map(v=>-v)],["4. Résultat net (RN)",c.rn,"sub"],["Dotations aux amortissements et aux provisions",c.dot]]).concat(c.rep_.some(v=>v>0.5)?[["Quote-part de subvention (neutralisée)",c.rep_.map(v=>-v)]]:[]).concat([["5. Capacité d'autofinancement globale",c.caf,"sub"],["Remboursement en capital",c.remb.map(v=>-v)],["Dividende ou prélèvement",[0,0,0]],["Autofinancement net",Y.map(y=>c.caf[y]-c.remb[y]),"tot"]]))+finNote;
+  h+='<h2>5. Récapitulatif du plan d\'affaires</h2>'+T(["En FCFA","Année 1","Année 2","Année 3"],[["Ventes de marchandises",vm?c.ca:[0,0,0]],["Ventes de produits, travaux, services",vm?[0,0,0]:c.ca],["1. Chiffre d'affaires (CA)",c.ca,"sub"],["Achats de marchandises",am?c.ach.map(v=>-v):[0,0,0]],["Achats de matières premières et autres achats",am?[0,0,0]:c.ach.map(v=>-v)],["Charges de personnel",c.pers.map(v=>-v)],["Transports",tr.map(v=>-v)],["Services extérieurs et autres charges",Y.map(y=>-(c.ext[y]-tr[y]))],["Frais financiers",c.int.map(v=>-v)],["Impôts et taxes",c.tax.map(v=>-v)],["2. Charges d'exploitation (CE)",Y.map(y=>-(c.ach[y]+CE[y])),"sub"],["Dotations aux amortissements et aux provisions",c.dot.map(v=>-v)],["3. Résultat d'exploitation (RE)",RE,"sub"]].concat(c.rep_.some(v=>v>0.5)?[["Quote-part de subvention virée au résultat",c.rep_]]:[]).concat([["Impôt sur le résultat",c.is.map(v=>-v)],["4. Résultat net (RN)",c.rn,"sub"],["Dotations aux amortissements et aux provisions",c.dot]]).concat(c.rep_.some(v=>v>0.5)?[["Quote-part de subvention (neutralisée)",c.rep_.map(v=>-v)]]:[]).concat([["5. Capacité d'autofinancement globale",c.caf,"sub"],["Remboursement en capital",c.remb.map(v=>-v)],["Dividende ou prélèvement",[0,0,0]],["Autofinancement net",Y.map(y=>c.caf[y]-c.remb[y]),"tot"]]))+finNote;
   h+='<h4>Rentabilité de l\'investissement</h4>'+rentaHTML(c,false)+'<h4>Indicateurs clés</h4>'+kpi;
  }else{
-  h+='<h2>Sommaire</h2><div class="toc2"><p>I. Résumé exécutif</p><p>II. Présentation de votre entreprise ou projet</p><p>III. Description du projet</p><p>IV. Étude de marché</p><p>&nbsp;&nbsp;&nbsp;IV.1 Analyse du marché</p><p>&nbsp;&nbsp;&nbsp;IV.2 Stratégie marketing, communication et politique commerciale</p><p>V. Étude technique (moyens de production et organisation)</p><p>VI. Étude des risques et hypothèses</p><p>VII. Plan financier</p></div>';
-  h+='<h2>I. Résumé exécutif</h2>'+(V("resume")?P_(V("resume")):"")+H("Présentation de la PME","activite","produits")+
+  h+='<h2>Sommaire</h2><ol class="toc"><li>Résumé exécutif</li><li>Présentation de l\'entreprise ou du projet</li><li>Description du projet</li><li>Étude de marché</li><li>Étude technique (moyens de production et organisation)</li><li>Étude des risques et hypothèses</li><li>Plan financier</li></ol>';
+  h+='<h2>1. Résumé exécutif</h2>'+(V("resume")?P_(V("resume")):"")+H("Présentation de la PME","activite","produits")+
    '<h4>Présentation des porteurs de projet</h4>'+P_([s.promoteur,s.contact,V("dirigeant"),V("experience")].filter(Boolean).join("\n"))+
    '<h4>Potentiel en termes de taille et de profit</h4>'+P_(c.ca[0]?"Le chiffre d'affaires prévu passe de "+fm(c.ca[0])+" FCFA en année 1 à "+fm(c.ca[2])+" FCFA en année 3. Le résultat net atteint "+fm(c.rn[2])+" FCFA la troisième année, pour une capacité d'autofinancement de "+fm(c.caf[2])+" FCFA. "+vanTri+".":"")+
    '<h4>Besoin financier</h4>'+T(["En FCFA","Montant"],[["Coût total du sous-projet",[cout],"sub"],["Subvention sollicitée auprès du FSRP-SN",[subv]],["Apport du promoteur",[apport]],["Crédit recherché",[emp]]].concat(gap>0.5?[["Reste à financer",[gap],"tot"]]:[]))+(V("demande")?P_(V("demande")):"");
-  h+='<h2>II. Présentation de votre entreprise ou projet</h2>'+fiche([["Titre du sous-projet",titre],["Localisation",lieu],["Coordonnées géographiques",e("gps")],["Statut juridique",esc(s.forme||"")],["Catégorie de promoteur",e("categorie")],["Profil",e("profil")],["Raison sociale du promoteur",esc(s.nom||"")],["Date de création",e("dateCreation")],["Expérience",e("experience")],["Représentant légal (nom et fonction)",e("representant")||esc(s.promoteur||"")],["Responsable du sous-projet (nom et fonction)",e("responsable")],["Adresse",e("adresse")],["Téléphone / e-mail",esc(s.contact||"")],["Activités principales",esc(first("activite","produits"))],["Chaîne de valeur prioritaire",e("chaine")],["Zone de production",e("zoneProd")],["Formation et encadrement envisagés",e("formationEnv")],["Montant total du sous-projet",F(cout)],["Montant sollicité (subvention FSRP-SN)",F(subv)],["Contribution (apport)",F(apport)],["Crédit recherché",F(emp)],["Date de démarrage",[e("dateDemarrage"),V("dateFin")?"fin prévue : "+e("dateFin"):""].filter(Boolean).join(" · ")]])+
+  h+='<h2>2. Présentation de l\'entreprise ou du projet</h2>'+fiche([["Titre du sous-projet",titre],["Localisation",lieu],["Coordonnées géographiques",e("gps")],["Statut juridique",esc(s.forme||"")],["Catégorie de promoteur",e("categorie")],["Profil",e("profil")],["Raison sociale du promoteur",esc(s.nom||"")],["Date de création",e("dateCreation")],["Expérience",e("experience")],["Représentant légal (nom et fonction)",e("representant")||esc(s.promoteur||"")],["Responsable du sous-projet (nom et fonction)",e("responsable")],["Adresse",e("adresse")],["Téléphone / e-mail",esc(s.contact||"")],["Activités principales",esc(first("activite","produits"))],["Chaîne de valeur prioritaire",e("chaine")],["Zone de production",e("zoneProd")],["Formation et encadrement envisagés",e("formationEnv")],["Montant total du sous-projet",F(cout)],["Montant sollicité (subvention FSRP-SN)",F(subv)],["Contribution (apport)",F(apport)],["Crédit recherché",F(emp)],["Date de démarrage",[e("dateDemarrage"),V("dateFin")?"fin prévue : "+e("dateFin"):""].filter(Boolean).join(" · ")]])+
    '<h4>Résumé du sous-projet</h4>'+P_([V("activitesSP"),V("resultats")].filter(Boolean).join("\n\n"));
-  h+='<h2>III. Description du projet</h2>'+H("Contexte et justification","contexte")+H("Pertinence","pertinence")+H("Objectifs","objectifsSP","objectifs")+H("Résultats attendus","resultats")+H("Activités","activitesSP")+H("Mécanisme de mise en œuvre","mecanisme","process")+H("Impact environnemental","impactEnv")+
+  h+='<h2>3. Description du projet</h2>'+H("Contexte et justification","contexte")+H("Pertinence","pertinence")+H("Objectifs","objectifsSP","objectifs")+H("Résultats attendus","resultats")+H("Activités","activitesSP")+H("Mécanisme de mise en œuvre","mecanisme","process")+H("Impact environnemental","impactEnv")+
    '<h4>Moyens de production</h4>'+P_([V("moyensActuels")&&"Moyens actuels : "+V("moyensActuels"),V("moyensNouveaux")&&"Moyens nouveaux prévus : "+V("moyensNouveaux")].filter(Boolean).join("\n\n")||V("equipements"))+
    H("Acteurs et partenariat","partenaires")+H("Produits fabriqués ou transformés","produitsTransf")+H("Innovation","innovation","valeur")+
    '<h4>Impact économique, social et environnemental</h4>'+P_([V("impactSocEco"),V("genreInclusion")&&"Genre et inclusion : "+V("genreInclusion")].filter(Boolean).join("\n\n"))+
-   '<h4>Calendrier prévisionnel des investissements</h4><p>Début prévu : '+(e("dateDemarrage")||"à préciser")+'. Fin prévue : '+(e("dateFin")||"à préciser")+'. Le détail figure au tableau 1 (partie V).</p>'+
+   '<h4>Calendrier prévisionnel des investissements</h4><p>Début prévu : '+(e("dateDemarrage")||"à préciser")+'. Fin prévue : '+(e("dateFin")||"à préciser")+'. Le détail figure au tableau 1 (partie 5).</p>'+
    H("Mécanismes de suivi-évaluation","suiviEval")+H("Suivi et durabilité","durabilite")+H("Capacité opérationnelle","capacite","equipeCle")+
-   '<h4>Budget</h4><p>Le budget détaillé figure au plan financier (partie VII). Programme d\'investissements :</p>'+invTable+'<h4>Cadre de suivi des résultats</h4><p>Voir le tableau 2 (partie V).</p>';
-  h+='<h2>IV. Étude de marché</h2><h4>IV.1 Analyse du marché</h4>'+
-   '<h4>1. Hypothèses et méthodes de l\'étude de marché</h4>'+P_(first("methode","validation"))+'<h4>2. Approche générale du marché</h4>'+P_([V("approche"),V("secteur")].filter(Boolean).join("\n\n"))+
-   '<h4>3. Caractéristiques de la demande</h4>'+P_([V("demandeCar"),V("cible")].filter(Boolean).join("\n\n"))+'<h4>4. Caractéristiques de l\'offre</h4>'+P_(V("concurrence"))+
-   '<h4>5. Caractéristiques de l\'environnement</h4>'+P_([V("environnement"),V("opportunites")&&"Opportunités : "+V("opportunites"),V("menaces")&&"Menaces : "+V("menaces")].filter(Boolean).join("\n\n"))+
-   '<h4>6. Partenariats</h4>'+P_(V("partenaires"))+'<h4>7. Création d\'emplois</h4>'+P_([V("emplois"),persTot?"Le plan financier prévoit "+persTot+" emploi"+(persTot>1?"s":"")+" permanent"+(persTot>1?"s":"")+".":""].filter(Boolean).join("\n\n"))+(f.pers.length?persTable:"")+
-   '<h4>8. Chiffre d\'affaires</h4>'+(V("partMarche")?'<p>Part de marché visée : '+e("partMarche")+'.</p>':"")+caTable+P0(V("hypVentes"));
-  h+='<h4>IV.2 Stratégie marketing, communication et politique commerciale</h4><h4>1. Choix des segments de clientèle</h4>'+P_(first("segments","cible"))+
-   '<h4>2. Marketing-mix (produit, prix, place, promotion)</h4>'+(V("identite")?P_(V("identite")):"")+TT(["Segment de clientèle","Produit proposé","Positionnement en termes de prix","Lieu de distribution","Style et mode de communication"],V("mix"),"Tableau du marketing-mix à compléter.")+P0([V("prix"),V("canaux"),V("communication")].filter(Boolean).join("\n\n"))+
-   '<h4>3. Plan marketing et actions commerciales</h4>'+TT(["Type d'action","Période","Coût (FCFA)"],V("planMkt"),"Plan d'actions à compléter.")+P0(first("moyensMkt","force"));
-  h+='<h2>V. Étude technique (moyens de production et organisation)</h2>'+H("Les locaux","local")+'<h4>Le matériel</h4>'+P0(V("equipements"))+invTable+
+   '<h4>Budget</h4><p>Le budget détaillé figure au plan financier (partie 7). Programme d\'investissements :</p>'+invTable+'<h4>Cadre de suivi des résultats</h4><p>Voir le tableau 2 (partie 5).</p>';
+  h+='<h2>4. Étude de marché</h2><h4>4.1 Analyse du marché</h4>'+
+   '<h4>Hypothèses et méthodes de l\'étude de marché</h4>'+P_(first("methode","validation"))+'<h4>Approche générale du marché</h4>'+P_([V("approche"),V("secteur")].filter(Boolean).join("\n\n"))+
+   '<h4>Caractéristiques de la demande</h4>'+P_([V("demandeCar"),V("cible")].filter(Boolean).join("\n\n"))+'<h4>Caractéristiques de l\'offre</h4>'+P_(V("concurrence"))+
+   '<h4>Caractéristiques de l\'environnement</h4>'+P_([V("environnement"),V("opportunites")&&"Opportunités : "+V("opportunites"),V("menaces")&&"Menaces : "+V("menaces")].filter(Boolean).join("\n\n"))+
+   '<h4>Partenariats</h4>'+P_(V("partenaires"))+'<h4>Création d\'emplois</h4>'+P_([V("emplois"),persTot?"Le plan financier prévoit "+persTot+" emploi"+(persTot>1?"s":"")+" permanent"+(persTot>1?"s":"")+".":""].filter(Boolean).join("\n\n"))+(f.pers.length?persTable:"")+
+   '<h4>Chiffre d\'affaires</h4>'+(V("partMarche")?'<p>Part de marché visée : '+e("partMarche")+'.</p>':"")+caTable+P0(V("hypVentes"));
+  h+='<h4>4.2 Stratégie marketing, communication et politique commerciale</h4><h4>Choix des segments de clientèle</h4>'+P_(first("segments","cible"))+
+   '<h4>Marketing-mix (produit, prix, place, promotion)</h4>'+(V("identite")?P_(V("identite")):"")+TT(["Segment de clientèle","Produit proposé","Positionnement en termes de prix","Lieu de distribution","Style et mode de communication"],V("mix"),"Tableau du marketing-mix à compléter.")+P0([V("prix"),V("canaux"),V("communication")].filter(Boolean).join("\n\n"))+
+   '<h4>Plan marketing et actions commerciales</h4>'+TT(["Type d'action","Période","Coût (FCFA)"],V("planMkt"),"Plan d'actions à compléter.")+P0(first("moyensMkt","force"));
+  h+='<h2>5. Étude technique (moyens de production et organisation)</h2>'+H("Les locaux","local")+'<h4>Le matériel</h4>'+P0(V("equipements"))+invTable+
    '<h4>Les moyens humains</h4>'+persTable+P0([V("equipeCle"),V("recrutement")].filter(Boolean).join("\n\n"))+H("Les fournisseurs et sous-traitants","fournisseurs","appro")+(V("process")?'<h4>Processus de production</h4>'+P_(V("process")):"")+(V("qualite")?'<h4>Qualité, normes et autorisations</h4>'+P_(V("qualite")):"")+
    '<h4>Tableau 1 : calendrier prévisionnel de mise en œuvre</h4>'+TT(["Activité","Début","Fin","Responsable"],V("calendrier"))+
    '<h4>Tableau 2 : cadre de suivi</h4>'+TT(["Résultat attendu","Indicateur","Situation de départ","Cible","Source de vérification"],V("cadreSuivi"));
-  h+='<h2>VI. Étude des risques et hypothèses</h2><p>Synthèse des risques qui pèsent sur l\'entreprise et des moyens d\'en limiter l\'impact.</p>'+riskT;
-  h+='<h2>VII. Plan financier</h2><h4>Coût et plan de financement du projet</h4>'+coutTable+'<h4>Besoin en fonds de roulement</h4>'+bfrT+'<h4>Plan de financement à trois ans</h4>'+pfT+'<h4>Détail des amortissements</h4>'+amoT+
+  h+='<h2>6. Étude des risques et hypothèses</h2><p>Synthèse des risques qui pèsent sur l\'entreprise et des moyens d\'en limiter l\'impact.</p>'+riskT;
+  h+='<h2>7. Plan financier</h2><h4>Coût et plan de financement du projet</h4>'+coutTable+'<h4>Besoin en fonds de roulement</h4>'+bfrT+'<h4>Plan de financement à trois ans</h4>'+pfT+'<h4>Détail des amortissements</h4>'+amoT+
    '<h4>Compte de résultat prévisionnel sur 3 ans</h4>'+T(["En FCFA","Année 1","Année 2","Année 3"],crRows)+'<h4>Capacité d\'autofinancement</h4>'+caf6T+autoT+'<h4>Seuil de rentabilité économique</h4>'+seuilT+
    '<h4>Budget prévisionnel de trésorerie, première année (mois 1 à 6)</h4>'+trM(0,6)+'<h4>Budget prévisionnel de trésorerie, première année (mois 7 à 12)</h4>'+trM(6,12)+finNote+
    '<h4>Rentabilité de l\'investissement</h4>'+rentaHTML(c,false)+'<h4>Indicateurs clés</h4>'+kpi+'<h4>Annexe : états prévisionnels au format SYSCOHADA révisé</h4>'+crSysco(c)+bilanTable(c);
@@ -558,10 +572,10 @@ function canevasFSRP(){
  return h;
 }
 function dl(name,data,type){return exportFile(name,new Blob([data],{type}))}
-const fname=()=>(P.s.nom||P.name||"business-plan").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"business-plan";
+const fname=()=>(P.s.nom||P.name||"business-plan").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/[ŋŊ]/g,"n").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"business-plan";
 function wordHTMLBlob(){
  const css="body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1b1f33;line-height:1.5}.cover{background:#162055;color:#fff;padding:36pt;border-bottom:5pt solid #C9A84C}.cover h1{font-family:Georgia,serif;color:#fff;font-size:26pt;font-weight:normal}.cover p{color:#ffffff}.k{color:#C9A84C;font-size:9pt}h2{font-family:Georgia,serif;color:#162055;font-size:16pt;font-weight:normal;border-bottom:1.5pt solid #C9A84C;page-break-after:avoid}h4{color:#162055;font-size:11pt;margin:10pt 0 2pt}table{border-collapse:collapse;width:100%;font-size:9.5pt}th{background:#162055;color:#fff;padding:4pt 6pt;text-align:left}td{border-bottom:.5pt solid #ccc;padding:4pt 6pt}td.num,th.num{text-align:right}tr.tot td{font-weight:bold;border-top:1.5pt solid #162055}tr.sub td{font-weight:bold}td.neg{color:#b3261e}td.ref{font-weight:bold;color:#162055}td.cpt{color:#5d6280}.foot{font-size:8pt;color:#5d6280;border-top:.5pt solid #ccc;margin-top:20pt}";
- const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(P.s.nom||P.name)+'</title><style>'+css+'</style></head><body>'+docHTML().replace(/\n/g,"<br>")+'</body></html>';
+ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(P.s.nom||P.name)+'</title><style>'+css+'</style></head><body>'+printHTML().replace(/\n/g,"<br>")+'</body></html>';
  return new Blob(["﻿"+html],{type:"application/msword"});
 }
 const jsonExport=()=>{dl(fname()+".json",JSON.stringify({name:P.name,s:P.s,fin:P.fin},null,1),"application/json");toast("Sauvegarde téléchargée.")};
@@ -572,7 +586,8 @@ const LIBS={
  excel:["/espace-client-app/business-plan/vendor/exceljs.min.js","https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js","https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"],
  docx:["/espace-client-app/business-plan/vendor/docx.iife.min.js","https://cdn.jsdelivr.net/npm/docx@9.15.4/dist/index.iife.min.js","https://unpkg.com/docx@9.15.4/dist/index.iife.js"],
  pptx:["/espace-client-app/business-plan/vendor/pptxgen.bundle.js","https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js"],
- pdf:["/espace-client-app/business-plan/vendor/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.12.1/dist/html2pdf.bundle.min.js"],
+ pdf:["/espace-client-app/business-plan/vendor/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"],
+ pdfdoc:["/espace-client-app/business-plan/document-pdf.js?v=1"],
  zip:["/espace-client-app/business-plan/vendor/jszip.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"],
  pdfjs:["/espace-client-app/business-plan/vendor/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"],
  mammoth:["/espace-client-app/business-plan/vendor/mammoth.browser.min.js","https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js"]};
@@ -723,7 +738,7 @@ async function buildDocx(){
  let D;try{D=await loadLib("docx","docx")}catch(e){return null}
  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,ShadingType,HeadingLevel,Footer,PageNumber,LevelFormat,PageBreak,TableLayoutType}=D;
  const NAVY="162055",GOLD="C9A84C",MUTE="5D6280",RED="B3261E";
- const box=document.createElement("div");box.innerHTML=docHTML();
+ const box=document.createElement("div");box.innerHTML=printHTML();
  const out=[];const W=9638; /* largeur utile A4, marges 2 cm, en twips */
  const none={style:BorderStyle.NONE,size:0,color:"FFFFFF"};
  const runs=(el,base={})=>{const r=[];el.childNodes.forEach(n=>{if(n.nodeType==3){const parts=n.textContent.split("\n");parts.forEach((t,i)=>{if(i)r.push(new TextRun({break:1}));if(t)r.push(new TextRun(Object.assign({text:t},base)))})}else if(n.nodeType==1){const b=Object.assign({},base);if(/^(B|STRONG)$/.test(n.tagName))b.bold=true;if(/^(I|EM)$/.test(n.tagName))b.italics=true;r.push(...runs(n,b))}});return r};
@@ -752,7 +767,7 @@ async function buildDocx(){
     out.push(new Paragraph({spacing:{before:400},children:[new TextRun({text:"Dossier élaboré avec la plateforme Business Plan en ligne de Cogesto Consulting",italics:true,size:18,color:MUTE})]}));
     out.push(new Paragraph({children:[new PageBreak()]}));
    }
-   else if(tg=="H2")out.push(new Paragraph({heading:HeadingLevel.HEADING_1,pageBreakBefore:(/^\d+\. /.test(n.textContent)&&!/^1\. /.test(n.textContent))||/^(II|III|IV|V|VI|VII)\. /.test(n.textContent)||/^Étape [2-4]\./.test(n.textContent),children:[new TextRun(n.textContent)]}));
+   else if(tg=="H2")out.push(new Paragraph({heading:HeadingLevel.HEADING_1,pageBreakBefore:(/^\d+\. /.test(n.textContent)&&!/^1\. /.test(n.textContent)),children:[new TextRun(n.textContent)]}));
    else if(tg=="H4")out.push(new Paragraph({heading:HeadingLevel.HEADING_2,children:[new TextRun(n.textContent)]}));
    else if(tg=="P")out.push(new Paragraph({spacing:{after:120},children:runs(n)}));
    else if(tg=="UL"||tg=="OL")n.querySelectorAll(":scope>li").forEach(li=>out.push(new Paragraph({numbering:{reference:tg=="OL"?"num":"bul",level:0},spacing:{after:60},children:runs(li)})));
@@ -803,7 +818,7 @@ document.getElementById("bW").onclick=()=>get("word");document.getElementById("b
  const page='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(nm)+' · Business plan</title>'+
   '<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>'+
   '<header class="bar"><div class="in"><b>'+esc(nm)+'<small>Business plan · Cogesto Consulting</small></b><button id="bW" type="button">Exporter vers Word</button><button id="bX" type="button">Exporter vers Excel</button><button id="bP" class="o" type="button">Imprimer / PDF</button></div></header>'+
-  '<main class="sheet"><article class="doc">'+docHTML()+'</article></main><script>'+js+'<\/script></body></html>';
+  '<main class="sheet"><article class="doc">'+printHTML()+'</article></main><script>'+js+'<\/script></body></html>';
  dlBlob(fn+".html",new Blob([page],{type:"text/html"}));toast("Business plan HTML téléchargé.");
 })}
 
@@ -811,7 +826,7 @@ document.getElementById("bW").onclick=()=>get("word");document.getElementById("b
 function setPath(p,v){const k=p.split(".");let o=P.fin;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
 document.addEventListener("input",e=>{
  const t=e.target;
- if(t.dataset.s){P.s[t.dataset.s]=t.value;if(t.dataset.s=="nom"&&t.value.trim()){P.name=t.value.trim();updateHead()}if(t.dataset.s=="format"){syncSecs();renderSteps();if(P.fin.guide){render();const q=$("#f_format");if(q)q.focus()}toast(isFSRP()?"Format FSRP-SN activé : une étape « Fiche FSRP-SN » et une étape « Marché, marketing, technique et risques » s'ajoutent.":"Format standard Cogesto.")}saveSoon()}
+ if(t.dataset.s){P.s[t.dataset.s]=t.value;if(t.dataset.s=="nom"&&t.value.trim()){P.name=t.value.trim();updateHead()}if(t.dataset.s=="format"){syncSecs();renderSteps();if(P.fin.guide){render();const q=$("#f_format");if(q)q.focus()}toast(isFSRP()?"Format FSRP-SN activé : une partie « Fiche FSRP-SN » et une partie « Marché, marketing, technique et risques » s'ajoutent.":"Format standard Cogesto.")}saveSoon()}
  else if(t.dataset.p){setPath(t.dataset.p,t.type=="number"?(t.value===""?"":num(t.value)):t.value);finResults();saveSoon()}
 });
 document.addEventListener("click",e=>{
@@ -1003,7 +1018,7 @@ function aliases(){
   titreSP:"titre du sous projet",chaine:"chaine de valeur filiere|chaine de valeur prioritaire|chaine de valeur",promoteur:"nom et prenom du promoteur|promoteur s|promoteur",contact:"telephone adresse mail|telephone e mail|telephone",lieu:"localisation geographique|localisation",
   region:"region",departement:"departement",commune:"commune",village:"village",gps:"coordonnees geographiques",categorie:"categorie de promoteur",genre:"genre du porteur du sous projet|genre du porteur",age:"age du porteur du sous projet|age du porteur",
   docsAdmin:"documents administratifs fournis",agroeco:"fiche de progres agroecologique jointe|fiche progres agroecologique jointe",foncier:"attestation de detention fonciere jointe|attestation detention foncier jointe",forme:"statut juridique|forme juridique",profil:"profil",nom:"raison sociale du promoteur|raison sociale|nom de l entreprise",
-  dateCreation:"date de creation",experience:"experience",representant:"representant legal nom et fonction|nom et prenom du representant legal",responsable:"responsable du sous projet nom et fonction|nom prenom du responsable du projet",adresse:"adresse",zoneProd:"zone de production",formationEnv:"formation et encadrement envisages",dateDemarrage:"date de demarrage",demande:"votre demande|besoin financier"};
+  dateCreation:"date de creation",experience:"experience",representant:"representant legal nom et fonction|nom et prenom du representant legal",responsable:"responsable du sous projet nom et fonction|nom prenom du responsable du projet",adresse:"adresse",zoneProd:"zone de production",formationEnv:"formation et encadrement envisages",dateDemarrage:"date de demarrage",demande:"votre demande|besoin financier",maturite:"stade de l offre",validation:"validation de la demande"};
  Object.keys(A).forEach(k=>A[k].split("|").forEach(a=>{ALIAS[a]=k}));
  return ALIAS;
 }
@@ -1159,7 +1174,7 @@ function finSummary(f){if(!f)return [];const L=[];
 function reviewImport(res,target,fileName){
  const old=document.getElementById("impRev");if(old)old.remove();
  const got=res.s||{};let fmt=got.format||(target&&target.s.format)||"";
- if(!res.exact&&fmt!=FMT_FM&&fmt!=FMT_FP&&ALL_SECTIONS.some(sec=>sec.fsrp&&sec.f.some(x=>got[x[0]]))){fmt=FMT_FM;got.format=FMT_FM;res.src.format="texte";res.notes.push("Le fichier contient des rubriques propres au canevas FSRP-SN : le business plan passera au format FSRP-SN (moyenne ou grande taille). Décochez « Format du business plan » pour garder le format actuel ; vous pourrez aussi en changer à l'étape 1.")}
+ if(!res.exact&&fmt!=FMT_FM&&fmt!=FMT_FP&&ALL_SECTIONS.some(sec=>sec.fsrp&&sec.f.some(x=>got[x[0]]))){fmt=FMT_FM;got.format=FMT_FM;res.src.format="texte";res.notes.push("Le fichier contient des rubriques propres au canevas FSRP-SN : le business plan passera au format FSRP-SN (moyenne ou grande taille). Décochez « Format du business plan » pour garder le format actuel ; vous pourrez aussi en changer dans la première partie.")}
  const fsrp=fmt==FMT_FM||fmt==FMT_FP;
  const secs=ALL_SECTIONS.filter(x=>x.f&&(!x.fsrp||fsrp));
  let rows="",empty=[],nb=0;
@@ -1311,14 +1326,13 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("#viewer"))closeVi
 
 /* ---------- Export PDF en fichier ---------- */
 async function pdfExport(btn){await busy(btn,async(dlBlob)=>{
- let H;try{H=await loadLib("pdf","html2pdf")}catch(e){toast("Téléchargement PDF indisponible : utilisez « Imprimer » puis « Enregistrer au format PDF ».");return}
- const holder=document.createElement("div");holder.style.cssText="position:fixed;left:-12000px;top:0;width:760px;background:#fff";
- const box=document.createElement("div");box.className="doc";box.innerHTML=docHTML();holder.appendChild(box);document.body.appendChild(holder);
- box.querySelectorAll("h2").forEach(h=>{if(/^Sommaire/.test(h.textContent)||(/^\d+\. /.test(h.textContent)&&!/^1\. /.test(h.textContent))||/^(II|III|IV|V|VI|VII)\. /.test(h.textContent)||/^(Étape|Fiche de présentation)/.test(h.textContent))h.classList.add("pb")});
  try{
-  const blob=await H().set({margin:[12,12,14,12],image:{type:"jpeg",quality:0.85},html2canvas:{scale:1.6,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],before:".pb",avoid:["p","li","tr","h4",".cover"]}}).from(box).toPdf().get("pdf").then(pdf=>{try{pdf.setProperties({title:(P.s.nom||P.name)+" · Business plan",author:"Cogesto Consulting",creator:"Cogesto Consulting",keywords:bpPayload()})}catch(e){}return pdf.output("blob")});
-  dlBlob(fname()+".pdf",blob);toast("PDF téléchargé.");
- }finally{holder.remove()}
+  const [L,make]=await Promise.all([loadLib("pdf","jspdf"),loadLib("pdfdoc","BP_PDF")]);
+  const box=document.createElement("div");box.innerHTML=printHTML();
+  const nom=String(P.s.nom||P.name||"Business plan").trim();
+  const blob=await make(box,{jsPDF:L.jsPDF,nom,props:{title:/^business plan/i.test(nom)?nom:nom+" \u00B7 Business plan",author:"Cogesto Consulting",creator:"Cogesto Consulting",keywords:bpPayload()}});
+  dlBlob(fname()+".pdf",blob);toast("PDF t\u00E9l\u00E9charg\u00E9.");
+ }catch(e){console.error(e);toast(/dossier a chang\u00E9/.test(e&&e.message)?e.message:"Le PDF n'a pas pu \u00EAtre pr\u00E9par\u00E9. V\u00E9rifiez votre connexion, puis r\u00E9essayez.")}
 })}
 
 /* ---------- Démarrage ---------- */
