@@ -30,7 +30,7 @@ function docFin(){
 }
 function guideIntro(){
  const g=guide();
- return '<div class="guide"><h3>Est-ce le bon modèle ? ('+g.nom+')</h3><p>'+esc(g.regle)+'</p><h3>Comment remplir ce dossier</h3><ul>'+g.how.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
+ return '<div class="guide"><h3>Est-ce le bon modèle&nbsp;? ('+GUICHET[fmtOf()]+')</h3><p>'+esc(g.regle)+'</p><h3>Comment remplir ce dossier</h3><ul>'+g.how.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
 }
 function guideField(x){
  const [id,l,t]=x,q=t=="area"&&guide().f[id];if(!q)return "";

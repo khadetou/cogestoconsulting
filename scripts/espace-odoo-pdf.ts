@@ -35,6 +35,11 @@ const DOC_LABEL={maturite:"Stade de l'offre",validation:"Validation de la demand
 const docLabel=x=>DOC_LABEL[x[0]]||x[1];
 const finFilled=f=>!!((f.inv||[]).some(r=>num(r.m))||num(f.ca1)||num(f.apport)||num(f.subv)||num(f.emp)||(f.ext||[]).some(r=>num(r.m))||(f.pers||[]).some(r=>num(r.s)));
 const secFilled=x=>x.id=="finances"?finFilled(P.fin):(x.f||[]).some(k=>k[0]!="format"&&String(P.s[k[0]]||"").trim());
+/* Les deux formats FSRP portent le nom de leur guichet. Les valeurs enregistrées dans les plans (FMT_FP, FMT_FM) ne changent pas. */
+const GUICHET={[FMT_FP]:"Guichet 1 : Entreprise individuelle ou TPE",[FMT_FM]:"Guichet 2 : PME"};
+const fmtLabel=o=>GUICHET[o]?"FSRP · "+GUICHET[o]:o;
+/* Au-delà de 28,5 millions FCFA, le sous-projet relève du Guichet 3 */
+const guichetDoc=cout=>(fmtOf()==FMT_FM&&cout>28500000?"Guichet 3 : PME":GUICHET[fmtOf()]).toUpperCase();
 /* L'aperçu signale ce qui reste « À compléter » ; les fichiers téléchargés ne l'impriment pas */
 function printHTML(){
  const h=docHTML();if(!isFSRP()||guided())return h;
@@ -145,6 +150,28 @@ export function pdfJs(source: string) {
   on(
     "saisis dans les étapes précédentes",
     "saisis dans les parties précédentes"
+  )
+
+  // The FSRP formats are named after their "guichet"
+  on(
+    '"select",["",FMT_STD,FMT_FM,FMT_FP]]',
+    '"select",["",FMT_STD,FMT_FP,FMT_FM]]'
+  )
+  on(
+    `value="'+esc(o)+'">'+(o||"Choisir…")+'</option>'`,
+    `value="'+esc(o)+'">'+(fmtLabel(o)||"Choisir…")+'</option>'`
+  )
+  on(
+    '(small?"SOUS-PROJET DE PETITE TAILLE":"SOUS-PROJET DE MOYENNE OU GRANDE TAILLE")',
+    "guichetDoc(cout)"
+  )
+  on(
+    "passera au format FSRP-SN (moyenne ou grande taille).",
+    "passera au format « FSRP · Guichet 2 : PME »."
+  )
+  on(
+    `esc(String(v).slice(0,220))+(String(v).length>220`,
+    `esc(fmtLabel(String(v)).slice(0,220))+(String(v).length>220`
   )
 
   // What is printed

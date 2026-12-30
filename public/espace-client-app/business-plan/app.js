@@ -5,7 +5,7 @@ const FMT_STD="Standard Cogesto (SYSCOHADA)",FMT_FM="FSRP-SN · sous-projet de m
 const ALL_SECTIONS=[
  {id:"projet",t:"Le projet et le promoteur",lead:"Qui porte le projet, de quoi il s'agit et où vous voulez aller.",
   tip:"Le banquier lit d'abord cette partie : il veut savoir à qui il prête. Parlez de vous sans fausse modestie. Vos années de métier, ce que vous avez déjà réussi, pourquoi c'est vous qui portez ce projet.",
-  f:[["format","Format du business plan","select",["",FMT_STD,FMT_FM,FMT_FP]],["nom","Nom de l'entreprise ou du projet","text"],["promoteur","Promoteur(s)","text","Nom et prénom, fonction"],["contact","Téléphone et e-mail","text"],["lieu","Localisation","text","Ville, quartier"],["forme","Forme juridique","select",FORMES],["stade","Stade du projet","select",["","Idée","En création","Démarrage (moins de 2 ans)","Développement / extension"]],["activite","Description de l'activité","area","En quelques phrases : que faites-vous, pour qui, comment ?",1],["origine","Genèse du projet et parcours du promoteur","area","D'où vient l'idée ? Quelles expériences et compétences vous y préparent ?",1],["mission","Mission et vision","area","Ce que l'entreprise veut apporter et ce qu'elle veut devenir dans 5 ans."],["objectifs","Objectifs à 3 ans","area","Chiffre d'affaires visé, emplois créés, zones couvertes, étapes clés."]]},
+  f:[["format","Format du business plan","select",["",FMT_STD,FMT_FP,FMT_FM]],["nom","Nom de l'entreprise ou du projet","text"],["promoteur","Promoteur(s)","text","Nom et prénom, fonction"],["contact","Téléphone et e-mail","text"],["lieu","Localisation","text","Ville, quartier"],["forme","Forme juridique","select",FORMES],["stade","Stade du projet","select",["","Idée","En création","Démarrage (moins de 2 ans)","Développement / extension"]],["activite","Description de l'activité","area","En quelques phrases : que faites-vous, pour qui, comment ?",1],["origine","Genèse du projet et parcours du promoteur","area","D'où vient l'idée ? Quelles expériences et compétences vous y préparent ?",1],["mission","Mission et vision","area","Ce que l'entreprise veut apporter et ce qu'elle veut devenir dans 5 ans."],["objectifs","Objectifs à 3 ans","area","Chiffre d'affaires visé, emplois créés, zones couvertes, étapes clés."]]},
  {id:"offre",t:"Produits et services",lead:"Ce que vous vendez et pourquoi les clients le choisiront.",
   tip:"Décrivez ce que le client achète vraiment. Une gérante de restaurant n'achète pas seulement un poulet : elle achète une heure gagnée chaque matin. Le prix, lui, doit couvrir vos coûts et rester cohérent avec ce que le client paie déjà ailleurs.",
   f:[["produits","Produits ou services proposés","area","Gamme, conditionnements, formules.",1],["probleme","Le besoin auquel vous répondez","area","Quel problème réglez-vous pour vos clients ?"],["valeur","Votre différence","area","Qualité, prix, proximité, délai, innovation… ce qui vous distingue."],["prix","Prix de vente et logique de fixation","area","Prix unitaires, marges, comparaison avec la concurrence."],["maturite","Où en est l'offre ?","select",["","Idée ou prototype","Testée auprès de clients","Déjà commercialisée"]]]},
@@ -200,7 +200,7 @@ function renderSteps(){
 function field(x){
  const ask=guided()?guideField(x):"";if(ask)return ask;
  const [id,l,t,h,full]=x,v=P.s[id]||"";let c;
- if(t=="select")c='<select id="f_'+id+'" data-s="'+id+'">'+h.map(o=>'<option'+(o==v?" selected":"")+' value="'+esc(o)+'">'+(o||"Choisir…")+'</option>').join("")+'</select>';
+ if(t=="select")c='<select id="f_'+id+'" data-s="'+id+'">'+h.map(o=>'<option'+(o==v?" selected":"")+' value="'+esc(o)+'">'+(fmtLabel(o)||"Choisir…")+'</option>').join("")+'</select>';
  else if(t=="area")c='<textarea id="f_'+id+'" data-s="'+id+'" rows="4">'+esc(v)+'</textarea>';
  else c='<input type="text" id="f_'+id+'" data-s="'+id+'" value="'+esc(v)+'">';
  const hint=t=="select"?"":(h?'<span class="h">'+h+'</span>':"");
@@ -328,6 +328,11 @@ const DOC_LABEL={maturite:"Stade de l'offre",validation:"Validation de la demand
 const docLabel=x=>DOC_LABEL[x[0]]||x[1];
 const finFilled=f=>!!((f.inv||[]).some(r=>num(r.m))||num(f.ca1)||num(f.apport)||num(f.subv)||num(f.emp)||(f.ext||[]).some(r=>num(r.m))||(f.pers||[]).some(r=>num(r.s)));
 const secFilled=x=>x.id=="finances"?finFilled(P.fin):(x.f||[]).some(k=>k[0]!="format"&&String(P.s[k[0]]||"").trim());
+/* Les deux formats FSRP portent le nom de leur guichet. Les valeurs enregistr\u00E9es dans les plans (FMT_FP, FMT_FM) ne changent pas. */
+const GUICHET={[FMT_FP]:"Guichet 1 : Entreprise individuelle ou TPE",[FMT_FM]:"Guichet 2 : PME"};
+const fmtLabel=o=>GUICHET[o]?"FSRP \u00B7 "+GUICHET[o]:o;
+/* Au-del\u00E0 de 28,5 millions FCFA, le sous-projet rel\u00E8ve du Guichet 3 */
+const guichetDoc=cout=>(fmtOf()==FMT_FM&&cout>28500000?"Guichet 3 : PME":GUICHET[fmtOf()]).toUpperCase();
 /* L'aper\u00E7u signale ce qui reste \u00AB \u00C0 compl\u00E9ter \u00BB ; les fichiers t\u00E9l\u00E9charg\u00E9s ne l'impriment pas */
 function printHTML(){
  const h=docHTML();if(!isFSRP()||guided())return h;
@@ -369,7 +374,7 @@ function docFin(){
 }
 function guideIntro(){
  const g=guide();
- return '<div class="guide"><h3>Est-ce le bon mod\u00E8le ? ('+g.nom+')</h3><p>'+esc(g.regle)+'</p><h3>Comment remplir ce dossier</h3><ul>'+g.how.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
+ return '<div class="guide"><h3>Est-ce le bon mod\u00E8le&nbsp;? ('+GUICHET[fmtOf()]+')</h3><p>'+esc(g.regle)+'</p><h3>Comment remplir ce dossier</h3><ul>'+g.how.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>';
 }
 function guideField(x){
  const [id,l,t]=x,q=t=="area"&&guide().f[id];if(!q)return "";
@@ -512,7 +517,7 @@ function canevasFSRP(){
  const risks=[["Risques liés à l'environnement général","r_env","s_env"],["Risques liés au marché","r_mar","s_mar"],["Risques liés aux outils opérationnels (matériel, informatique)","r_out","s_out"],["Risques liés aux personnes","r_pers","s_pers"],["Risques liés aux tiers","r_tiers","s_tiers"],["Autres risques","r_autre","s_autre"]];
  const riskT='<div class="scroll"><table><thead><tr><th>Nature du risque</th><th>Description des risques</th><th>Stratégie de traitement</th></tr></thead><tbody>'+risks.map(r=>'<tr><td class="ref">'+r[0]+'</td><td>'+(e(r[1])||(r[1]=="r_autre"?e("risques"):"")||"–")+'</td><td>'+(e(r[2])||"–")+'</td></tr>').join("")+'</tbody></table></div>';
  const titre=e("titreSP")||esc(s.nom||P.name);
- let h='<div class="cover"><div class="k">PLAN D\'AFFAIRES · FSRP-SN · '+(small?"SOUS-PROJET DE PETITE TAILLE":"SOUS-PROJET DE MOYENNE OU GRANDE TAILLE")+'</div><h1>'+titre+'</h1>'+(s.nom&&V("titreSP")?'<p>'+esc(s.nom)+'</p>':"")+(s.promoteur?'<p>'+esc(s.promoteur)+'</p>':"")+(lieu?'<p>'+lieu+'</p>':"")+(s.contact?'<p>'+esc(s.contact)+'</p>':"")+'<p style="margin-top:18px;color:#C9A84C">'+date+'</p></div>';
+ let h='<div class="cover"><div class="k">PLAN D\'AFFAIRES · FSRP-SN · '+guichetDoc(cout)+'</div><h1>'+titre+'</h1>'+(s.nom&&V("titreSP")?'<p>'+esc(s.nom)+'</p>':"")+(s.promoteur?'<p>'+esc(s.promoteur)+'</p>':"")+(lieu?'<p>'+lieu+'</p>':"")+(s.contact?'<p>'+esc(s.contact)+'</p>':"")+'<p style="margin-top:18px;color:#C9A84C">'+date+'</p></div>';
  const ficheRows=[["Titre du sous-projet",titre],["Chaîne de valeur / filière",e("chaine")],["Nom et prénom du promoteur",esc(s.promoteur||"")],["Téléphone / adresse e-mail",esc(s.contact||"")],["Localisation géographique",lieu],["Coordonnées géographiques",e("gps")],["Catégorie de promoteur",e("categorie")],["Genre du porteur du sous-projet",e("genre")],["Âge du porteur du sous-projet",e("age")],["Documents administratifs fournis",e("docsAdmin")],["Fiche de progrès agroécologique jointe",e("agroeco")],["Attestation de détention foncière jointe",e("foncier")],["Aspects innovants du sous-projet",esc(first("innovation","valeur"))],["Description du sous-projet (objet, solution apportée, innovation)",esc(first("activitesSP","activite"))],["Effets sur l'économie (emploi, taxes, marché)",esc(first("impactSocEco"))],["Indicateurs financiers (VAN, TRI…)",esc(vanTri)],["Indicateurs économiques (productivité, rentabilité, compétitivité)",esc(ecoTxt)],["Durabilité (viabilité)",e("durabilite")],["Risques et impacts environnementaux et sociaux, mesures de gestion",esc(first("impactEnv","r_env"))],["Coût total",F(cout)],["Apport du promoteur",F(apport)],["Subvention",F(subv)],["Crédit",F(emp)]];
  if(small){
   h+='<h2>Sommaire</h2><ol class="toc"><li>Fiche de présentation du sous-projet</li><li>Étude de marché</li><li>Étude technique</li><li>Étude financière</li><li>Récapitulatif du plan d\'affaires</li></ol>';
@@ -1174,12 +1179,12 @@ function finSummary(f){if(!f)return [];const L=[];
 function reviewImport(res,target,fileName){
  const old=document.getElementById("impRev");if(old)old.remove();
  const got=res.s||{};let fmt=got.format||(target&&target.s.format)||"";
- if(!res.exact&&fmt!=FMT_FM&&fmt!=FMT_FP&&ALL_SECTIONS.some(sec=>sec.fsrp&&sec.f.some(x=>got[x[0]]))){fmt=FMT_FM;got.format=FMT_FM;res.src.format="texte";res.notes.push("Le fichier contient des rubriques propres au canevas FSRP-SN : le business plan passera au format FSRP-SN (moyenne ou grande taille). Décochez « Format du business plan » pour garder le format actuel ; vous pourrez aussi en changer dans la première partie.")}
+ if(!res.exact&&fmt!=FMT_FM&&fmt!=FMT_FP&&ALL_SECTIONS.some(sec=>sec.fsrp&&sec.f.some(x=>got[x[0]]))){fmt=FMT_FM;got.format=FMT_FM;res.src.format="texte";res.notes.push("Le fichier contient des rubriques propres au canevas FSRP-SN : le business plan passera au format « FSRP · Guichet 2 : PME ». Décochez « Format du business plan » pour garder le format actuel ; vous pourrez aussi en changer dans la première partie.")}
  const fsrp=fmt==FMT_FM||fmt==FMT_FP;
  const secs=ALL_SECTIONS.filter(x=>x.f&&(!x.fsrp||fsrp));
  let rows="",empty=[],nb=0;
  secs.forEach(sec=>{let part="";sec.f.forEach(x=>{const k=x[0],v=got[k];
-  if(v){nb++;const cur=target&&String(target.s[k]||"").trim();part+='<li><label class="chk"><input type="checkbox" data-k="'+k+'" checked> <span><b>'+esc(x[1])+'</b>'+(res.src[k]=="texte"&&res.exact?' <span class="tag">modifié dans le fichier</span>':"")+(cur&&cur!=v?' <span class="tag warn">remplace le texte actuel</span>':"")+'<br><span class="small">'+esc(String(v).slice(0,220))+(String(v).length>220?"…":"")+'</span></span></label></li>'}
+  if(v){nb++;const cur=target&&String(target.s[k]||"").trim();part+='<li><label class="chk"><input type="checkbox" data-k="'+k+'" checked> <span><b>'+esc(x[1])+'</b>'+(res.src[k]=="texte"&&res.exact?' <span class="tag">modifié dans le fichier</span>':"")+(cur&&cur!=v?' <span class="tag warn">remplace le texte actuel</span>':"")+'<br><span class="small">'+esc(fmtLabel(String(v)).slice(0,220))+(String(v).length>220?"…":"")+'</span></span></label></li>'}
   else if(!(target&&String(target.s[k]||"").trim()))empty.push(x[1])});
   if(part)rows+='<h4>'+esc(sec.t)+'</h4><ul class="plain">'+part+'</ul>'});
  const fs=finSummary(res.fin);

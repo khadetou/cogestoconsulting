@@ -190,13 +190,11 @@
 
   window.BP_GUIDES = {
     tpe: {
-      nom: "TPE",
-      regle: "Oui, si votre projet coûte 5,7 millions FCFA ou moins et si les ventes de votre entreprise ne dépassent pas 100 millions FCFA par an. Sinon, choisissez « sous-projet de moyenne ou grande taille » dans la case Format ci-dessous : vos réponses sont gardées.",
+      regle: "Oui, si votre projet coûte 5,7 millions FCFA ou moins et si les ventes de votre entreprise ne dépassent pas 100 millions FCFA par an. Sinon, choisissez « Guichet 2 : PME » dans la case Format ci-dessous : vos réponses sont gardées.",
       how, f: tpe
     },
     pme: {
-      nom: "PME",
-      regle: "Oui, si votre projet coûte plus de 5,7 millions FCFA, ou si les ventes de votre entreprise dépassent 100 millions FCFA par an. Sinon, choisissez « sous-projet de petite taille » dans la case Format ci-dessous : vos réponses sont gardées. Si votre projet coûte plus de 28,5 millions FCFA, dites-le à l'équipe avant de remplir.",
+      regle: "Oui, si votre projet coûte plus de 5,7 millions FCFA, ou si les ventes de votre entreprise dépassent 100 millions FCFA par an. Sinon, choisissez « Guichet 1 : Entreprise individuelle ou TPE » dans la case Format ci-dessous : vos réponses sont gardées. Si votre projet coûte plus de 28,5 millions FCFA, il relève du Guichet 3 : dites-le à l'équipe avant de remplir.",
       how, f: pme
     }
   };
