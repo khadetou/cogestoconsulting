@@ -46,6 +46,7 @@
         if (c.contains("cover")) {
           out.cover = [...n.children].map(k => ({ t: tidy(k.textContent).trim(), kind: k.classList.contains("k") ? "k" : k.tagName === "H1" ? "h1" : k.style.color ? "date" : "p" })).filter(k => k.t)
         } else if (tag === "H2" && /^Sommaire$/.test(n.textContent.trim())) continue
+        else if (c.contains("toc0")) out.toc.push({ no: "", t: tidy(n.textContent).trim() })
         else if (c.contains("toc")) [...n.children].forEach((li, i) => out.toc.push({ no: i + 1 + ".", t: tidy(li.textContent).trim() }))
         else if (tag === "H1" || tag === "H2") out.blocks.push({ k: "h2", t: tidy(n.textContent).trim() })
         else if (tag === "H3" || tag === "H4") out.blocks.push({ k: "h4", t: tidy(n.textContent).trim() })
@@ -294,10 +295,14 @@
     const tocPage = page, TS = { s: 10.5 }, TL = 5.6, TW = (CW - 8) / 2
     if (toc.length) {
       title({ L: wrap([{ t: "Sommaire" }], HB, CW) })
-      const half = Math.ceil(toc.length / 2), at = [y, y]
-      toc.forEach((e, i) => {
+      const place = (e, x, w) => { e.x = x; e.w = w; e.y = y }
+      /* une partie sans numéro (la fiche) : seule sur la première ligne */
+      const alone = toc.filter(e => !e.no), rest = toc.filter(e => e.no)
+      alone.forEach(e => { place(e, ML, CW); e.L = wrap([{ t: e.t }], TS, CW - 2); drawText(e.L, TS, TL, ML + 1.6, INK); y += 1.6 })
+      const half = Math.ceil(rest.length / 2), at = [y, y]
+      rest.forEach((e, i) => {
         const c = i < half ? 0 : 1, x = ML + c * (TW + 8)
-        e.x = x; e.y = at[c]; e.L = wrap([{ t: e.t }], TS, TW - 8)
+        place(e, x, TW); e.y = at[c]; e.L = wrap([{ t: e.t }], TS, TW - 8)
         put(TS, false, e.no, x + 6 - width(TS, false, e.no), e.y + TL * 0.72, INK)
         e.L.forEach((l, j) => drawLine(l, TS, x + 7.6, e.y + j * TL + TL * 0.72, INK))
         at[c] += e.L.length * TL + 0.9
@@ -328,8 +333,8 @@
       pdf.setPage(tocPage)
       toc.forEach(e => {
         const at = seen.find(s => norm(s.t) === norm(e.no + " " + e.t))
-        pdf.link(e.x, e.y - 0.5, TW, e.L.length * TL + 1, { pageNumber: at.page })
-        try { pdf.outline.add(null, (e.no + " " + e.t).replace(/\u00a0/g, " "), { pageNumber: at.page }) } catch { /* sans signets */ }
+        pdf.link(e.x, e.y - 0.5, e.w, e.L.length * TL + 1, { pageNumber: at.page })
+        try { pdf.outline.add(null, (e.no + " " + e.t).replace(/\u00a0/g, " ").trim(), { pageNumber: at.page }) } catch { /* sans signets */ }
       })
     }
     const total = pdf.getNumberOfPages(), kind = /AFFAIRES/i.test((cover.find(c => c.kind === "k") || { t: "" }).t) ? "Plan d'affaires" : "Business plan"

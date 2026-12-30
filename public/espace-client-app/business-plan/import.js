@@ -571,8 +571,9 @@
   function recoud(blocs) {
     const chiffre = x => /^[-–(]?\s*\d[\d\s.,]*\)?\s*(%|f ?cfa)?$/i.test(String(x).trim()), R = [];
     blocs.forEach((b, i) => {
-      /* sommaire en colonnes, sans numéros de page */
-      if (b.t === "tbl" && i && blocs[i - 1].t === "p" && /^(sommaire|table des matieres)$/.test(norm(blocs[i - 1].text))) { const c = b.rows.flat().filter(Boolean); if (c.filter(x => /^(\d{1,2}|[IVX]+)\s*[.)]/.test(x)).length >= c.length * .6) return }
+      /* sommaire en colonnes, sans numéros de page ; la fiche, sans numéro, peut le précéder seule sur sa ligne */
+      const titreSom = n => (blocs[n] || {}).t === "p" && /^(sommaire|table des matieres)$/.test(norm(blocs[n].text));
+      if (b.t === "tbl" && (titreSom(i - 1) || titreSom(i - 2) && blocs[i - 1].t === "p" && /^fiche de presentation/.test(norm(blocs[i - 1].text)))) { const c = b.rows.flat().filter(Boolean); if (c.filter(x => /^(\d{1,2}|[IVX]+)\s*[.)]/.test(x)).length >= c.length * .6) return }
       const a = R[R.length - 1], na = a && a.t === "tbl" && a.rows[0].length;
       /* ligne du milieu restée hors cadre : un intitulé suivi d'un montant par colonne */
       if (na > 2 && b.t === "p" && !b.h && (blocs[i + 1] || {}).t === "tbl") { const m = b.text.match(/^(\D*[a-zà-ÿ)] )((?:-?\d{1,3}(?: \d{3})* ?)+)$/i), v = m && m[2].match(/-?\d{1,3}(?: \d{3})+|-?\d+/g); if (v && v.length === na - 1 && !a.rows[0].some(chiffre)) return a.rows.push([m[1].trim(), ...v]) }

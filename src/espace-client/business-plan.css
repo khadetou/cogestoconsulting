@@ -1075,8 +1075,8 @@
   column-gap: 30px;
 }
 
-.ec-plan .doc .toc2 p {
-  margin: 3px 0;
+.ec-plan .doc .toc0 {
+  margin: 0 0 4px;
 }
 
 .ec-plan .doc .todo {

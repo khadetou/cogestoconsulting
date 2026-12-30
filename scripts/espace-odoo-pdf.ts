@@ -12,6 +12,7 @@
  *
  * The two FSRP documents carry plain numbered titles like the standard one:
  * no "Étape 1", "Point 1" or roman numerals, and the same table of contents.
+ * The "Fiche de présentation" of the small one has no number.
  */
 import { swap } from "./espace-odoo-guide"
 
@@ -95,9 +96,13 @@ function plainTitles(source: string) {
         .map((p) => `<li>${p}</li>`)
         .join("")}</ol>`
   )
-  // TPE
-  on(/<h2>Fiche de présentation/g, 1, () => "<h2>1. Fiche de présentation")
-  on(/<h2>Étape (\d)\. /g, 4, (m) => `<h2>${Number(m[1]) + 1}. `)
+  // TPE: the "fiche" comes first and has no number, the parts are 1 to 4
+  on(
+    /<ol class="toc"><li>(Fiche de présentation du sous-projet)<\/li>/g,
+    1,
+    (m) => `<p class="toc0">${m[1]}</p><ol class="toc">`
+  )
+  on(/<h2>Étape (\d)\. /g, 4, (m) => `<h2>${m[1]}. `)
   on(/<h4>Point \d\. /g, 11, () => "<h4>")
   // PME
   on(/<h2>([IVX]+)\. /g, 7, (m) => `<h2>${roman[m[1]]}. `)
@@ -125,7 +130,7 @@ export function pdfJs(source: string) {
   js = js.slice(0, from) + PDF_EXPORT + js.slice(to)
   on(
     ' pdf:["/espace-client-app/business-plan/vendor/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.12.1/dist/html2pdf.bundle.min.js"],',
-    ' pdf:["/espace-client-app/business-plan/vendor/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"],\n pdfdoc:["/espace-client-app/business-plan/document-pdf.js?v=1"],'
+    ' pdf:["/espace-client-app/business-plan/vendor/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"],\n pdfdoc:["/espace-client-app/business-plan/document-pdf.js?v=2"],'
   )
 
   // Titles of the FSRP documents, and what refers to them
@@ -209,6 +214,12 @@ export function pdfJs(source: string) {
   on(
     'const fname=()=>(P.s.nom||P.name||"business-plan").normalize',
     'const fname=()=>(P.s.nom||P.name||"business-plan").replace(/œ/g,"oe").replace(/Œ/g,"Oe").replace(/[ŋŊ]/g,"n").normalize'
+  )
+
+  // Word: every numbered part starts a page, except one that follows the contents
+  on(
+    "pageBreakBefore:(/^\\d+\\. /.test(n.textContent)&&!/^1\\. /.test(n.textContent))",
+    'pageBreakBefore:/^\\d+\\. /.test(n.textContent)&&!(n.previousElementSibling&&n.previousElementSibling.classList.contains("toc"))'
   )
 
   // The other files print the same document
