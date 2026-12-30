@@ -220,7 +220,7 @@
     const all = blocks.map(b => b.t === "tbl" ? b.rows.map(r => r.join(" ")).join(" ") : b.text).join("\n"), an = " " + norm(all) + " ";
     const form = /business plan a remplir modele (tpe|pme)/.exec(an);
     const fsrp = !!form || !!opts.fsrp || (an.match(/ (fsrp|sous projet) /g) || []).length >= 3;
-    const petite = form ? form[1] === "tpe" : / (sous projet de petite taille|guichet 1) /.test(an);
+    let petite = form ? form[1] === "tpe" : / (sous projet de petite taille|guichet 1) /.test(an);
     LABELS = {}; Object.entries(opts.labels || {}).forEach(([l, k]) => { LABELS[norm(l)] = k });
     const s = {}, reste = [], notes = [], F = {inv: [], ext: [], pers: []}, src = {};
     let matieres = 0, cout = 0, calc = false, yearExt = [], annees = null, n = 0, durees = false;
@@ -290,7 +290,7 @@
       if (!rows.length) return;
       let w = Math.max(...rows.map(r => r.length)); rows.forEach(r => { while (r.length < w) r.push("") });
       /* Colonnes vides, repères et numéros de compte */
-      const garde = [...Array(w).keys()].filter(i => rows.some(r => r[i]) && !(w > 2 && /^(ref|n|no|num|numero|code|comptes?|notes?)$/.test(norm(rows[0][i])) && rows.length > 1)); if (garde.length && garde.length < w && (!form || w > 2 && !rows[0][0])) { rows = rows.map(r => garde.map(i => r[i])); w = garde.length }
+      const garde = [...Array(w).keys()].filter(i => rows.some(r => r[i]) && !(w > 2 && /^(ref|n|no|num|numero|code|comptes?|notes?)$/.test(norm(rows[0][i]).replace(/ /g, "")) && rows.length > 1)); if (garde.length && garde.length < w && (!form || w > 2 && !rows[0][0])) { rows = rows.map(r => garde.map(i => r[i])); w = garde.length }
       const key = cur.key, titre = cur.titre; ech = echelle(rows[0].join(" ")); if (ech === 1) ech = echelle(titre); if (ech === 1) ech = echelle(avant);
 
       /* Déclaration et signature : à refaire par le client lui-même */
@@ -327,7 +327,7 @@
       const mois = H.filter(h => /^mois \d+$/.test(h)).length >= 6;
       if (mois) { if (body.some(r => r.slice(1).some(c => /\d/.test(c)))) calc = true; return }
       if (Y.length >= 2 && !/^activite$/.test(H[0])) {
-        const ca = {}; let vu = false;
+        const ca = {}, deja = yearExt.map(x => norm(x.l).replace(/s\b/g, "") + x.m); let vu = false;
         body.forEach(r => {
           const l = norm(stripNum(r[0])), v = Y.map(i => money(r[i])), f = finOf(r[0]); if (!v.some(Boolean) && !Y.some(i => clean(r[i]))) return;
           if (/^part de marche/.test(l)) return mettre("partMarche", Y.map((i, q) => clean(r[i]) ? "Année " + (q + 1) + " : " + clean(r[i]) : "").filter(Boolean).join(" ; "), "Part de marché");
@@ -338,7 +338,7 @@
           else if (/^(achats? (consommes?|de marchandises|de matieres.*)|achats?|matieres premieres)$/.test(l)) ca.a = (ca.a || 0) + Math.abs(v[0]);
           else if (/^(charges de personnel|salaires?( et charges)?( employes)?|masse salariale|remuneration du personnel)$/.test(l)) ca.m = v[0];
           else if (/^impots et taxes$/.test(l)) ca.x = v[0];
-          else if (/assurance|telephone|internet|carburant|transport|deplacement|electricite|^eau|loyer|location|entretien|publicite|communication|comptable|avocat|fournitures|nettoyage|abonnement|frais bancaires|veterinaire|^autre charge/.test(l) && v[0]) yearExt.push({l: autre(r[0]), m: v[0]});
+          else if (/assurance|telephone|internet|carburant|transport|deplacement|electricite|^eau|loyer|location|entretien|publicite|communication|comptable|avocat|fournitures|nettoyage|abonnement|frais bancaires|veterinaire|^autre charge/.test(l) && !/charges? financi|interet/.test(l) && v[0] && !deja.includes(l.replace(/s\b/g, "") + v[0])) yearExt.push({l: autre(r[0]), m: v[0]});
         });
         const t = ca.t && ca.t[0] ? ca.t : ca.p && ca.p[0].map((_, q) => ca.p.reduce((a, x) => a + (x[q] || 0), 0));
         if (t && t[0] && !annees) { annees = t; n++ }
@@ -536,6 +536,8 @@
       if (durees) notes.push("Durée d'amortissement non indiquée pour certains investissements : 5 ans ont été mis par défaut.");
       const tot = (fin.apport || 0) + (fin.subv || 0) + (fin.emp || 0); if (cout && tot && Math.abs(tot - cout) > cout * .01) notes.push("À vérifier : l'apport, la subvention et le crédit font " + fr(tot) + " FCFA, alors que le document annonce un coût total de " + fr(cout) + " FCFA.");
     }
+    /* Format FSRP sans modèle précisé : la règle du guichet 1 (coût de 5,7 millions FCFA ou moins, ventes de 100 millions ou moins) */
+    const montant = cout || (fin.apport || 0) + (fin.subv || 0) + (fin.emp || 0); if (fsrp && !petite && !form && montant && montant <= 5.7e6 && (fin.ca1 || 0) <= 1e8 && !/ moyenne (et|ou) grande taille /.test(an)) petite = true;
     if (calc) notes.push("Les tableaux de résultats du document (compte de résultat, trésorerie, amortissements…) ne sont pas recopiés : la plateforme les recalcule à partir des hypothèses.");
     if (reste.length) notes.push(reste.length + (reste.length > 1 ? " passages n'ont pas trouvé leur rubrique : choisissez où les ranger, plus bas." : " passage n'a pas trouvé sa rubrique : choisissez où le ranger, plus bas."));
     Object.keys(s).forEach(k => { s[k] = clean(s[k]); if (!s[k]) { delete s[k]; return } src[k] = "texte" });
@@ -565,6 +567,24 @@
   }
 
   /* ================= PDF : texte positionné et filets -> blocs ================= */
+  /* Un tableau que le PDF coupe en morceaux (sous-totaux encadrés, saut de page) redevient un seul tableau */
+  function recoud(blocs) {
+    const chiffre = x => /^[-–(]?\s*\d[\d\s.,]*\)?\s*(%|f ?cfa)?$/i.test(String(x).trim()), R = [];
+    blocs.forEach((b, i) => {
+      const a = R[R.length - 1], na = a && a.t === "tbl" && a.rows[0].length;
+      /* ligne du milieu restée hors cadre : un intitulé suivi d'un montant par colonne */
+      if (na > 2 && b.t === "p" && !b.h && (blocs[i + 1] || {}).t === "tbl") { const m = b.text.match(/^(\D*[a-zà-ÿ)] )((?:-?\d{1,3}(?: \d{3})* ?)+)$/i), v = m && m[2].match(/-?\d{1,3}(?: \d{3})+|-?\d+/g); if (v && v.length === na - 1 && !a.rows[0].some(chiffre)) return a.rows.push([m[1].trim(), ...v]) }
+      if (!(na > 2 && b.t === "tbl") || a.rows[0].some(chiffre)) return R.push(b);
+      const nb = b.rows[0].length, suite = b.rows[0].some(chiffre), meme = norm(b.rows[0].join(" ")) === norm(a.rows[0].join(" "));
+      if (nb < 2 || nb > na || !suite && !meme) return R.push(b);
+      const lignes = b.rows.slice(meme ? 1 : 0).map(r => {
+        if (nb === na) return r; let g = r.findIndex((x, i) => i && r.slice(i).every(y => !y || chiffre(y))); if (g < 1) return null;
+        let tete = r.slice(0, g); const m = tete.length === 1 && String(tete[0]).match(/^(\d{2,4}|[A-Z]{2})\s+(\D.*)$/); if (m) tete = [m[1], m[2]];
+        const bout = r.slice(g); return tete.length + bout.length > na ? null : [...tete, ...Array(na - tete.length - bout.length).fill(""), ...bout] });
+      if (lignes.includes(null)) return R.push(b); a.rows.push(...lignes);
+    });
+    return R;
+  }
   async function blocsPdf(doc, L) {
     const O = L.OPS, pages = [], tailles = {}; let car = 0, images = 0;
     for (let p = 1; p <= doc.numPages; p++) {
@@ -606,7 +626,7 @@
       const R = []; its.slice().sort((a, b) => b.y - a.y || a.x - b.x).forEach(i => { const r = R.find(r => Math.abs(r.y - i.y) < Math.max(2, Math.min(r.sz, i.sz) * .35)); if (r) { r.i.push(i); r.sz = Math.max(r.sz, i.sz) } else R.push({y: i.y, sz: i.sz, i: [i]}) });
       return R.sort((a, b) => b.y - a.y).map(r => { r.i.sort((a, b) => a.x - b.x); let last = null; const cs = [{t: "", x: r.i[0].x, x1: r.i[0].x}];
         r.i.forEach(i => { let c = cs[cs.length - 1]; if (last) { const g = i.x - last.x1; if (g > Math.max(14, r.sz * 1.6)) { c = {t: "", x: i.x, x1: i.x}; cs.push(c) } else if (g > r.sz * .12 && !/\s$/.test(c.t) && !/^\s/.test(i.s)) c.t += " " } c.t += i.s; c.x1 = i.x1; last = i });
-        return {y: r.y, sz: r.sz, cs: cs.filter(c => c.t.trim()), x: r.i[0].x, x1: last.x1, b: r.i.every(i => i.b), f: r.i[0].f} });
+        return {y: r.y, sz: r.sz, cs: cs.filter(c => c.t.trim()), x: r.i[0].x, x1: last.x1, b: r.i.every(i => i.b), f: r.i[0].f, i: r.i} });
     };
     /* Le mot suivant aurait-il tenu au bout de la ligne ? Si oui, le retour à la ligne est voulu. */
     const tient = (p, l, droite) => { const c = l.cs[0], m = c.t.trim().split(" ")[0].length + 1; return p.x1 + m * (c.x1 - c.x) / Math.max(1, c.t.trim().length) < droite - 2 };
@@ -643,7 +663,11 @@
         let y = f.bas, prec = null; const pris = [];
         for (const l of LL) {
           if (l.y > f.bas) continue; const y0 = prec ? prec.y : y, ecart = y0 - l.y; if (ecart > l.sz * 2.9 && !(ecart < l.sz * 8 && P.Hz.some(h => h[0] < y0 && h[0] > l.y && h[2] > bornes[0][0] && h[1] < bornes[0][1]))) break;
-          const k = l.cs.map(c => bornes.findIndex(b => c.x >= b[0] - 3 && c.x1 <= b[1] + 6)); if (k.includes(-1) || l.cs.length === 1 && (!prec || k[0] === 0 && (l.b || !P.Hz.some(h => h[0] < l.y && h[0] > l.y - l.sz * 5 && h[1] <= l.x + 2 && h[2] > l.x)))) break;
+          const place = cs => cs.map(c => bornes.findIndex(b => c.x >= b[0] - 3 && c.x1 <= b[1] + 6));
+          let k = place(l.cs);
+          /* Colonnes trop serrées pour être séparées par l'espace seul : chaque fragment va dans la sienne */
+          if (k.includes(-1)) { const kk = place(l.i); if (!kk.includes(-1) && new Set(kk).size > 1) { const cs = [], q = []; l.i.forEach((c, n) => { if (q.length && q[q.length - 1] === kk[n]) { cs[cs.length - 1].t += " " + c.s.trim(); cs[cs.length - 1].x1 = c.x1 } else { cs.push({t: c.s.trim(), x: c.x, x1: c.x1}); q.push(kk[n]) } }); l.cs = cs; k = q } }
+          if (k.includes(-1) || l.cs.length === 1 && (!prec || k[0] === 0 && (l.b || !P.Hz.some(h => h[0] < l.y && h[0] > l.y - l.sz * 5 && h[1] <= l.x + 2 && h[2] > l.x)))) break;
           const trait = !prec || P.Hz.some(h => h[0] < prec.y && h[0] > l.y + l.sz * .5 && h[1] <= l.x + 2 && h[2] > l.x), sans = !P.Hz.some(h => h[0] < f.y - 3 && h[0] < l.y && h[0] > l.y - 60 && h[1] < bornes[0][1] && h[2] > bornes[0][0]);
           if (trait || sans && l.cs.length > 1) f.tbl.push(bornes.map(() => "")); const r = f.tbl[f.tbl.length - 1]; l.cs.forEach((c, q) => { r[k[q]] = (r[k[q]] + " " + c.t.trim()).trim() });
           pris.push(l); prec = l;
@@ -689,7 +713,7 @@
         prec = l; l.p = P;
       });
     });
-    return {blocs, scan: false};
+    return {blocs: recoud(blocs), scan: false};
   }
 
   /* ================= Excel quelconque -> blocs ================= */
