@@ -21,6 +21,8 @@ export type ClientSession = {
     name: string
     email: string
     internal: boolean
+    /** "admin" for the advisers' group in Odoo, which checks it on every call. */
+    role: "admin" | "user"
     entreprise: string
     tel: string
   }

@@ -10,7 +10,12 @@ function section(text: string, from: string, until: string, replacement = "") {
 export function portalHtml(text: string) {
   let html = section(text, "<!-- ===== Connexion", "<!-- ===== Mes diagnostics")
   html = section(html, "<!-- ===== Mon compte", "</main>")
-  return html.replace(/.*data-nav="admin".*\n/, "")
+  // Business plans are managed on the builder's page. The menu shows this link
+  // to advisers only, and Odoo checks their rights again on every request.
+  return html.replace(
+    '<a href="#admin" data-nav="admin" class="auth admin">',
+    '<a href="/espace-client/business-plan#admin" class="auth admin">'
+  )
 }
 
 export function portalJs(text: string) {

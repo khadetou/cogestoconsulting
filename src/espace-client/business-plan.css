@@ -1806,6 +1806,395 @@
   }
 }
 
+/* --------------------------------------------------------- administration */
+/* The advisers' screens: every client's plan, the invitations, the models. */
+.ec-plan .tools #navAdmin {
+  order: -1;
+}
+
+.ec-plan .adm .pageHead .lead a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.ec-plan .adm .pageHead h1 {
+  overflow-wrap: anywhere;
+}
+
+.ec-plan .adm .pageHead .pmeta {
+  margin-top: 1rem;
+  color: var(--ec-on-navy);
+}
+
+.ec-plan .adm .pageHead .small {
+  color: var(--ec-on-navy);
+}
+
+.ec-plan .adm .pageHead .mini {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ec-plan .adm .pageHead .mini i {
+  background: var(--ec-teal);
+}
+
+.ec-plan .admNav {
+  display: grid;
+  flex: 0 0 100%;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.ec-plan .admNav .tabs {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ec-plan .admNav .tabs button {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.ec-plan .admNav .tabs button:hover {
+  color: #fff;
+}
+
+.ec-plan .admNav .tabs button.on {
+  color: var(--ec-ink);
+}
+
+.ec-plan .subtabs {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.ec-plan .subtabs button {
+  min-height: 2.75rem;
+  border-bottom: 2px solid transparent;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ec-plan .subtabs button:hover {
+  color: #fff;
+}
+
+.ec-plan .subtabs button.on {
+  border-color: var(--ec-teal);
+  color: #fff;
+}
+
+.ec-plan .subtabs button:focus-visible,
+.ec-plan .admNav .tabs button:focus-visible {
+  outline: 2px solid var(--ec-teal-ink);
+  outline-offset: 2px;
+}
+
+.ec-plan .admLog {
+  overflow: auto;
+  max-height: 24rem;
+}
+
+.ec-plan dialog.admDlg {
+  width: min(30rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.75rem;
+  border: 0;
+  border-radius: var(--ec-radius-panel);
+  background: #fff;
+  box-shadow: var(--ec-shadow-panel);
+  color: var(--ec-text);
+}
+
+.ec-plan dialog.admDlg::backdrop {
+  background: rgba(12, 20, 34, 0.55);
+}
+
+.ec-plan .admDlg h3 {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.ec-plan .admDlg .acts {
+  margin-top: 1.25rem;
+}
+
+.ec-plan .adm button.kpi {
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+
+.ec-plan .adm button.kpi:hover {
+  border-color: var(--ec-line-hover);
+}
+
+.ec-plan .adm button.kpi[aria-pressed="true"] {
+  border-color: var(--ec-navy);
+  box-shadow: inset 0 0 0 1px var(--ec-navy);
+}
+
+.ec-plan .adm button.kpi:focus-visible,
+.ec-plan .admSecs summary:focus-visible {
+  outline: 2px solid var(--ec-navy);
+  outline-offset: 2px;
+}
+
+.ec-plan .adm .admCount {
+  margin-bottom: 0.25rem;
+}
+
+.ec-plan .admList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-plan .admList li {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 0.625rem 1.5rem;
+  padding: 1.125rem 0;
+  border-top: 1px solid var(--ec-line-soft);
+}
+
+.ec-plan .admList li:first-child {
+  border-top: 0;
+}
+
+.ec-plan .who2 {
+  display: grid;
+  min-width: 0;
+  gap: 0.125rem;
+  overflow-wrap: anywhere;
+}
+
+.ec-plan .who2 a,
+.ec-plan .who2 b {
+  color: var(--ec-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The whole row opens the plan. */
+.ec-plan .who2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ec-plan .admList li:hover .who2 a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ec-plan .admList .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.ec-plan .admList .avc {
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .ec-plan .admList:not(.mod) li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ec-plan .admList .who2,
+  .ec-plan .admList .when {
+    grid-column: 1 / -1;
+  }
+
+  .ec-plan .admList.gens .acts {
+    justify-self: end;
+  }
+
+  .ec-plan .admNav .tabs button {
+    padding-inline: 0.75rem;
+  }
+}
+
+.ec-plan ol.suivi {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-plan ol.suivi li {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  padding: 0 0 1.125rem 2.25rem;
+  color: var(--ec-muted);
+  overflow-wrap: anywhere;
+}
+
+.ec-plan ol.suivi li:last-child {
+  padding-bottom: 0;
+}
+
+.ec-plan ol.suivi li::before {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--ec-line-strong);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.ec-plan ol.suivi li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.625rem;
+  bottom: 0;
+  left: 0.5625rem;
+  width: 2px;
+  background: var(--ec-line-soft);
+}
+
+.ec-plan ol.suivi li b {
+  font-weight: 600;
+}
+
+.ec-plan ol.suivi li.ok b {
+  color: var(--ec-ink);
+}
+
+.ec-plan ol.suivi li.ok::before {
+  border-color: var(--ec-ok);
+  background: var(--ec-ok);
+}
+
+.ec-plan ol.suivi li.ok::after {
+  background: var(--ec-ok-line) !important;
+}
+
+.ec-plan ol.suivi li.ko b {
+  color: var(--ec-danger);
+}
+
+.ec-plan ol.suivi li.ko::before {
+  border-color: var(--ec-danger);
+  background: var(--ec-danger);
+}
+
+.ec-plan .admInfo {
+  padding: 0.875rem 1.125rem;
+  border-radius: 16px;
+  background: var(--ec-mist);
+  color: var(--ec-mist-ink);
+  font-size: 0.9375rem;
+}
+
+.ec-plan .admSecs {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+
+.ec-plan .admSecs details {
+  border: 1px solid var(--ec-line-soft);
+  border-radius: 16px;
+}
+
+.ec-plan .admSecs summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.ec-plan .admSecs summary .badge {
+  flex: none;
+}
+
+.ec-plan .admSecs ul {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0 1.125rem 1rem;
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+  list-style: none;
+}
+
+.ec-plan .admSecs li::before {
+  content: "– ";
+}
+
+.ec-plan .admSecs li.ok {
+  color: var(--ec-ink);
+}
+
+.ec-plan .admSecs li.ok::before {
+  content: "✓ ";
+  color: var(--ec-ok);
+}
+
+.ec-plan .adm .f + .btn,
+.ec-plan .adm .f + .msg,
+.ec-plan .adm .msg + .btn,
+.ec-plan .adm .msg + .acts,
+.ec-plan .adm .note + .f,
+.ec-plan .adm .note + .msg,
+.ec-plan .adm .card > .f + .f,
+.ec-plan .adm ul.plain + .f {
+  margin-top: 1rem;
+}
+
+.ec-plan .adm .sheet {
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .ec-plan .admList li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ec-plan .admList.mod li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ec-plan .admList li {
+    grid-template-columns: minmax(0, 1fr) 13rem 8.5rem 11.5rem;
+  }
+
+  .ec-plan .admList.inv li {
+    grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 17rem) 11.5rem;
+  }
+
+  .ec-plan .admList.mod li {
+    grid-template-columns: minmax(0, 1fr) 13rem 8rem auto;
+  }
+
+  .ec-plan .admList.gens li {
+    grid-template-columns: minmax(0, 1fr) 13rem auto;
+  }
+
+  .ec-plan .admList .when {
+    text-align: right;
+  }
+}
+
 /* ------------------------------------------------------------------ print */
 /* Printing the business plan prints the document sheet alone. */
 @media print {

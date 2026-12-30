@@ -42,6 +42,29 @@ export async function connectClient(plan: boolean) {
     location.replace(destination)
   }
 
+  // A tab left open must not keep showing this account after someone signs out
+  // or another person signs in: ask Odoo again each time the page comes back.
+  const shell = document.querySelector<HTMLElement>("[data-ec-host]")
+  const show = (visible: boolean) => {
+    if (shell) shell.style.display = visible ? "" : "none"
+  }
+  async function verify() {
+    if (document.visibilityState !== "visible") return
+    const current = await clientSession().catch(() => null)
+    if (!current || current.user?.id === user.id) return show(true)
+    show(false)
+    if (current.user) location.replace(location.pathname)
+    else signIn()
+  }
+  document.addEventListener("visibilitychange", verify)
+  window.addEventListener("focus", verify)
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return
+    // Restored by the "back" button: show nothing before Odoo has answered.
+    show(false)
+    void verify()
+  })
+
   // This cookie only decorates the site header. Odoo verifies every request.
   const profile = {
     uid: user.id,
@@ -123,6 +146,8 @@ export async function connectClient(plan: boolean) {
       api,
       account: () =>
         location.assign(erpOrigin + (user.internal ? "/odoo" : "/my/account")),
+      odoo: (action: string, id: number) =>
+        `${erpOrigin}/odoo/action-${action}/${id}`,
       file: (id: number) => erpOrigin + "/website/action/cogesto-file?id=" + id,
     },
     SAVE_FILE: (name: string, blob: Blob) => {

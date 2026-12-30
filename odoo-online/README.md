@@ -8,6 +8,10 @@ Dans **Partager le lien**, copier le lien du générateur ou le message proposé
 
 Les conseillers voient les informations de suivi des brouillons actifs et l’historique des exports. Seule une transmission depuis **Suivi du dossier** partage le contenu avec un conseiller. Les réponses du conseiller sont publiées dans le dossier. Les anciens essais enregistrés dans un navigateur ne sont pas importés automatiquement. Un aperçu ou une impression ne crée aucun événement d’export. Le journal ne garantit pas que le destinataire a conservé le fichier.
 
+### Administration sur le site
+
+Les comptes du groupe **Cogesto — Conseiller business plans** voient **Administration** dans l’espace client du site : tous les dossiers, la réponse au client et le statut, la lecture et le téléchargement des plans, les invitations et les modèles. **Gestion des admins** y ajoute ou retire un administrateur parmi les utilisateurs internes d’Odoo, avec un historique (`x_cg_admin_log`). Le dernier administrateur ne peut pas être retiré. Le brouillon d’un client venu sans invitation reste privé jusqu’à la transmission, comme dans Odoo. Les écrans sont dans `scripts/espace-odoo-admin.client.js`. Odoo vérifie le groupe à chaque requête `admin_…`, le site ne fait que cacher le menu aux autres comptes.
+
 ## Configuration
 
 Le répertoire contient les modèles manuels, les vues, les actions de site Web et les règles d’accès installés par les API Odoo Online. Aucun module Python sur le serveur ni secret ERP sur Vercel. Les fichiers Python des actions sont évalués par Odoo. Le programme d’installation lit les accès administratifs déjà configurés sur le poste. Les identifiants externes sont regroupés dans `cogesto_online`. La seule attribution initiale du groupe **Cogesto — Conseiller business plans** concerne l’administrateur Cogesto connecté. L’accès des clients est lié à leur session Odoo. Les brouillons sont conservés dans un modèle privé distinct. Le site autorisé est `https://www.cogestoconsulting.com`.
