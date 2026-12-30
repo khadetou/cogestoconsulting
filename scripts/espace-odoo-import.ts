@@ -42,7 +42,7 @@ function fitSelect(k,v){
  const same=d[3].find(o=>o&&N(o)==n);if(same)return same;
  const r=(FIT[k]||[]).find(x=>x[0].test(n));return r?r[1]:null;
 }
-const intitules=()=>{const L={};ALL_SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{if(!L[x[1]]&&!x[0].startsWith("s_")&&x[0]!="format")L[x[1]]=x[0]}));return L};
+const intitules=()=>{const L={};ALL_SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{if(!L[x[1]]&&!x[0].startsWith("s_")&&x[0]!="format")L[x[1]]=x[0]}));Object.entries(DOC_LABEL).forEach(([k,t])=>{if(!L[t])L[t]=k});return L};
 function rangeBlocs(blocs,target,src){
  const fs=target&&[FMT_FM,FMT_FP].includes(target.s.format||""),R=window.BP_IMPORT.ranger(blocs,{fit:fitSelect,fsrp:fs,labels:intitules()});
  const s=R.s;if(R.fsrp&&!fs)s.format=R.petite?FMT_FP:FMT_FM;
@@ -68,11 +68,11 @@ async function readDocx(file,target){
 function retouches(pay,brut){
  const eclate=L=>L.flatMap(x=>x.includes(" · ")&&x.includes(" : ")?x.split(" · "):[x]),lignes=eclate(brut);
  const sv=P,N=window.BP_IMPORT.norm,box=document.createElement("div");let h;
- try{P={name:pay.name,s:pay.s,fin:Object.assign(blankFin(),pay.fin)};syncSecs();h=docHTML()}finally{P=sv;if(P)syncSecs()}
+ try{P={name:pay.name,s:pay.s,fin:Object.assign(blankFin(),pay.fin)};syncSecs();h=printHTML()}finally{P=sv;if(P)syncSecs()}
  box.innerHTML=h.replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|h\d|li|td|th|div)>/gi,"\n$&");
- const sansLab=x=>{const m=x.match(/^[^:]{2,90}?\s*:\s*(.+)$/);return m?m[1]:null},ordre=eclate(box.textContent.split("\n")).map(N).filter(Boolean),avant=new Set(ordre),la=new Set(),suite=lignes.map(N);
+ const sansLab=x=>{const m=x.match(/^[^:]{2,90}?\s*:\s*(.+)$/);return m?m[1]:null},ordre=eclate(box.textContent.split("\n")).map(N).filter(Boolean),avant=new Set(ordre),nu=x=>N(x).replace(/^((etape|point|partie) \d+|[ivx]+|\d+)( \d+)* /,""),titres=new Set(ordre.map(nu)),la=new Set(),suite=lignes.map(N);
  lignes.forEach(x=>{la.add(N(x));const q=sansLab(x);if(q)la.add(N(q))});
- const neuves=[...new Set(lignes.map(x=>x.replace(/\s+/g," ").trim()))].filter(x=>N(x)&&!avant.has(N(x))&&!/^(\d{1,2}(er)? )?[a-z]+ 20\d\d$|^dossier elabore avec/.test(N(x)));
+ const neuves=[...new Set(lignes.map(x=>x.replace(/\s+/g," ").trim()))].filter(x=>N(x)&&!avant.has(N(x))&&!titres.has(nu(x))&&!/^(\d{1,2}(er)? )?[a-z]+ 20\d\d$|^dossier elabore avec|sous projet de (petite taille|moyenne ou grande taille)$|^ii presentation de votre entreprise/.test(N(x)) && !/\(partie [IVX]+\)/.test(x));
  const mots=x=>N(x).split(" "),proche=(a,b)=>{const A=mots(a),B=mots(b),s=new Set(B);const c=A.filter(w=>s.has(w)).length;return 2*c/(A.length+B.length)};
  const s=Object.assign({},pay.s),change=[],perdu=[],pris=new Set(),mis=[];
  Object.keys(s).forEach(k=>{const d=fieldDef(k);if(!d||k=="format"||!s[k])return;
@@ -102,7 +102,7 @@ const MERGE = String.raw` const vides=out.n<1||!Object.keys(out.s).some(k=>k!="f
  const fin=out.fin;
  if(out.form&&!target)Object.assign(out,{guide:"FSRP"});
  const r={s:out.s,fin,guide:out.guide,reste:out.reste,name:out.s.nom||out.s.titreSP||"",notes:["Les intitulés du "+src+" ont été rapprochés des rubriques de la plateforme. Relisez le résultat avant de valider."].concat(out.notes),src:out.src};
- if(fin&&!target)r.notes.push("Les hypothèses que le "+src+" ne donne pas gardent les valeurs proposées par la plateforme : complétez-les à l'étape Plan financier.");
+ if(fin&&!target)r.notes.push("Les hypothèses que le "+src+" ne donne pas gardent les valeurs proposées par la plateforme : complétez-les dans la partie Plan financier.");
  return r;
 }
 `

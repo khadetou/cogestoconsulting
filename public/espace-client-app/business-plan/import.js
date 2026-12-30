@@ -571,6 +571,8 @@
   function recoud(blocs) {
     const chiffre = x => /^[-–(]?\s*\d[\d\s.,]*\)?\s*(%|f ?cfa)?$/i.test(String(x).trim()), R = [];
     blocs.forEach((b, i) => {
+      /* sommaire en colonnes, sans numéros de page */
+      if (b.t === "tbl" && i && blocs[i - 1].t === "p" && /^(sommaire|table des matieres)$/.test(norm(blocs[i - 1].text))) { const c = b.rows.flat().filter(Boolean); if (c.filter(x => /^(\d{1,2}|[IVX]+)\s*[.)]/.test(x)).length >= c.length * .6) return }
       const a = R[R.length - 1], na = a && a.t === "tbl" && a.rows[0].length;
       /* ligne du milieu restée hors cadre : un intitulé suivi d'un montant par colonne */
       if (na > 2 && b.t === "p" && !b.h && (blocs[i + 1] || {}).t === "tbl") { const m = b.text.match(/^(\D*[a-zà-ÿ)] )((?:-?\d{1,3}(?: \d{3})* ?)+)$/i), v = m && m[2].match(/-?\d{1,3}(?: \d{3})+|-?\d+/g); if (v && v.length === na - 1 && !a.rows[0].some(chiffre)) return a.rows.push([m[1].trim(), ...v]) }
@@ -632,6 +634,26 @@
     const tient = (p, l, droite) => { const c = l.cs[0], m = c.t.trim().split(" ")[0].length + 1; return p.x1 + m * (c.x1 - c.x) / Math.max(1, c.t.trim().length) < droite - 2 };
     const recolle = (L, droite) => { let t = ""; L.forEach((l, i) => { const x = l.cs.map(c => c.t.trim()).join(" "); if (!i) { t = x; return } const p = L[i - 1]; const puce = /^([•▪◦●■➢\-–☐☒\uf0b7]|\d+[.)])\s/.test(x); const saut = puce || Math.abs(p.sz - l.sz) > .4 || p.f !== l.f && p.b !== l.b || tient(p, l, droite) && (!/^[a-zà-ÿ(]/.test(x) || /[.!?:;]$/.test(p.cs[p.cs.length - 1].t.trim())); t += (saut ? "\n" : " ") + x }); return t };
 
+    /* Tableaux dont l'en-tête est une seule bande de couleur : les colonnes suivent l'alignement des titres, les lignes suivent les traits */
+    const bandes = (P, its) => {
+      const nombre = t => /^[-–(]?\s*\d[\d\s.,]*\)?\s*%?$/.test(t) && !/^20\d\d$/.test(t);
+      const bouts = L => { const R = []; lignesDe(L).forEach(l => { let c = null; l.i.forEach(i => { if (c && i.x - c.x1 < i.sz * .55) { c.t += (i.x - c.x1 > i.sz * .12 && !/\s$/.test(c.t) ? " " : "") + i.s; c.x1 = i.x1 } else R.push(c = {t: i.s, x: i.x, x1: i.x1, y: i.y, sz: i.sz}) }) }); return R.filter(c => (c.t = c.t.trim())) };
+      const colonnes = B => { const C = []; B.slice().sort((a, b) => a.x - b.x).forEach(b => { const c = C[C.length - 1]; if (c && b.x < c.x1 + 1) { c.p.push(b); c.x1 = Math.max(c.x1, b.x1) } else C.push({x: b.x, x1: b.x1, p: [b]}) }); C.forEach(c => c.t = c.p.sort((a, b) => b.y - a.y || a.x - b.x).map(b => b.t).join(" ")); return C };
+      const dans = (l, r, b, t) => its.filter(i => i.x >= l - 3 && i.x1 <= r + 3 && i.y + i.sz * .3 > b && i.y + i.sz * .3 < t && !pris.has(i));
+      const pris = new Set(), R = [], Y = [...new Set(P.Hz.map(h => Math.round(h[0] * 2) / 2))].sort((a, b) => b - a);
+      Y.forEach((t, q) => { for (const b of Y.slice(q + 1)) { if (t - b < 9) continue; if (t - b > 60) return;
+        const h = P.Hz.find(h => Math.abs(h[0] - t) < .6 && h[2] - h[1] > P.w * .4 && P.Hz.some(g => Math.abs(g[0] - b) < .6 && Math.abs(g[1] - h[1]) < 2 && Math.abs(g[2] - h[2]) < 2)); if (!h) continue;
+        const [l, r] = [h[1], h[2]], cotes = P.V.filter(v => v[1] < t - 2 && v[2] > b + 2 && v[0] > l - 3 && v[0] < r + 3); if (!cotes.length || cotes.some(v => v[0] > l + 3 && v[0] < r - 3)) return;
+        const tete = dans(l, r, b, t), C = colonnes(bouts(tete)); if (C.length < 2 || C.some(c => nombre(c.t) || BOX.test(c.t) || /:$/.test(c.t))) return;
+        const swot = C.length === 2 && /^(forces?|opportunites?) /.test(norm(C.map(c => c.t).join(" ")));
+        const lignes = [], use = tete.slice(), range = B => { const g = C.map(() => []); B.forEach(p => { let m = 0, d = 1e9; C.forEach((c, k) => { const e = Math.min(Math.abs(p.x - c.x), Math.abs(p.x1 - c.x1), Math.abs((p.x + p.x1 - c.x - c.x1) / 2)); if (e < d) { d = e; m = k } }); g[m].push(p) }); return g.map(L => L.sort((a, b) => Math.abs(a.y - b.y) < 2 ? a.x - b.x : b.y - a.y).map(p => p.t).join(" ")) };
+        let haut = b; const traits = Y.filter(y => y < b - 4 && P.Hz.some(g => Math.abs(g[0] - y) < .6 && g[1] < l + 6 && g[2] > r - 6));
+        for (const y of traits) { if (haut - y < 6) continue; if (haut - y > 90) break; const I = dans(l, r, y, haut); if (!I.length) { haut = y; continue } const g = range(bouts(I)); if (!swot && g.filter(Boolean).length < 2 || !swot && lignes.length && !g.some(nombre) && P.V.some(v => v[1] < haut - 2 && v[2] > y + 2)) break; lignes.push(g); use.push(...I); haut = y }
+        if (!lignes.length) { let y0 = b; for (const lg of lignesDe(dans(l, r, 0, b))) { if (y0 - lg.y > lg.sz * 3.2) break; const g = range(bouts(lg.i)), n = g.filter(Boolean).length; if (n < 2 && (!lignes.length || !g[0] && !g[1] || lg.b || y0 - lg.y > lg.sz * 1.7)) break; if (n < 2) { const z = lignes[lignes.length - 1]; g.forEach((x, k) => { if (x) z[k] = (z[k] + " " + x).trim() }) } else lignes.push(g); use.push(...lg.i); y0 = lg.y; haut = lg.y } }
+        if (!swot && !lignes.some(g => g.slice(1).some(nombre)) && !(C.length > 2 && lignes.length && lignes.every(g => g.filter(Boolean).length > 2)) || P.V.some(v => v[0] > l + 6 && v[0] < r - 6 && v[1] < b - 3 && v[2] > haut + 3)) return; use.forEach(i => pris.add(i)); R.push({y: t, bas: haut, tbl: [C.map(c => c.t), ...lignes], xs: C.map(c => c.x), pris: new Set(use)}); return } });
+      return R;
+    };
+
     /* En-têtes et pieds de page répétés */
     const bords = {}, prose = {}; pages.forEach(P => { P.l = lignesDe(P.its); P.l.forEach(l => { const q = l.cs.map(c => c.t).join(" ").length; if (l.cs.length === 1 && q >= 55 && !l.b) { const z = Math.round(l.sz); prose[z] = (prose[z] || 0) + q } }); const L = P.l; new Set([...L.slice(0, 2), ...L.slice(-2)].map(l => norm(l.cs.map(c => c.t).join(" ")).replace(/\d+/g, "#"))).forEach(k => bords[k] = (bords[k] || 0) + 1) });
     if (Object.keys(prose).length) corps = +Object.keys(prose).sort((a, b) => prose[b] - prose[a])[0];
@@ -640,7 +662,8 @@
     let prec = null;
     pages.forEach(P => {
       const n0 = P.l.length, hors = new Set(); P.l.forEach((l, i) => { const k = norm(l.cs.map(c => c.t).join(" ")).replace(/\d+/g, "#"); if ((i < 2 || i >= n0 - 2) && (k === "#" || k === "page #" || pages.length > 1 && bords[k] >= min && k)) hors.add(Math.round(l.y)) });
-      const its = P.its.filter(i => ![...hors].some(y => Math.abs(y - i.y) < 2));
+      let its = P.its.filter(i => ![...hors].some(y => Math.abs(y - i.y) < 2)); const flux = [];
+      bandes(P, its).forEach(b => { its = its.filter(i => !b.pris.has(i)); flux.push(b) });
       /* Cellules : le plus petit cadre de filets autour de chaque fragment */
       const cells = {}, libres = [];
       its.forEach(i => { const cx = Math.min((i.x + i.x1) / 2, i.x + 20), cy = i.y + i.sz * .3; let l = -1, r = 1e9, b = -1, t = 1e9;
@@ -649,7 +672,6 @@
         if (l < 0 || r > 1e8 || b < 0 || t > 1e8) return libres.push(i); const k = [l, r, b, t].map(x => Math.round(x / 3)).join(); let c = cells[k];
         if (!c) { c = Object.values(cells).find(c => Math.abs(c.l - l) < 4 && Math.abs(c.r - r) < 4 && Math.abs(c.b - b) < 4 && Math.abs(c.t - t) < 4) || (cells[k] = {l, r, b, t, i: []}) } c.i.push(i) });
       const tabs = []; Object.values(cells).sort((a, b) => b.t - a.t || a.l - b.l).forEach(c => { const T = tabs.find(T => T.some(d => Math.abs(d.t - c.t) < 4 || Math.abs(d.b - c.t) < 2.5 || d.t > c.t && d.b < c.t - 2)); if (T) T.push(c); else tabs.push([c]) });
-      const flux = [];
       tabs.forEach(T => {
         const xs = []; T.map(c => c.l).sort((a, b) => a - b).forEach(x => { if (!xs.length || x - xs[xs.length - 1] > 5) xs.push(x) });
         const ys = []; T.map(c => c.t).sort((a, b) => b - a).forEach(y => { if (!ys.length || ys[ys.length - 1] - y > 5) ys.push(y) });
@@ -707,7 +729,7 @@
         const puce = /^[•▪◦●■➢➤\uf0b7\uf0a7\uf0d8o]\s+\S/.test(t) && !/^o\s+[a-z]{1,2}\s/.test(t) || /^[-–]\s+\S/.test(t); if (/^[•▪◦●■\uf0b7]$/.test(t)) { ouvert = null; prec = {puce: true, seul: true, y: l.y}; return }
         const gros = Math.round(l.sz) > corps, tete = (l.b || gros) && t.length <= 110;
         if (prec && prec.seul && Math.abs(prec.y - l.y) < 4) { const b = {t: "li", text: t}; blocs.push(b); ouvert = b; prec = l; return }
-        const colle = ouvert && !puce && prec && !prec.seul && Math.abs(prec.sz - l.sz) < .6 && prec.b === l.b && (prec.y > l.y ? prec.y - l.y < l.sz * 1.75 : prec.p !== P) && (tete ? prec.y > l.y && prec.x1 > droite * .8 : !tient(prec, l, droite) && !/^(\d+(\.\d+)*[.)]|[IVX]+\.)\s/.test(t) || /^[a-zà-ÿ(]/.test(t) && !/[.!?:]$/.test(ouvert.text));
+        const colle = ouvert && !puce && prec && !prec.seul && Math.abs(prec.sz - l.sz) < .6 && prec.b === l.b && (prec.y > l.y ? prec.y - l.y < l.sz * 1.75 : prec.p !== P) && (tete ? prec.y > l.y && prec.x1 > droite * .8 : !tient(prec, l, droite) && !/^(\d+(\.\d+)*[.)]|[IVX]+\.)\s/.test(t) || (/^[a-zà-ÿ(]/.test(t) || /^\d[\d\s]*[^\d\s.)]/.test(t) && prec.x1 > droite * .75) && !/[.!?:]$/.test(ouvert.text));
         if (colle) ouvert.text += " " + t;
         else { const b = puce ? {t: "li", text: t.replace(/^\S\s+/, "")} : {t: "p", text: t}; if (tete && !puce) { if (gros) b.h = 1 + Math.min(4, niveaux.indexOf(Math.round(l.sz))); else b.gras = true } blocs.push(b); ouvert = b }
         prec = l; l.p = P;
