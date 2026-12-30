@@ -58,11 +58,32 @@ async function readDocx(file,target){
  const M=await loadLib("mammoth","mammoth");const r=await M.convertToHtml({arrayBuffer:await file.arrayBuffer()},{styleMap:["p[style-name='Title'] => p:fresh > strong","p[style-name='Titre'] => p:fresh > strong"]});
  const box=new DOMParser().parseFromString(r.value,"text/html").body,blocs=window.BP_IMPORT.blocsHtml(box);
  const edited=pay&&(cp.lastBy&&cp.lastBy!=cp.creator||(Date.parse(cp.modified)-Date.parse(cp.created))>180000);
- const out=rangeBlocs(blocs,pay?{s:pay.s}:target,"document Word");
- const seen=new Set();parLignes(blocs).forEach(x=>{const a=normL(x);if(a){seen.add(a);const m=x.match(/^[^:]{2,90}:\s*(.+)$/);if(m)seen.add(normL(m[1]))}});
- out.seen=seen;
- if(!pay&&!blocs.length)throw new Error("Ce document Word est vide, ou ne contient que des images.");
- return merge(pay,out,edited,"document Word",target);
+ if(pay)return merge(pay,{lignes:parLignes(blocs)},edited,"document Word",target);
+ const out=rangeBlocs(blocs,target,"document Word");
+ if(!blocs.length)throw new Error("Ce document Word est vide, ou ne contient que des images.");
+ return merge(null,out,false,"document Word",target);
+}
+/* Fichier de la plateforme retouché dans Word : on refait le document d'origine et on compare ligne à ligne.
+   Une ligne changée remplace la ligne d'origine la plus proche ; une ligne ajoutée est proposée à part. */
+function retouches(pay,brut){
+ const eclate=L=>L.flatMap(x=>x.includes(" · ")&&x.includes(" : ")?x.split(" · "):[x]),lignes=eclate(brut);
+ const sv=P,N=window.BP_IMPORT.norm,box=document.createElement("div");let h;
+ try{P={name:pay.name,s:pay.s,fin:Object.assign(blankFin(),pay.fin)};syncSecs();h=docHTML()}finally{P=sv;if(P)syncSecs()}
+ box.innerHTML=h.replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|h\d|li|td|th|div)>/gi,"\n$&");
+ const sansLab=x=>{const m=x.match(/^[^:]{2,90}?\s*:\s*(.+)$/);return m?m[1]:null},ordre=eclate(box.textContent.split("\n")).map(N).filter(Boolean),avant=new Set(ordre),la=new Set(),suite=lignes.map(N);
+ lignes.forEach(x=>{la.add(N(x));const q=sansLab(x);if(q)la.add(N(q))});
+ const neuves=[...new Set(lignes.map(x=>x.replace(/\s+/g," ").trim()))].filter(x=>N(x)&&!avant.has(N(x))&&!/^(\d{1,2}(er)? )?[a-z]+ 20\d\d$|^dossier elabore avec/.test(N(x)));
+ const mots=x=>N(x).split(" "),proche=(a,b)=>{const A=mots(a),B=mots(b),s=new Set(B);const c=A.filter(w=>s.has(w)).length;return 2*c/(A.length+B.length)};
+ const s=Object.assign({},pay.s),change=[],perdu=[],pris=new Set(),mis=[];
+ Object.keys(s).forEach(k=>{const d=fieldDef(k);if(!d||k=="format"||!s[k])return;
+  let ici=0,ok=1;const L=String(s[k]).split("\n").map(l=>{if(!N(l)||la.has(N(l))||l.includes(";")&&l.split(";").every(x=>!N(x)||la.has(N(x))))return l;
+   const autre=avant.has(N(l))||[...avant].some(a=>a.endsWith(" "+N(l)));if(!autre)return l;
+   let best=null,sc=0;neuves.forEach(x=>{[x,sansLab(x)].forEach(y=>{if(y){const q=proche(l,y);if(q>sc){sc=q;best=[x,y]}}})});
+   /* Réécrite de bout en bout : la ligne nouvelle qui suit le même intitulé */
+   if(sc<.5){const i=ordre.indexOf(N(l)),j=i>0?suite.indexOf(ordre[i-1]):-1,x=j>=0&&neuves.find(y=>N(y)==suite.slice(j+1).find(Boolean));if(x&&!pris.has(x)){best=[x,x];sc=1}}
+   if(best&&sc>=.5){ici++;pris.add(best[0]);mis.push(N(best[1]));return best[1]}ok=0;return l});
+  if(ici){const v=d[2]=="select"?fitSelect(k,L.join(" ")):L.join("\n");if(v&&v!=s[k]){s[k]=v;change.push(k)}}if(!ok)perdu.push(d[1])});
+ return {s,change,perdu,ajouts:neuves.filter(x=>!pris.has(x)&&N(x).length>3&&!mis.some(m=>m.length>8&&N(x).includes(m))&&!neuves.some(y=>y!=x&&N(y).endsWith(" "+N(x))))};
 }
 async function readPdf(file,target){
  const buf=await file.arrayBuffer();
@@ -88,7 +109,7 @@ const MERGE = String.raw` const vides=out.n<1||!Object.keys(out.s).some(k=>k!="f
 
 const ERRORS = String.raw`/* ----- Fenêtres de l'import, posées sur la page (les styles de l'espace client les suivent) ----- */
 function importLayer(html){
- importClose();const d=document.createElement("div");d.className="ec-shell ec-layer";d.id="impLayer";d.innerHTML='<div class="ec-plan">'+html+'</div>';
+ importClose();const d=document.createElement("div");d.className="ec-shell ec-layer";d.id="impLayer";d.innerHTML='<div class="ec-app ec-plan">'+html+'</div>';
  d._o=document.body.style.overflow;d._f=document.activeElement;document.body.appendChild(d);document.body.style.overflow="hidden";const h=d.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
  return d;
 }
@@ -124,11 +145,18 @@ export function importJs(source: string) {
     "\n/* ----- Excel : classeur",
     MERGE
   )
-  // A field retouched in Word is taken from the document whatever its length.
-  js = once(
+  // A platform file retouched in Word: compared with the document it came from.
+  js = section(
     js,
-    "if(out.s[k]&&out.s[k].length>3&&fieldDef(k)&&d[2]!=\"select\")",
-    'if(out.s[k]&&d&&d[2]!="select")'
+    "  if(edited&&out.seen){",
+    "  return r;\n",
+    String.raw`  if(edited&&out&&out.lignes){
+   const R=retouches(pay,out.lignes);r.s=Object.assign({},r.s,R.s);R.change.forEach(k=>r.src[k]="texte");
+   r.notes.push(R.change.length?"Le "+src+" a été retouché après l'export : "+R.change.length+" rubrique(s) dont le texte a changé sont reprises du document (repérées ci-dessous).":"Le "+src+" a été ouvert après l'export, mais aucun texte de rubrique ne semble avoir changé.");
+   if(R.perdu.length)r.notes.push("Texte effacé ou réécrit dans le document : la version d'origine est gardée pour "+R.perdu.join(", ")+". Reportez la modification à la main si besoin.");
+   if(R.ajouts.length)r.reste=R.ajouts.map(x=>({titre:"Texte ajouté dans Word",texte:x}));
+  }
+`
   )
 
   // Excel
@@ -195,6 +223,11 @@ async function readXlsx(file,target){
     String.raw` const fs=finSummary(res.fin),reste=res.reste||[],noms=secs.map(sec=>'<optgroup label="'+esc(sec.t)+'">'+sec.f.filter(x=>x[2]=="area").map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join("")+'</optgroup>').join("");
  const libre=reste.length?'<h3>À ranger vous-même ('+reste.length+')</h3><p class="small">Ces passages sont dans votre fichier, mais leur titre ne correspond à aucune rubrique. Choisissez où les mettre. Ceux que vous laissez sur « Ne pas reprendre » ne seront pas importés.</p><ul class="plain impReste">'+reste.map((x,i)=>'<li><p><b>'+esc(x.titre)+'</b><br><span class="small">'+esc(x.texte.slice(0,220))+(x.texte.length>220?"…":"")+'</span></p><select data-reste="'+i+'" aria-label="Rubrique pour « '+esc(x.titre)+' »"><option value="">Ne pas reprendre</option>'+noms+'</select></li>').join("")+'</ul>':"";
 `
+  )
+  js = once(
+    js,
+    `  res.notes.map(n=>'<p class="msg">'+esc(n)+'</p>').join("")+`,
+    `  '<div class="msg impNotes">'+res.notes.map(n=>'<p>'+esc(n)+'</p>').join("")+'</div>'+`
   )
   js = once(
     js,

@@ -1019,11 +1019,32 @@ async function readDocx(file,target){
  const M=await loadLib("mammoth","mammoth");const r=await M.convertToHtml({arrayBuffer:await file.arrayBuffer()},{styleMap:["p[style-name='Title'] => p:fresh > strong","p[style-name='Titre'] => p:fresh > strong"]});
  const box=new DOMParser().parseFromString(r.value,"text/html").body,blocs=window.BP_IMPORT.blocsHtml(box);
  const edited=pay&&(cp.lastBy&&cp.lastBy!=cp.creator||(Date.parse(cp.modified)-Date.parse(cp.created))>180000);
- const out=rangeBlocs(blocs,pay?{s:pay.s}:target,"document Word");
- const seen=new Set();parLignes(blocs).forEach(x=>{const a=normL(x);if(a){seen.add(a);const m=x.match(/^[^:]{2,90}:\s*(.+)$/);if(m)seen.add(normL(m[1]))}});
- out.seen=seen;
- if(!pay&&!blocs.length)throw new Error("Ce document Word est vide, ou ne contient que des images.");
- return merge(pay,out,edited,"document Word",target);
+ if(pay)return merge(pay,{lignes:parLignes(blocs)},edited,"document Word",target);
+ const out=rangeBlocs(blocs,target,"document Word");
+ if(!blocs.length)throw new Error("Ce document Word est vide, ou ne contient que des images.");
+ return merge(null,out,false,"document Word",target);
+}
+/* Fichier de la plateforme retouch\u00E9 dans Word : on refait le document d'origine et on compare ligne \u00E0 ligne.
+   Une ligne chang\u00E9e remplace la ligne d'origine la plus proche ; une ligne ajout\u00E9e est propos\u00E9e \u00E0 part. */
+function retouches(pay,brut){
+ const eclate=L=>L.flatMap(x=>x.includes(" \u00B7 ")&&x.includes(" : ")?x.split(" \u00B7 "):[x]),lignes=eclate(brut);
+ const sv=P,N=window.BP_IMPORT.norm,box=document.createElement("div");let h;
+ try{P={name:pay.name,s:pay.s,fin:Object.assign(blankFin(),pay.fin)};syncSecs();h=docHTML()}finally{P=sv;if(P)syncSecs()}
+ box.innerHTML=h.replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|h\d|li|td|th|div)>/gi,"\n$&");
+ const sansLab=x=>{const m=x.match(/^[^:]{2,90}?\s*:\s*(.+)$/);return m?m[1]:null},ordre=eclate(box.textContent.split("\n")).map(N).filter(Boolean),avant=new Set(ordre),la=new Set(),suite=lignes.map(N);
+ lignes.forEach(x=>{la.add(N(x));const q=sansLab(x);if(q)la.add(N(q))});
+ const neuves=[...new Set(lignes.map(x=>x.replace(/\s+/g," ").trim()))].filter(x=>N(x)&&!avant.has(N(x))&&!/^(\d{1,2}(er)? )?[a-z]+ 20\d\d$|^dossier elabore avec/.test(N(x)));
+ const mots=x=>N(x).split(" "),proche=(a,b)=>{const A=mots(a),B=mots(b),s=new Set(B);const c=A.filter(w=>s.has(w)).length;return 2*c/(A.length+B.length)};
+ const s=Object.assign({},pay.s),change=[],perdu=[],pris=new Set(),mis=[];
+ Object.keys(s).forEach(k=>{const d=fieldDef(k);if(!d||k=="format"||!s[k])return;
+  let ici=0,ok=1;const L=String(s[k]).split("\n").map(l=>{if(!N(l)||la.has(N(l))||l.includes(";")&&l.split(";").every(x=>!N(x)||la.has(N(x))))return l;
+   const autre=avant.has(N(l))||[...avant].some(a=>a.endsWith(" "+N(l)));if(!autre)return l;
+   let best=null,sc=0;neuves.forEach(x=>{[x,sansLab(x)].forEach(y=>{if(y){const q=proche(l,y);if(q>sc){sc=q;best=[x,y]}}})});
+   /* R\u00E9\u00E9crite de bout en bout : la ligne nouvelle qui suit le m\u00EAme intitul\u00E9 */
+   if(sc<.5){const i=ordre.indexOf(N(l)),j=i>0?suite.indexOf(ordre[i-1]):-1,x=j>=0&&neuves.find(y=>N(y)==suite.slice(j+1).find(Boolean));if(x&&!pris.has(x)){best=[x,x];sc=1}}
+   if(best&&sc>=.5){ici++;pris.add(best[0]);mis.push(N(best[1]));return best[1]}ok=0;return l});
+  if(ici){const v=d[2]=="select"?fitSelect(k,L.join(" ")):L.join("\n");if(v&&v!=s[k]){s[k]=v;change.push(k)}}if(!ok)perdu.push(d[1])});
+ return {s,change,perdu,ajouts:neuves.filter(x=>!pris.has(x)&&N(x).length>3&&!mis.some(m=>m.length>8&&N(x).includes(m))&&!neuves.some(y=>y!=x&&N(y).endsWith(" "+N(x))))};
 }
 async function readPdf(file,target){
  const buf=await file.arrayBuffer();
@@ -1039,12 +1060,11 @@ function merge(pay,out,edited,src,target){
  if(pay){
   const r={s:Object.assign({},pay.s),fin:Object.assign(blankFin(),pay.fin),name:pay.name,notes:["Fichier produit par la plateforme : toutes les rubriques et les hypothèses financières d'origine ont été retrouvées."],exact:true,src:{}};
   Object.keys(r.s).forEach(k=>r.src[k]="origine");
-  if(edited&&out.seen){
-   /* Une rubrique n'est reprise du document que si son texte d'origine n'y figure plus tel quel */
-   const still=v=>String(v||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).every(l=>out.seen.has(normL(l))||l.includes(";")&&l.split(";").every(x=>!normL(x)||out.seen.has(normL(x))));
-   let ch=0,lost=[];Object.keys(r.s).forEach(k=>{if(!r.s[k]||k=="format"||still(r.s[k]))return;const d=fieldDef(k);if(out.s[k]&&d&&d[2]!="select"){r.s[k]=out.s[k];r.src[k]="texte";ch++}else if(d)lost.push(d[1])});
-   r.notes.push(ch?"Le "+src+" a été retouché après l'export : "+ch+" rubrique(s) dont le texte a changé sont reprises du document (repérées ci-dessous)." :"Le "+src+" a été ouvert après l'export, mais aucun texte de rubrique ne semble avoir changé.");
-   if(lost.length)r.notes.push("Texte modifié dans le document mais impossible à rattacher avec certitude, la version d'origine est gardée pour : "+lost.join(", ")+". Reportez la modification à la main si besoin.");
+  if(edited&&out&&out.lignes){
+   const R=retouches(pay,out.lignes);r.s=Object.assign({},r.s,R.s);R.change.forEach(k=>r.src[k]="texte");
+   r.notes.push(R.change.length?"Le "+src+" a \u00E9t\u00E9 retouch\u00E9 apr\u00E8s l'export : "+R.change.length+" rubrique(s) dont le texte a chang\u00E9 sont reprises du document (rep\u00E9r\u00E9es ci-dessous).":"Le "+src+" a \u00E9t\u00E9 ouvert apr\u00E8s l'export, mais aucun texte de rubrique ne semble avoir chang\u00E9.");
+   if(R.perdu.length)r.notes.push("Texte effac\u00E9 ou r\u00E9\u00E9crit dans le document : la version d'origine est gard\u00E9e pour "+R.perdu.join(", ")+". Reportez la modification \u00E0 la main si besoin.");
+   if(R.ajouts.length)r.reste=R.ajouts.map(x=>({titre:"Texte ajout\u00E9 dans Word",texte:x}));
   }
   return r;
  }
@@ -1127,7 +1147,7 @@ function readV7(wb,pm){
 
 /* ----- Fen\u00EAtres de l'import, pos\u00E9es sur la page (les styles de l'espace client les suivent) ----- */
 function importLayer(html){
- importClose();const d=document.createElement("div");d.className="ec-shell ec-layer";d.id="impLayer";d.innerHTML='<div class="ec-plan">'+html+'</div>';
+ importClose();const d=document.createElement("div");d.className="ec-shell ec-layer";d.id="impLayer";d.innerHTML='<div class="ec-app ec-plan">'+html+'</div>';
  d._o=document.body.style.overflow;d._f=document.activeElement;document.body.appendChild(d);document.body.style.overflow="hidden";const h=d.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
  return d;
 }
@@ -1163,7 +1183,7 @@ function reviewImport(res,target,fileName){
  const fs=finSummary(res.fin),reste=res.reste||[],noms=secs.map(sec=>'<optgroup label="'+esc(sec.t)+'">'+sec.f.filter(x=>x[2]=="area").map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join("")+'</optgroup>').join("");
  const libre=reste.length?'<h3>\u00C0 ranger vous-m\u00EAme ('+reste.length+')</h3><p class="small">Ces passages sont dans votre fichier, mais leur titre ne correspond \u00E0 aucune rubrique. Choisissez o\u00F9 les mettre. Ceux que vous laissez sur \u00AB Ne pas reprendre \u00BB ne seront pas import\u00E9s.</p><ul class="plain impReste">'+reste.map((x,i)=>'<li><p><b>'+esc(x.titre)+'</b><br><span class="small">'+esc(x.texte.slice(0,220))+(x.texte.length>220?"\u2026":"")+'</span></p><select data-reste="'+i+'" aria-label="Rubrique pour \u00AB '+esc(x.titre)+' \u00BB"><option value="">Ne pas reprendre</option>'+noms+'</select></li>').join("")+'</ul>':"";
  const h='<div id="impRev" class="modal" role="dialog" aria-modal="true" aria-labelledby="impRevT"><div class="mbox"><h2 id="impRevT">Contrôle de l\'import</h2><p class="small">Fichier : <b>'+esc(fileName)+'</b>'+(target?" · dans le business plan en cours":" · nouveau business plan")+'</p>'+
-  res.notes.map(n=>'<p class="msg">'+esc(n)+'</p>').join("")+
+  '<div class="msg impNotes">'+res.notes.map(n=>'<p>'+esc(n)+'</p>').join("")+'</div>'+
   (target?"":'<div class="f"><label for="impTit">Titre du business plan</label><input type="text" id="impTit" value="'+esc(res.name||fileName.replace(/\.[^.]+$/,""))+'"></div>')+
   libre+'<h3>Rubriques reprises ('+nb+')</h3>'+(rows||'<p class="small">Aucune rubrique de texte.</p>')+
   '<h3>Hypothèses financières</h3>'+(fs.length?'<label class="chk"><input type="checkbox" id="impFin" checked> <span>'+(target?"Remplacer les hypothèses financières actuelles par celles du fichier":"Reprendre les hypothèses financières du fichier")+'<br><span class="small">'+fs.map(esc).join(" · ")+'</span></span></label>':'<p class="small">Aucune hypothèse financière lue dans ce fichier'+(target?" : celles du business plan restent en place.":".")+'</p>')+

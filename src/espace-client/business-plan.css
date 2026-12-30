@@ -1644,7 +1644,14 @@
   outline: none;
 }
 
+.ec-plan #impRev .impNotes {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
 .ec-plan #impRev .impReste {
+  margin-top: 0.75rem;
   display: grid;
   gap: 0.75rem;
 }
