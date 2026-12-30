@@ -985,120 +985,96 @@ async function zipOf(file){const Z=await loadLib("zip","JSZip");return Z.loadAsy
 async function coreProps(zip){const f=zip.file("docProps/core.xml");if(!f)return {};const x=await f.async("string");const g=t=>{const m=x.match(new RegExp("<[^>]*"+t+"[^>]*>([\\s\\S]*?)</[^>]*"+t+">"));return m?m[1].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&"):""};
  return {desc:g("dc:description"),creator:g("dc:creator"),lastBy:g("cp:lastModifiedBy"),created:g("dcterms:created"),modified:g("dcterms:modified")}}
 
-/* ----- Reconnaissance des rubriques dans un document quelconque (Word ou PDF) ----- */
-const stripNum=t=>normL(t).replace(/^((annexe|etape|point|partie|section|chapitre)\s+)?(([ivx]+|\d+)(\s*[\.\-\)]\s*|\s+))+/,"").replace(/^[a-h]\s*[\.\)]\s+/,"").trim();
-let ALIAS=null;
-function aliases(){
- if(ALIAS)return ALIAS;ALIAS={};
- ALL_SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{ALIAS[stripNum(x[1])]=x[0]}));
- const A={resume:"resume executif|resume du projet|synthese",activite:"presentation de la pme|presentation de l entreprise|activites principales|description de l activite|activite",activitesSP:"resume du sous projet|description du sous projet|description du sous projet objet solution apportee innovation|activites|activites prevues",
-  contexte:"contexte et justification|contexte|justification",pertinence:"pertinence",objectifsSP:"objectifs|objectifs global et specifiques|objectifs du projet",resultats:"resultats attendus",mecanisme:"mecanisme de mise en oeuvre|mecanisme de mise en uvre",impactEnv:"impact environnemental|risques et impacts environnementaux et sociaux mesures de gestion|identification des risques et impacts environnementaux et sociaux et mesures de gestion des risques et impacts",
-  moyensActuels:"moyens de production|moyens de production actuels",moyensNouveaux:"moyens de production nouveaux",partenaires:"acteurs et partenariat|partenariats|partenaires|partenaires techniques et financiers",produitsTransf:"produits fabriques ou transformes|produits fabriques transformes",innovation:"innovation|aspects innovants du sous projet|aspects innovant du sous projet",
-  impactSocEco:"impact economique social et environnemental|effets sur l economie emploi taxes marche|effets sur l economie|impact economique et social",suiviEval:"mecanismes de suivi evaluation|suivi evaluation",durabilite:"suivi et durabilite|durabilite|durabilite viabilite",capacite:"capacite operationnelle",
-  methode:"hypotheses et methodes de l etude de marche|description des hypotheses et methodes de l etude de marche",approche:"approche generale du marche",demandeCar:"caracteristiques de la demande",concurrence:"caracteristiques de l offre|concurrence|analyse de la concurrence|situation des concurrents|analyser la situation de mes concurrents",
-  environnement:"caracteristiques de l environnement|environnement des affaires",emplois:"creation d emplois",hypVentes:"chiffre d affaires|hypotheses de ventes",segments:"choix des segments de clientele|choix de segments de clientele|segments de clientele",canaux:"marketing mix produit prix place promotion|marketing mix|canaux de distribution",
-  moyensMkt:"plan marketing et actions commerciales",local:"les locaux|locaux|lieu d implantation|analyser le lieu d implantation du sous projet",equipements:"le materiel|materiel et equipements inventaire et budget|equipements et materiel",equipeCle:"les moyens humains|moyens humains et de fonctionnement|equipe cle",fournisseurs:"les fournisseurs et sous traitants|fournisseurs et sous traitants",
-  process:"processus de production",qualite:"qualite normes et autorisations",risques:"etude des risques et hypotheses|etude des risques|principaux risques et mesures prevues|risques",remarques:"remarques particulieres|remarques",produits:"les produits ou services et les besoins|analyser les produits services et les besoins|produits ou services proposes",
-  cible:"le marche ou la demande|analyser le marche ou la demande|clients cibles|marche cible",forces:"forces",faiblesses:"faiblesses",opportunites:"opportunites",menaces:"menaces",
-  titreSP:"titre du sous projet",chaine:"chaine de valeur filiere|chaine de valeur prioritaire|chaine de valeur",promoteur:"nom et prenom du promoteur|promoteur s|promoteur",contact:"telephone adresse mail|telephone e mail|telephone",lieu:"localisation geographique|localisation",
-  region:"region",departement:"departement",commune:"commune",village:"village",gps:"coordonnees geographiques",categorie:"categorie de promoteur",genre:"genre du porteur du sous projet|genre du porteur",age:"age du porteur du sous projet|age du porteur",
-  docsAdmin:"documents administratifs fournis",agroeco:"fiche de progres agroecologique jointe|fiche progres agroecologique jointe",foncier:"attestation de detention fonciere jointe|attestation detention foncier jointe",forme:"statut juridique|forme juridique",profil:"profil",nom:"raison sociale du promoteur|raison sociale|nom de l entreprise",
-  dateCreation:"date de creation",experience:"experience",representant:"representant legal nom et fonction|nom et prenom du representant legal",responsable:"responsable du sous projet nom et fonction|nom prenom du responsable du projet",adresse:"adresse",zoneProd:"zone de production",formationEnv:"formation et encadrement envisages",dateDemarrage:"date de demarrage",demande:"votre demande|besoin financier"};
- Object.keys(A).forEach(k=>A[k].split("|").forEach(a=>{ALIAS[a]=k}));
- return ALIAS;
-}
-const FIN_AL={apport:/^(apport du promoteur|contribution apport|contribution|apport personnel|fonds propres)/,subv:/^(subvention|montant sollicite)/,emp:/^(credit recherche|credit|pret bancaire|emprunt)/};
-const amount=t=>{const m=String(t).replace(/ | /g," ").match(/-?\d[\d \.]*(,\d+)?/);if(!m)return 0;return Math.round(parseFloat(m[0].replace(/[ \.]/g,"").replace(",",".")))||0};
+/* ----- Lecture d'un document quelconque : voir import.js ----- */
 function fieldDef(k){for(const sec of ALL_SECTIONS)for(const x of (sec.f||[]))if(x[0]==k)return x;return null}
-function fitSelect(k,v){const d=fieldDef(k);if(!d||d[2]!="select")return v;const n=normL(v);const o=d[3].find(x=>x&&(normL(x)==n||normL(x).startsWith(n)||n.startsWith(normL(x))));return o||null}
-/* lignes -> rubriques. Une ligne courte qui correspond à un intitulé connu ouvre une rubrique ; « Intitulé : valeur » remplit directement. */
-function parseLines(lines,out){
- const AL=aliases();let cur=null,n=0;
- const put=(k,v)=>{v=String(v||"").trim();if(!v||/^(a completer|–|-)$/i.test(normL(v)||v))return;const fv=fitSelect(k,v);if(fv===null)return;out.s[k]=(out.s[k]&&cur===k?out.s[k]+"\n":"")+fv};
- for(let raw of lines){
-  const line=String(raw||"").replace(/\s+/g," ").trim();if(!line)continue;
-  const lab=line.match(/^([^:]{2,90})\s*:\s*(.+)$/);
-  if(lab){const k=AL[stripNum(lab[1])];if(k){cur=null;put(k,lab[2]);n++;continue}const fk=Object.keys(FIN_AL).find(x=>FIN_AL[x].test(stripNum(lab[1])));if(fk&&amount(lab[2])){out.fin[fk]=amount(lab[2]);n++;continue}}
-  const key=line.length<=110?AL[stripNum(line.replace(/[:\.]+$/,""))]:null;
-  if(key){cur=key;out.s[key]=out.s[key]||"";n++;continue}
-  if(cur){if(/^(a completer)\.?$/.test(normL(line)))continue;out.s[cur]=(out.s[cur]?out.s[cur]+"\n":"")+line}
- }
- Object.keys(out.s).forEach(k=>{out.s[k]=String(out.s[k]).trim();if(!out.s[k])delete out.s[k]});
- return n;
+/* Listes d\u00E9roulantes : la r\u00E9ponse du document -> l'option de la plateforme, ou null */
+const FIT={
+ forme:[[/entreprise individuelle|^individuel/,"Entreprise individuelle"],[/\bsuarl\b/,"SUARL"],[/\bsarl\b/,"SARL"],[/\bsasu\b/,"SASU"],[/\bsas\b/,"SAS"],[/\bsa\b|societe anonyme/,"SA"],[/\bgie\b|groupement/,"GIE"],[/cooperative|scoop/,"Soci\u00E9t\u00E9 coop\u00E9rative"],[/pas encore|a creer/,"Pas encore cr\u00E9\u00E9e"]],
+ chaine:[[/\briz\b/,"Riz"],[/\blait/,"Lait"],[/oeuf|avicul|poulet|volaille/,"\u0152ufs et aviculture"],[/viande|bovin|ovin|caprin|mouton|embouche|\bporc/,"Viandes"],[/oignon|pommes? de terre|banane|horticult|maraich|tomate|piment|mangue|\bchoux?\b|carotte|legume/,"Horticulture (oignon, pomme de terre, banane\u2026)"],[/\bmil\b|sorgho|\bmais\b|fonio|cereale/,"C\u00E9r\u00E9ales s\u00E8ches (mil, sorgho, ma\u00EFs)"],[/./,"Autre"]],
+ zoneProd:[[/vallee/,"Vall\u00E9e du Fleuve S\u00E9n\u00E9gal"],[/niayes/,"Niayes"],[/ferlo|sylvopastoral/,"Zone sylvopastorale (Ferlo)"],[/nord bassin/,"Nord Bassin arachidier"],[/bassin arachidier/,"Bassin arachidier"],[/haute casamance|senegal oriental/,"Haute Casamance et S\u00E9n\u00E9gal oriental"],[/casamance/,"Basse et Moyenne Casamance"],[/./,"Autre zone"]],
+ categorie:[[/\bgie\b/,"GIE"],[/cooperative/,"Coop\u00E9rative"],[/organisation de producteurs|groupement/,"Organisation de producteurs"],[/individuel/,"Entreprise individuelle"],[/\bpme\b|entreprise|societe|sarl/,"PME"],[/./,"Autre"]],
+ profil:[[/groupe(ment)? de femmes/,"Groupe de femmes"],[/femme/,"Femme"],[/jeune/,"Jeune"],[/diplome/,"Dipl\u00F4m\u00E9(e)s"],[/groupe/,"Groupe"],[/individuel/,"Individuel"]],
+ genre:[[/mixte|femmes? et hommes?|hommes? et femmes?/,"Mixte (groupement)"],[/femme/,"Femme"],[/homme/,"Homme"]],
+ agroeco:[[/^non\b/,"Non"],[/^oui\b/,"Oui"]],foncier:[[/^non\b/,"Non"],[/^oui\b/,"Oui"]],
+ stade:[[/idee/,"Id\u00E9e"],[/demarrage/,"D\u00E9marrage (moins de 2 ans)"],[/creation/,"En cr\u00E9ation"],[/developpement|extension/,"D\u00E9veloppement / extension"]]};
+function fitSelect(k,v){
+ const d=fieldDef(k),many=Array.isArray(v);if(!d||d[2]!="select")return many?v.join(", "):v;
+ const N=window.BP_IMPORT.norm,n=N(many?v.join(" "):v);if(!n)return null;
+ const same=d[3].find(o=>o&&N(o)==n);if(same)return same;
+ const r=(FIT[k]||[]).find(x=>x[0].test(n));return r?r[1]:null;
 }
-function parseRows(rows,out){ /* tableaux à deux colonnes : intitulé | valeur */
- const AL=aliases();let n=0;
- rows.forEach(r=>{if(r.length<2)return;const l=stripNum(r[0]),v=String(r[1]||"").trim();if(!v||/^a completer$/.test(normL(v)))return;
-  const k=AL[l];if(k){const fv=fitSelect(k,v);if(fv!==null&&!out.s[k]){out.s[k]=fv;n++}return}
-  const fk=Object.keys(FIN_AL).find(x=>FIN_AL[x].test(l));if(fk&&amount(v)){out.fin[fk]=amount(v);n++}});
- return n;
+const intitules=()=>{const L={};ALL_SECTIONS.forEach(sec=>(sec.f||[]).forEach(x=>{if(!L[x[1]]&&!x[0].startsWith("s_")&&x[0]!="format")L[x[1]]=x[0]}));return L};
+function rangeBlocs(blocs,target,src){
+ const fs=target&&[FMT_FM,FMT_FP].includes(target.s.format||""),R=window.BP_IMPORT.ranger(blocs,{fit:fitSelect,fsrp:fs,labels:intitules()});
+ const s=R.s;if(R.fsrp&&!fs)s.format=R.petite?FMT_FP:FMT_FM;
+ const fin=R.fin;if(fin){
+  if(fin.inv)fin.inv.forEach(r=>r.c=guessInv(r.l));
+  if(fin.ext)fin.ext.forEach(r=>r.c=/banque|bancaire/i.test(r.l)?"631":guessExt(r.l));
+  if(fin.subv&&R.fsrp)fin.subvL="Subvention FSRP-SN";}
+ return Object.assign(R,{s,fin,src:Object.fromEntries(Object.keys(s).map(k=>[k,"texte"]))});
 }
-async function readDocx(file){
- const out={s:{},fin:{},notes:[]};
+const parLignes=blocs=>blocs.flatMap(b=>b.t=="tbl"?b.rows.flat():[b.text]).flatMap(t=>String(t).split(/\n+/));
+async function readDocx(file,target){
  const zip=await zipOf(file),cp=await coreProps(zip),pay=findPayload(cp.desc);
- const M=await loadLib("mammoth","mammoth");const r=await M.convertToHtml({arrayBuffer:await file.arrayBuffer()});
- const box=document.createElement("div");box.innerHTML=r.value;
- const lines=[],rows=[];
- const cells=[];box.querySelectorAll("table").forEach(t=>{t.querySelectorAll("tr").forEach(tr=>{const c=[...tr.children].map(td=>td.textContent.trim());c.forEach(x=>cells.push(x));if(c.length==2)rows.push(c)});t.remove()});
- for(const el of box.children){if(/^(UL|OL)$/.test(el.tagName))el.querySelectorAll("li").forEach(li=>lines.push(li.textContent));else htmlText(el).split("\n").forEach(l=>lines.push(l))}
- const n=parseRows(rows,out)+parseLines(lines,out);
+ const M=await loadLib("mammoth","mammoth");const r=await M.convertToHtml({arrayBuffer:await file.arrayBuffer()},{styleMap:["p[style-name='Title'] => p:fresh > strong","p[style-name='Titre'] => p:fresh > strong"]});
+ const box=new DOMParser().parseFromString(r.value,"text/html").body,blocs=window.BP_IMPORT.blocsHtml(box);
  const edited=pay&&(cp.lastBy&&cp.lastBy!=cp.creator||(Date.parse(cp.modified)-Date.parse(cp.created))>180000);
- const seen=new Set();lines.concat(rows.flat()).forEach(l=>{String(l).split(/\n+/).forEach(x=>{const a=normL(x);if(a){seen.add(a);const m=x.match(/^[^:]{2,90}:\s*(.+)$/);if(m)seen.add(normL(m[1]))}})});
- cells.forEach(x=>{const a=normL(x);if(a)seen.add(a)});
+ const out=rangeBlocs(blocs,pay?{s:pay.s}:target,"document Word");
+ const seen=new Set();parLignes(blocs).forEach(x=>{const a=normL(x);if(a){seen.add(a);const m=x.match(/^[^:]{2,90}:\s*(.+)$/);if(m)seen.add(normL(m[1]))}});
  out.seen=seen;
- return merge(pay,out,n,edited,"document Word");
+ if(!pay&&!blocs.length)throw new Error("Ce document Word est vide, ou ne contient que des images.");
+ return merge(pay,out,edited,"document Word",target);
 }
-async function readPdf(file){
- const out={s:{},fin:{},notes:[]};const buf=await file.arrayBuffer();
+async function readPdf(file,target){
+ const buf=await file.arrayBuffer();
  let raw="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)raw+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
- const pay=findPayload(raw);
- let n=0,lines=[];
- try{
-  const L=await loadLib("pdfjs","pdfjsLib");try{L.GlobalWorkerOptions.workerSrc=new URL("/espace-client-app/business-plan/vendor/pdf.worker.min.js",location.href).href}catch(e){}
-  const doc=await L.getDocument({data:new Uint8Array(buf)}).promise;
-  for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();const rowsY={};
-   tc.items.forEach(it=>{if(!it.str)return;const y=Math.round(it.transform[5]/3)*3;(rowsY[y]=rowsY[y]||[]).push(it)});
-   Object.keys(rowsY).map(Number).sort((a,b)=>b-a).forEach(y=>{const its=rowsY[y].sort((a,b)=>a.transform[4]-b.transform[4]);let t="",lastX=null,cells=[[]];
-    its.forEach(it=>{const x=it.transform[4];if(lastX!==null&&x-lastX>40)cells.push([]);cells[cells.length-1].push(it.str);lastX=x+(it.width||0)});
-    const cs=cells.map(c=>c.join("").trim()).filter(Boolean);t=cs.join(" ");
-    if(cs.length==2){const k=aliases()[stripNum(cs[0])];if(k||Object.keys(FIN_AL).some(x=>FIN_AL[x].test(stripNum(cs[0])))){n+=parseRows([cs],out);return}}
-    lines.push(t)})}
-  n+=parseLines(lines,out);
-  if(!lines.join("").trim()&&!pay)out.notes.push("Ce PDF ne contient pas de texte lisible (pages scannées ou en image) : seules les données d'origine de la plateforme peuvent en être reprises.");
- }catch(e){console.error(e);if(!pay)throw new Error("Lecture du PDF impossible : "+(e.message||e))}
- return merge(pay,out,n,false,"PDF");
+ const pay=findPayload(raw);if(pay)return merge(pay,null,false,"PDF",target);
+ const L=await loadLib("pdfjs","pdfjsLib");try{L.GlobalWorkerOptions.workerSrc=new URL("/espace-client-app/business-plan/vendor/pdf.worker.min.js",location.href).href}catch(e){}
+ const doc=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
+ let r;try{r=await window.BP_IMPORT.blocsPdf(doc,L)}finally{doc.destroy()}
+ if(r.scan)throw new Error("Ce PDF est une image : il a \u00E9t\u00E9 scann\u00E9 ou photographi\u00E9, et la plateforme ne peut pas en lire le texte. Importez plut\u00F4t le fichier Word d'origine, ou un PDF enregistr\u00E9 depuis Word.");
+ return merge(null,rangeBlocs(r.blocs,target,"PDF"),false,"PDF",target);
 }
-function merge(pay,out,n,edited,src){
+function merge(pay,out,edited,src,target){
  if(pay){
   const r={s:Object.assign({},pay.s),fin:Object.assign(blankFin(),pay.fin),name:pay.name,notes:["Fichier produit par la plateforme : toutes les rubriques et les hypothèses financières d'origine ont été retrouvées."],exact:true,src:{}};
   Object.keys(r.s).forEach(k=>r.src[k]="origine");
   if(edited&&out.seen){
    /* Une rubrique n'est reprise du document que si son texte d'origine n'y figure plus tel quel */
    const still=v=>String(v||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).every(l=>out.seen.has(normL(l))||l.includes(";")&&l.split(";").every(x=>!normL(x)||out.seen.has(normL(x))));
-   let ch=0,lost=[];Object.keys(r.s).forEach(k=>{if(!r.s[k]||k=="format"||still(r.s[k]))return;const d=fieldDef(k);if(out.s[k]&&out.s[k].length>3&&fieldDef(k)&&d[2]!="select"){r.s[k]=out.s[k];r.src[k]="texte";ch++}else if(d)lost.push(d[1])});
+   let ch=0,lost=[];Object.keys(r.s).forEach(k=>{if(!r.s[k]||k=="format"||still(r.s[k]))return;const d=fieldDef(k);if(out.s[k]&&d&&d[2]!="select"){r.s[k]=out.s[k];r.src[k]="texte";ch++}else if(d)lost.push(d[1])});
    r.notes.push(ch?"Le "+src+" a été retouché après l'export : "+ch+" rubrique(s) dont le texte a changé sont reprises du document (repérées ci-dessous)." :"Le "+src+" a été ouvert après l'export, mais aucun texte de rubrique ne semble avoir changé.");
    if(lost.length)r.notes.push("Texte modifié dans le document mais impossible à rattacher avec certitude, la version d'origine est gardée pour : "+lost.join(", ")+". Reportez la modification à la main si besoin.");
   }
   return r;
  }
- if(!n)throw new Error("Aucune rubrique de business plan reconnue dans ce "+src+".");
- const f=blankFin();Object.assign(f,out.fin);
- const r={s:out.s,fin:Object.keys(out.fin).length?f:null,name:out.s.nom||out.s.titreSP||"",notes:out.notes.concat(["Les intitulés du "+src+" ont été rapprochés des rubriques de la plateforme. Relisez le résultat : un texte peut avoir été rangé sous une rubrique voisine."]),src:{}};
- Object.keys(r.s).forEach(k=>r.src[k]="texte");
- if(r.fin)r.notes.push("Seuls l'apport, la subvention et le crédit ont pu être lus dans ce "+src+" ; complétez les autres hypothèses dans le plan financier.");
+ const vides=out.n<1||!Object.keys(out.s).some(k=>k!="format"&&k!="nom")&&!out.fin;
+ if(vides)throw new Error("Aucune rubrique de business plan n'a \u00E9t\u00E9 reconnue dans ce "+src+". V\u00E9rifiez que c'est le bon fichier. Pour \u00EAtre reconnues, les parties doivent porter un titre, par exemple \u00AB \u00C9tude de march\u00E9 \u00BB ou \u00AB Plan de financement \u00BB.");
+ const fin=out.fin;
+ if(out.form&&!target)Object.assign(out,{guide:"FSRP"});
+ const r={s:out.s,fin,guide:out.guide,reste:out.reste,name:out.s.nom||out.s.titreSP||"",notes:["Les intitul\u00E9s du "+src+" ont \u00E9t\u00E9 rapproch\u00E9s des rubriques de la plateforme. Relisez le r\u00E9sultat avant de valider."].concat(out.notes),src:out.src};
+ if(fin&&!target)r.notes.push("Les hypoth\u00E8ses que le "+src+" ne donne pas gardent les valeurs propos\u00E9es par la plateforme : compl\u00E9tez-les \u00E0 l'\u00E9tape Plan financier.");
  return r;
 }
 
 /* ----- Excel : classeur de la plateforme, modèle FSRP v7, ou ancien classeur « Hypothèses » ----- */
-async function readXlsx(file){
+async function openXlsx(file){
+ const X=await loadLib("excel","ExcelJS"),buf=await file.arrayBuffer();let wb=new X.Workbook();
+ try{await wb.xlsx.load(buf);return wb}catch(e){
+  /* Dessins et graphiques que la biblioth\u00E8que ne sait pas lire : on ouvre le classeur sans eux */
+  const Z=await loadLib("zip","JSZip"),z=await Z.loadAsync(buf);
+  for(const p of Object.keys(z.files)){if(/^xl\/worksheets\/[^/]+\.xml$/.test(p))z.file(p,(await z.file(p).async("string")).replace(/<(legacyDrawingHF|legacyDrawing|drawing|picture)\b[^>]*\/>/g,"").replace(/<tableParts[\s\S]*?<\/tableParts>/g,""));else if(/^xl\/(worksheets\/_rels|drawings|charts|tables|media)\//.test(p))z.remove(p)}
+  wb=new X.Workbook();await wb.xlsx.load(await z.generateAsync({type:"arraybuffer"}));return wb}
+}
+async function readXlsx(file,target){
  const zip=await zipOf(file),cp=await coreProps(zip),pay=findPayload(cp.desc);
- const X=await loadLib("excel","ExcelJS");const wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+ let wb;try{wb=await openXlsx(file)}catch(e){if(!pay)throw e;return merge(pay,null,false,"classeur",target)}
  const pm=wb.getWorksheet("Parametres");
  if(pm){const r=readV7(wb,pm);if(pay){const edited=cp.lastBy&&cp.lastBy!=cp.creator||(Date.parse(cp.modified)-Date.parse(cp.created))>180000;
-   const m=merge(pay,{s:{},fin:{}},1,false,"classeur");if(edited){Object.keys(r.s).forEach(k=>{if(r.s[k]&&normL(r.s[k])!=normL(m.s[k]||"")){m.s[k]=r.s[k];m.src[k]="texte"}});if(r.fin){["taux","duree","is","act","infl","aug","cs"].forEach(k=>{if(r.fin[k]!==undefined)m.fin[k]=r.fin[k]});if(r.figures){["apport","subv","emp","ca1"].forEach(k=>{if(r.fin[k])m.fin[k]=r.fin[k]})}}m.notes.push("Le classeur a été modifié dans Excel après l'export : les paramètres changés sont repris du classeur.")}return m}
+   const m=merge(pay,null,false,"classeur",target);if(edited){Object.keys(r.s).forEach(k=>{if(r.s[k]&&normL(r.s[k])!=normL(m.s[k]||"")){m.s[k]=r.s[k];m.src[k]="texte"}});if(r.fin){["taux","duree","is","act","infl","aug","cs"].forEach(k=>{if(r.fin[k]!==undefined)m.fin[k]=r.fin[k]});if(r.figures){["apport","subv","emp","ca1"].forEach(k=>{if(r.fin[k])m.fin[k]=r.fin[k]})}}m.notes.push("Le classeur a été modifié dans Excel après l'export : les paramètres changés sont repris du classeur.")}return m}
   return r}
- if(pay)return merge(pay,{s:{},fin:{}},1,false,"classeur");
- const ws=wb.getWorksheet("Hypothèses");if(!ws)throw new Error("Ni onglet « Parametres » (modèle FSRP v7) ni onglet « Hypothèses » dans ce classeur.");
+ if(pay)return merge(pay,null,false,"classeur",target);
+ const ws=wb.getWorksheet("Hypothèses");if(!ws)return merge(null,rangeBlocs(window.BP_IMPORT.blocsXlsx(wb,cellV),target,"classeur"),false,"classeur",target);
  const f=blankFin();f.inv=[];f.ext=[];f.pers=[];let sec="",k=0;const n=v=>{const x=typeof v=="number"?v:num(v);return isFinite(x)?x:0};
  ws.eachRow(row=>{
   const A=cellV(row.getCell(1)),B=cellV(row.getCell(2)),C=cellV(row.getCell(3)),D=cellV(row.getCell(4)),la=normL(A);
@@ -1145,8 +1121,25 @@ function readV7(wb,pm){
   figures=true;notes.push("Investissements, plan de financement et chiffre d'affaires de l'année 1 repris des calculs du classeur.");
  }else notes.push("Les montants calculés du classeur (investissements, financement, chiffre d'affaires) n'ont pas été repris : ouvrez le fichier dans Excel, enregistrez-le, puis importez-le à nouveau pour les récupérer.");
  s.format=s.format||FMT_FM;src.format="texte";
- const F=Object.assign(blankFin(),f);if(!figures){delete F.inv}
+ const F=Object.fromEntries(Object.entries(f).filter(([,v])=>Array.isArray(v)?v.length:v!==0&&v!==""));
  return {s,fin:F,name:t("C5"),notes,src,figures,v7:true};
+}
+
+/* ----- Fen\u00EAtres de l'import, pos\u00E9es sur la page (les styles de l'espace client les suivent) ----- */
+function importLayer(html){
+ importClose();const d=document.createElement("div");d.className="ec-shell ec-layer";d.id="impLayer";d.innerHTML='<div class="ec-plan">'+html+'</div>';
+ d._o=document.body.style.overflow;d._f=document.activeElement;document.body.appendChild(d);document.body.style.overflow="hidden";const h=d.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+ return d;
+}
+function importClose(){const d=document.getElementById("impLayer");if(!d)return;d.remove();document.body.style.overflow=d._o||"";if(d._f&&d._f.isConnected&&d._f.focus)d._f.focus({preventScroll:true})}
+document.addEventListener("keydown",e=>{const b=document.getElementById("impOk");if(e.key=="Escape"&&document.getElementById("impLayer")&&!(b&&b.disabled))importClose()});
+function importError(x,name,ext){
+ let m=String(x&&x.message||"");const zip=["docx","xlsx","xlsm"].includes(ext),quoi=ext=="pdf"?"Ce PDF":ext=="json"?"Cette sauvegarde":ext=="docx"?"Ce document Word":"Ce classeur Excel";
+ if(x&&x.name=="PasswordException"||x&&x.locked)m=quoi+" est prot\u00E9g\u00E9 par un mot de passe. Enregistrez-en une copie sans mot de passe, puis importez-la.";
+ else if(x instanceof SyntaxError||zip&&/zip|central directory|end of data|corrupt|body element|docx file/i.test(m)||/Invalid PDF|PDF structure|XRef|MissingPDF/i.test(m)||x&&x.name=="InvalidPDFException")m=quoi+" ne s'ouvre pas : le fichier est ab\u00EEm\u00E9, incomplet, ou n'est pas du bon type. Ouvrez-le sur votre appareil, enregistrez-le \u00E0 nouveau, puis r\u00E9essayez.";
+ else if(!/^(Ce |Cette |Aucun|Ancien|Format)/.test(m))m=quoi+" n'a pas pu \u00EAtre lu. V\u00E9rifiez votre connexion et r\u00E9essayez, ou importez le plan dans un autre format (Word, PDF ou Excel).";
+ const d=importLayer('<div id="impRev" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="impErrT" aria-describedby="impErrM"><div class="mbox"><h2 id="impErrT">Import impossible</h2><p class="small">Fichier : <b>'+esc(name)+'</b></p><p class="msg err" id="impErrM"></p><p class="small">Rien n\'a \u00E9t\u00E9 modifi\u00E9 dans vos business plans.</p><div class="nav" style="border:0;padding:0;margin-top:18px"><button class="btn gold" id="impErr">Fermer</button></div></div></div>');
+ d.querySelector("#impErrM").textContent=m;d.querySelector("#impErr").onclick=importClose;
 }
 
 /* ----- Écran de contrôle avant validation ----- */
@@ -1154,12 +1147,12 @@ function finSummary(f){if(!f)return [];const L=[];
  if(f.inv&&f.inv.length)L.push(f.inv.length+" investissement(s), "+fm(f.inv.reduce((a,r)=>a+num(r.m),0))+" FCFA");
  if(num(f.ca1))L.push("Chiffre d'affaires année 1 : "+fm(f.ca1)+" FCFA");
  if(num(f.apport)||num(f.subv)||num(f.emp))L.push("Apport "+fm(f.apport)+" · subvention "+fm(f.subv)+" · crédit "+fm(f.emp)+" FCFA");
+ if(num(f.achats)&&num(f.ca1)&&!f.guide&&!("vr" in f))L.push("Achats : "+pct(f.achats)+" du chiffre d'affaires");if(num(f.emp)&&("taux" in f||"duree" in f)&&!("vr" in f))L.push("Crédit"+(num(f.taux)?" à "+pct(f.taux):"")+(num(f.duree)?" sur "+f.duree+" an(s)":""));if(num(f.taxes))L.push("Impôts et taxes : "+fm(f.taxes)+" FCFA");
  if(f.pers&&f.pers.length)L.push(f.pers.length+" poste(s) de personnel");if(f.ext&&f.ext.length)L.push(f.ext.length+" charge(s) externe(s)");
  return L}
 function reviewImport(res,target,fileName){
- const old=document.getElementById("impRev");if(old)old.remove();
  const got=res.s||{};let fmt=got.format||(target&&target.s.format)||"";
- if(!res.exact&&fmt!=FMT_FM&&fmt!=FMT_FP&&ALL_SECTIONS.some(sec=>sec.fsrp&&sec.f.some(x=>got[x[0]]))){fmt=FMT_FM;got.format=FMT_FM;res.src.format="texte";res.notes.push("Le fichier contient des rubriques propres au canevas FSRP-SN : le business plan passera au format FSRP-SN (moyenne ou grande taille). Décochez « Format du business plan » pour garder le format actuel ; vous pourrez aussi en changer à l'étape 1.")}
+ if(res.v7&&!res.exact&&fmt!=FMT_FM&&fmt!=FMT_FP&&ALL_SECTIONS.some(sec=>sec.fsrp&&sec.f.some(x=>got[x[0]]))){fmt=FMT_FM;got.format=FMT_FM;res.src.format="texte";res.notes.push("Le fichier contient des rubriques propres au canevas FSRP-SN : le business plan passera au format FSRP-SN (moyenne ou grande taille). Décochez « Format du business plan » pour garder le format actuel ; vous pourrez aussi en changer à l'étape 1.")}
  const fsrp=fmt==FMT_FM||fmt==FMT_FP;
  const secs=ALL_SECTIONS.filter(x=>x.f&&(!x.fsrp||fsrp));
  let rows="",empty=[],nb=0;
@@ -1167,43 +1160,48 @@ function reviewImport(res,target,fileName){
   if(v){nb++;const cur=target&&String(target.s[k]||"").trim();part+='<li><label class="chk"><input type="checkbox" data-k="'+k+'" checked> <span><b>'+esc(x[1])+'</b>'+(res.src[k]=="texte"&&res.exact?' <span class="tag">modifié dans le fichier</span>':"")+(cur&&cur!=v?' <span class="tag warn">remplace le texte actuel</span>':"")+'<br><span class="small">'+esc(String(v).slice(0,220))+(String(v).length>220?"…":"")+'</span></span></label></li>'}
   else if(!(target&&String(target.s[k]||"").trim()))empty.push(x[1])});
   if(part)rows+='<h4>'+esc(sec.t)+'</h4><ul class="plain">'+part+'</ul>'});
- const fs=finSummary(res.fin);
+ const fs=finSummary(res.fin),reste=res.reste||[],noms=secs.map(sec=>'<optgroup label="'+esc(sec.t)+'">'+sec.f.filter(x=>x[2]=="area").map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join("")+'</optgroup>').join("");
+ const libre=reste.length?'<h3>\u00C0 ranger vous-m\u00EAme ('+reste.length+')</h3><p class="small">Ces passages sont dans votre fichier, mais leur titre ne correspond \u00E0 aucune rubrique. Choisissez o\u00F9 les mettre. Ceux que vous laissez sur \u00AB Ne pas reprendre \u00BB ne seront pas import\u00E9s.</p><ul class="plain impReste">'+reste.map((x,i)=>'<li><p><b>'+esc(x.titre)+'</b><br><span class="small">'+esc(x.texte.slice(0,220))+(x.texte.length>220?"\u2026":"")+'</span></p><select data-reste="'+i+'" aria-label="Rubrique pour \u00AB '+esc(x.titre)+' \u00BB"><option value="">Ne pas reprendre</option>'+noms+'</select></li>').join("")+'</ul>':"";
  const h='<div id="impRev" class="modal" role="dialog" aria-modal="true" aria-labelledby="impRevT"><div class="mbox"><h2 id="impRevT">Contrôle de l\'import</h2><p class="small">Fichier : <b>'+esc(fileName)+'</b>'+(target?" · dans le business plan en cours":" · nouveau business plan")+'</p>'+
   res.notes.map(n=>'<p class="msg">'+esc(n)+'</p>').join("")+
   (target?"":'<div class="f"><label for="impTit">Titre du business plan</label><input type="text" id="impTit" value="'+esc(res.name||fileName.replace(/\.[^.]+$/,""))+'"></div>')+
-  '<h3>Rubriques reprises ('+nb+')</h3>'+(rows||'<p class="small">Aucune rubrique de texte.</p>')+
+  libre+'<h3>Rubriques reprises ('+nb+')</h3>'+(rows||'<p class="small">Aucune rubrique de texte.</p>')+
   '<h3>Hypothèses financières</h3>'+(fs.length?'<label class="chk"><input type="checkbox" id="impFin" checked> <span>'+(target?"Remplacer les hypothèses financières actuelles par celles du fichier":"Reprendre les hypothèses financières du fichier")+'<br><span class="small">'+fs.map(esc).join(" · ")+'</span></span></label>':'<p class="small">Aucune hypothèse financière lue dans ce fichier'+(target?" : celles du business plan restent en place.":".")+'</p>')+
   '<h3>Rubriques restées vides ('+empty.length+')</h3>'+(empty.length?'<p class="small">'+empty.map(esc).join(" · ")+'</p>':'<p class="small">Toutes les rubriques sont renseignées.</p>')+
-  '<div class="nav" style="border:0;padding:0;margin-top:18px"><button class="btn" id="impNo">Annuler</button><button class="btn gold" id="impOk">Valider l\'import</button></div></div></div>';
- document.body.insertAdjacentHTML("beforeend",h);document.body.style.overflow="hidden";
- const close=()=>{const m=document.getElementById("impRev");if(m)m.remove();document.body.style.overflow=""};
- $("#impNo").onclick=close;$("#impRev").addEventListener("click",e=>{if(e.target.id=="impRev")close()});
+  '<div class="nav" style="border:0;padding:0;margin-top:18px"><p class="msg err" id="impMsg" role="alert"></p><button class="btn" id="impNo">Annuler</button><button class="btn gold" id="impOk">Valider l\'import</button></div></div></div>';
+ importLayer(h);const close=importClose;
+ $("#impNo").onclick=close;
  $("#impOk").onclick=async()=>{
   const keep={};document.querySelectorAll("#impRev [data-k]").forEach(c=>{if(c.checked)keep[c.dataset.k]=got[c.dataset.k]});
-  if(got.format&&!keep.format)keep.format=got.format;
+  document.querySelectorAll("#impRev [data-reste]").forEach(c=>{const x=c.value&&reste[+c.dataset.reste];if(x)keep[c.value]=[keep[c.value]||(target&&!got[c.value]?String(target.s[c.value]||"").trim():""),x.texte].filter(Boolean).join("\n")});
   const useFin=res.fin&&$("#impFin")&&$("#impFin").checked;const tit=$("#impTit")?$("#impTit").value.trim():"";
   $("#impOk").disabled=true;$("#impOk").textContent="Import en cours…";
   try{
-   if(!target){const fin=useFin?Object.assign(blankFin(),res.fin):blankFin();["inv","ext","pers"].forEach(k=>{if(!Array.isArray(fin[k]))fin[k]=[]});
-    const r=await api("plan_create",{titre:tit||keep.nom||"Business plan importé",data:{s:keep,fin}});close();toast("Business plan importé.");return go("plan-"+r.id)}
-   if(!await save())return;P.s=Object.assign({},P.s,keep);if(useFin){const nf=Object.assign({},P.fin,res.fin);["inv","ext","pers"].forEach(k=>{if(!Array.isArray(nf[k]))nf[k]=P.fin[k]||[]});P.fin=nf}
-   const r=await api("plan_save",{id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall(),base:P.revision,note:"Import du fichier "+fileName});P.revision=r.revision;
+   if(!target){const fin=Object.assign(blankFin(),res.guide?{guide:res.guide}:{},useFin?res.fin:{});["inv","ext","pers"].forEach(k=>{if(!Array.isArray(fin[k]))fin[k]=[]});
+    const r=await api("plan_create",{titre:tit||keep.nom||"Business plan import\u00E9",data:{s:keep,fin}});close();toast("Business plan import\u00E9.");return go("plan-"+r.id)}
+   if(!await save())throw new Error("Le business plan en cours n'a pas pu \u00EAtre enregistr\u00E9 : l'import n'a rien modifi\u00E9. "+($("#saveState")?$("#saveState").textContent:""));
+   /* L'\u00E9tat d'avant l'import entre d'abord dans l'historique ; rien ne change \u00E0 l'\u00E9cran tant que l'import n'est pas enregistr\u00E9 */
+   const avant=await api("plan_save",{id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall(),base:P.revision,note:"Avant l'import de "+fileName});P.revision=avant.revision;
+   const old={s:P.s,fin:P.fin};P.s=Object.assign({},P.s,keep);if(useFin){const nf=Object.assign({},P.fin,res.fin);["inv","ext","pers"].forEach(k=>{if(!Array.isArray(nf[k]))nf[k]=P.fin[k]||[]});P.fin=nf}
+   try{const r=await api("plan_save",{id:P.id,data:{s:P.s,fin:P.fin},titre:P.name,avancement:overall(),base:P.revision,note:"Import du fichier "+fileName});P.revision=r.revision}catch(x){Object.assign(P,old);throw x}
    close();syncSecs();renderSteps();render();toast("Import validé : "+Object.keys(keep).length+" rubrique(s)"+(useFin?" et les hypothèses financières":"")+".");
-  }catch(x){toast(x.message||"Import impossible.");$("#impOk").disabled=false;$("#impOk").textContent="Valider l'import"}
+  }catch(x){$("#impMsg").textContent=x.message||"Import impossible.";$("#impOk").disabled=false;$("#impOk").textContent="Valider l'import"}
  };
 }
 async function importFile(file,target){
  const ext=(file.name.split(".").pop()||"").toLowerCase();
  try{
-  toast("Lecture du fichier…");let res;
-  if(ext=="json"){const d=JSON.parse(await file.text());if(!d||!d.s||!d.fin)throw new Error("Ce fichier n'est pas une sauvegarde de business plan.");res={s:d.s,fin:Object.assign(blankFin(),d.fin),name:d.name,notes:["Sauvegarde complète de la plateforme."],src:{},exact:true}}
-  else if(ext=="xlsx"||ext=="xlsm")res=await readXlsx(file);
-  else if(ext=="docx")res=await readDocx(file);
-  else if(ext=="pdf")res=await readPdf(file);
+  toast("Lecture du fichier\u2026");let res;
+  if(!file.size)throw new Error("Ce fichier est vide.");
+  const tete=new Uint8Array(await file.slice(0,8).arrayBuffer());if(["docx","xlsx","xlsm"].includes(ext)&&tete[0]==0xD0&&tete[1]==0xCF)throw Object.assign(new Error(""),{locked:true});
+  if(ext=="json"){const d=JSON.parse(await file.text());if(!d||typeof d.s!="object"||!d.s||typeof d.fin!="object"||!d.fin)throw new Error("Ce fichier n'est pas une sauvegarde de business plan.");res={s:d.s,fin:Object.assign(blankFin(),d.fin),name:d.name,notes:["Sauvegarde complète de la plateforme."],src:{},exact:true}}
+  else if(ext=="xlsx"||ext=="xlsm")res=await readXlsx(file,target);
+  else if(ext=="docx")res=await readDocx(file,target);
+  else if(ext=="pdf")res=await readPdf(file,target);
   else if(ext=="doc"||ext=="xls")throw new Error("Ancien format Office : enregistrez d'abord le fichier en ."+(ext=="doc"?"docx":"xlsx")+" depuis Word ou Excel.");
   else throw new Error("Format non pris en charge : choisissez un fichier Word (.docx), PDF, Excel (.xlsx) ou une sauvegarde .json.");
   reviewImport(res,target||null,file.name);
- }catch(x){console.error(x);toast(x.message||"Import impossible.")}
+ }catch(x){console.error(x);$("#toast").classList.remove("show");importError(x,file.name,ext)}
 }
 
 /* ---------- Export PowerPoint ---------- */
